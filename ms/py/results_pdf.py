@@ -408,9 +408,9 @@ def left_and_assessment(s: list) -> None:
             ["Analog container check (ms/setup/check_tools.sh)", "you", "-"],
             ["ms1 kit build and board self-test of the impairment emulator; board energy of the digital part "
              "(feature front end and LUT network)", "you (with my wiring and procedure check first)", "-"],
-            ["PDFs of the published amplifier papers: replace the assumed NEF range with read values, and draw "
-             "the electrode-to-alarm power budget against published wearable EEG front ends", "you send, I do",
-             "a few hours after the PDFs"],
+            ["PDFs of the amplifier papers I could not download (amplifiers_read.json, 'not_read'): read their "
+             "NEF and supply first-hand, and draw the electrode-to-alarm power budget against published wearable "
+             "EEG front ends", "you send, I do", "a few hours after the PDFs"],
             ["Optional, report only: more impairment seeds for the EMG full-data verdicts closest to the threshold",
              "chain, if you say yes", "about 3-4 h"],
             ["Redo the ADC-step vs white-noise check (section 4a) on the full-data limits", "me", "under 1 h"],
@@ -454,6 +454,19 @@ def amp_power_w(nef: float, vn_rms: float, c: dict) -> float:
     """Noise-set amplifier power from the NEF definition (same formula and constants as spec_table.py)."""
     kT4 = 4 * 1.380649e-23 * c["T_K"]
     return nef ** 2 * 3.141592653589793 * c["U_T_V"] * kT4 * c["BW_Hz"] / (2 * vn_rms ** 2) * c["VDD_V"]
+
+
+def amp_read_note() -> str:
+    """Published amplifier values read so far (amplifiers_read.json): second-hand EEG values are labelled as such."""
+    a = J("amplifiers_read.json")
+    eeg = [x for x in a["amplifiers"] if "EEG" in x["design"]]
+    if not eeg:
+        return ""
+    parts = [f"{x['short']}: NEF {x['nef']:g} at {x['noise_density_nV_rtHz']:g} nV/√Hz" for x in eeg]
+    second = all(not x["primary"] for x in eeg)
+    return ("Published EEG amplifiers: " + "; ".join(parts) + (" (as tabulated in Wu et al., JSSC 2009, Table II; "
+            "their own papers are not read yet)" if second else "") + f", i.e. between the NEF 3 and NEF 5 columns. "
+            f"{len(a['not_read'])} further papers could not be downloaded here. Source: amplifiers_read.json.")
 
 
 def spec_section(s: list) -> None:
@@ -525,8 +538,8 @@ def spec_section(s: list) -> None:
                    step_rows=[len(rows) - 1]))
     s.append(p(f"Amplifier: noise-set lower bound from the NEF definition, I = NEF² π U<sub>T</sub> 4kT BW / "
                f"(2 v<sub>n</sub>²), P = I × VDD, with VDD {c['VDD_V']:g} V, T {c['T_K']:g} K, BW {c['BW_Hz']:g} Hz. "
-               "NEF 2, 3 and 5 are an illustrative range, <b>not</b> values read from published amplifiers yet (the "
-               "papers are still to be read, section 12). Per channel; the last row is the sum over channels. ADC: "
+               "NEF 2, 3 and 5 are an illustrative range, not values of a particular amplifier. " + amp_read_note() +
+               " Per channel; the last row is the sum over channels. ADC: "
                f"the bits are ceil(log2(2 C / q)) at the spec's clip level C and step q, sampled at "
                f"{c['fsnyq_Hz']:g} Hz; the FOM columns scale the best survey designs to that rate (optimistic) and the "
                "last column is the lowest power a real low-rate design reached at its own rate (section 7). Digital "

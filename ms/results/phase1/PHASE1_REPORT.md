@@ -108,8 +108,11 @@ How each column is computed, so you can redo it by hand:
 - Amplifier: the noise-efficiency-factor definition solved for current, I = NEF^2 pi U_T 4kT BW / (2 v_n^2),
   P = I x VDD, with VDD 1.8 V, T 300 K, BW 99.5 Hz and v_n the noise spec. Example, EEG at NEF 2: 1 uV rms gives
   I = 0.268 uA and P = 0.482 uW. The current goes as 1/v_n^2, so halving the noise costs 4 times the power.
-  **NEF 2, 3 and 5 are an assumed range, not values read from published amplifiers yet** (the papers are on your
-  list).
+  **NEF 2, 3 and 5 are an illustrative range, not values of a particular amplifier.** Read so far (30 Nov,
+  `amplifiers_read.json`): two published EEG chopper amplifiers have NEF 4.6 (Denison et al., ISSCC 2007, 94
+  nV/sqrt(Hz)) and 4.1 (Yazicioglu et al., ISSCC 2008, 55.8 nV/sqrt(Hz)), as tabulated in Wu et al., JSSC 2009,
+  Table II; their own papers could not be downloaded here, so these are second-hand. They lie between the NEF 3 and
+  NEF 5 columns, and Denison's noise density is about the combined EEG spec (100 nV/sqrt(Hz)).
 - ADC, FOM-scaled: the best Walden and Schreier figures of merit of survey designs with the needed SNDR (up to
   +20 dB), scaled to 256 Hz. Optimistic: at 256 Hz static power dominates and FOMs do not scale down.
 - ADC, lowest real low-rate design: the lowest power of any design in the survey with at least the needed SNDR
@@ -167,5 +170,6 @@ The subset sweeps and cross-checks have their own scripts in `ms/py/` (see `ms/R
 2. Optional, report only: extra impairment seeds for the EMG full-data verdicts nearest the threshold (about
    3-4 h; verdicts unchanged either way). Yes or no.
 3. Your hardware items, when FCCM allows: the analog container check (`ms/setup/check_tools.sh`), the ms1 kit
-   build and board self-test (I check the wiring and procedure with you first), the board energy of the digital
-   part, and the PDFs of the amplifier papers so the assumed NEF range can be replaced by read values.
+   build and board self-test (no wiring; guide `ms/fpga/START_HERE_MS1.md`, kit `ms/fpga/dist/SeizeLUT_MS1_kit.zip`),
+   the FCCM kit v6 board run (its power step gives the digital part's power), and the PDFs of the amplifier papers
+   listed under `not_read` in `amplifiers_read.json`.

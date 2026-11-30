@@ -240,6 +240,11 @@ budget figure compared with published wearable EEG front ends (each value read f
   purposes," IEEE J. Solid-State Circuits, vol. 22, no. 6, pp. 1163-1168, Dec. 1987. One later source lists a third
   author (Zhongyuan); the author list is to be confirmed on IEEE Xplore before citing. NEF definition confirmed in
   secondary sources only so far.
+- R. Wu, K. A. A. Makinwa, J. H. Huijsing, "A Chopper Current-Feedback Instrumentation Amplifier With a 1 mHz 1/f
+  Noise Corner and an AC-Coupled Ripple Reduction Loop," IEEE J. Solid-State Circuits, vol. 44, no. 12,
+  pp. 3232-3243, Dec. 2009 (published version read 30 Nov 2026). Its Table II (p. 3242) gives NEF (Harrison-Charles
+  definition) 4.6 for Denison et al., ISSCC 2007, and 4.1 for Yazicioglu et al., ISSCC 2008, both EEG amplifiers;
+  those two are second-hand until their own papers are read (`ms/results/phase1/amplifiers_read.json`).
 - R. H. Walden, "Analog-to-digital converter survey and analysis," IEEE J. Sel. Areas Commun., vol. 17, no. 4,
   pp. 539-550, Apr. 1999, doi:10.1109/49.761034.
 - B. Murmann, "ADC Performance Survey 1997-2026," https://github.com/bmurmann/ADC-survey (cloned 15 Nov 2026,
