@@ -51,6 +51,66 @@ that can be acted on at once.
   signal impairment the frozen detector tolerates, using the training patients only.
 \end{enumerate}
 
+\section{Significance of the Work}\label{sec:significance}
+
+Each part of the title, \emph{A Self-Testing Multimodal FPGA-Based Seizure Detection System for Tele-monitoring},
+names a property that this project builds and then measures. Table~\ref{tab:significance} connects each one to its
+evidence in this report.
+
+\begin{table}[H]
+\centering\small
+\caption{What each part of the title means in this project, and the measured evidence}\label{tab:significance}
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\textwidth}{|P{27mm}|L|L|}
+\hline
+\multicolumn{1}{|c|}{\textbf{Title term}} & \multicolumn{1}{c|}{\textbf{What it means here}} & \multicolumn{1}{c|}{\textbf{Measured evidence}}\\
+\hline
+Self-testing & The device checks, on the chip itself, that its classifier still computes what was validated &
+255 selected test vectors detect all 2,890 single faults that can change a decision (100\,\%), against 50.7\,\% for a
+test of 1,024 consecutive recorded windows; the self-test takes 10.3\,\textmu s; all 3,592 faults were injected on the
+KV260 and hardware and software agreed on every one (Chapter~\ref{ch:results})\\
+\hline
+Multimodal & Behind-the-ear EEG, ECG, EMG, accelerometer and gyroscope, fused in one classifier &
+In cross-validation, without ECG the event-F1 drops to 0.092; training with randomly removed sensors (modality dropout) keeps it at
+0.172, so the detector keeps working when a sensor is missing\\
+\hline
+FPGA-based & The classifier is a network of 50 lookup tables that maps one-to-one onto FPGA LUTs; the features are
+computed with shifts and additions only & 398 LUTs for the classifier and 1,202 LUTs for the whole detector, with no
+multiplier and no DSP block; 3.2\,\% of the KV260 device; bit-exact against the software on all 431,960 windows of 10 test recordings\\
+\hline
+Seizure detection & Patient-independent detection, frozen before a single evaluation on 29 unseen patients &
+On the 29 test patients: event-F1 0.248 with 0.8 false alarms per day; the pre-registered two-stage detector finds 73.3\,\% of seizures at
+10.9 false alarms per hour, against 71.1\,\% at 11.0 for the dataset paper's SVM\\
+\hline
+Tele-monitoring & An alarm reaches a person who can act, away from the patient & Alarm LED and buzzer driven by the
+FPGA; an ESP32 sends a push notification to a doctor's phone and serves a live page (tested on an emulated board;
+the test with the ESP32 itself is pending)\\
+\hline
+\end{tabularx}
+\end{table}
+
+\textbf{Clinical significance.} Patients miss many of their own seizures \cite{elger2018underreporting}, and
+tonic-clonic seizures that nobody witnesses carry a risk of sudden death \cite{ryvlin2013mortemus}. A detector is only
+useful if caregivers keep it switched on, so the number of false alarms matters as much as the number of seizures
+found. The final detector raises fewer than one false alarm per day on unseen patients, a rate a family can live with,
+and it uses sensors worn behind the ear instead of a visible EEG cap.
+
+\textbf{Engineering significance.} To our knowledge this is the first seizure detector whose classifier is a
+LUT-native network. Because the whole classifier is a set of small truth tables, every possible single hardware fault
+can be listed and judged by its clinical effect, which is not practical for a network with thousands of multipliers.
+This turns ``the device might fail silently'' into a measured statement: for every single fault of the classifier,
+we know whether the device would notice it.
+
+\textbf{Scientific significance.} The work follows a strict protocol: every design choice was made on the training
+patients, and the test patients were used once, after the design was frozen. The reproduction of the published
+ChronoNet baseline found that its released code chooses its model on the test patients; our clean reproduction gives
+the field a fair reference point.
+
+\textbf{Practical significance.} The detector needs about 1,200 LUTs and no multiplier, a small fraction of a low-cost
+FPGA, and the analog front-end study (Sections~\ref{sec:afe} and \ref{sec:res-afe}) turns the detector's tolerance to noise and filtering
+into a specification for the sensor hardware. Together they show the path from a public dataset to a wearable
+device that could be built at low cost.
+
 \section{Scope and Limitations}
 
 \begin{itemize}
