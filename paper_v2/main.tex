@@ -1,0 +1,297 @@
+% SeizeLUT v2 draft paper. Every number comes from a committed file:
+%   v2 cross-validation: results/v2/harness.json, refractory.json, by_type.json, paired.json, reports/v2/LOG.md
+%   v1 test and hardware: paper/ (v1 paper) and the files it cites.
+% The v2 detector has NOT been scored on the test patients yet: \PENDING marks those places.
+\documentclass[conference]{IEEEtran}
+\usepackage{amsmath,amssymb,graphicx,booktabs,xcolor,cite,multirow,tikz}
+\usetikzlibrary{positioning,fit}
+\usepackage[hidelinks]{hyperref}
+\usepackage{draftwatermark}
+\SetWatermarkText{DRAFT}\SetWatermarkScale{1.1}\SetWatermarkColor[gray]{0.93}
+\newcommand{\PENDING}[1]{\textcolor{red}{[pending pre-registered test\ifx\relax#1\relax\else: #1\fi]}}
+
+\begin{document}
+\title{A Self-Testing Multimodal FPGA-Based Seizure Detection System for Tele-monitoring}
+\author{\IEEEauthorblockN{[Authors]\quad Guide: Prof.~V.~Rama}\IEEEauthorblockA{Department of Electronics and
+Communication Engineering, National Institute of Technology Warangal, India}}
+\maketitle
+
+\begin{abstract}
+Tele-monitoring of people with epilepsy needs a wearable detector that catches most seizures without flooding
+caregivers with alarms, and that can show it is still computing what was validated. We present SeizeLUT, a
+multimodal detector for behind-the-ear EEG, ECG, EMG and motion built around a bit-exact, multiplier-free integer
+front end. Two causal changes raise its accuracy on the SeizeIT2 dataset (125 patients, 11,626 hours). A refractory
+period in the alarm logic, so that triggers within 300\,s of an alarm belong to that alarm, lifts the seizures
+detected by the v1 model at about 4 false alarms per hour from 75.8\,\% to 85.2\,\% in patient-wise cross-validation
+on the 96 training patients. Features expressed relative to the same patient's own recent past (causal 5-minute and
+1-hour means) raise the window AUROC from 0.870 to 0.887 and the SzCORE event-F1 from 0.292 to 0.363 (blend of two
+gradient-boosted tree models; per-patient paired Wilcoxon $p = 0.001$). The v2 detector detects 86.0\,\% of seizures at 4.05 false alarms per hour,
+every convulsive seizure and 95.8\,\% of seizures lasting a minute or longer; at this rate it is level with the v1
+model under the same alarm rule. The always-on classifier of the
+device is a 50-LUT weightless network, already evaluated once on the 29 held-out test patients (event-F1 0.248, 0.8
+false alarms per day), that runs with its front end in 1,202 FPGA LUTs without multipliers on a Kria KV260. Because
+it is a set of truth tables, all 3,592 single hardware faults can be enumerated: 255 coverage-selected vectors detect
+every fault that changes a clinical decision, in a 10.3\,\textmu s on-chip self-test. The v2 operating point is
+pre-registered and will be scored once on the held-out patients. \PENDING{}
+\end{abstract}
+
+\begin{IEEEkeywords}
+Seizure detection, tele-monitoring, wearable EEG, FPGA, weightless neural network, self-test, fault analysis
+\end{IEEEkeywords}
+
+\section{Introduction}
+Patients are often unaware of their seizures, so diaries undercount them \cite{elger2018underreporting}, and
+wearable detection is clinically recommended today only for tonic-clonic seizures \cite{beniczky2021guideline}. A
+tele-monitoring service adds two requirements to the detector itself. First, the trade-off between seizures caught
+and false alarms decides whether caregivers keep using it: a detector that raises an alarm every few minutes is
+switched off. Second, a detector that runs unattended for months must not fail silently; a hardware fault turns into
+missed seizures or false alarms that nobody notices. Soft errors in FPGA configuration memory are a known risk for
+neural-network accelerators \cite{libano2019selective,li2017sc,reagen2018ares}, and generic scrubbing
+\cite{amd2025pg187} says nothing about whether a fault matters clinically.
+
+Behind-the-ear (bte) EEG is discreet but sees two channels, and focal seizures often change the signals only
+slightly. Adding ECG, EMG and motion helps \cite{vandecasteele2021ecg,zhang2024tcs}. In our first version (v1) a
+model saw 2\,s of signal against a 64-s baseline and detected at most 40\,\% of seizures within 1 false alarm per
+hour in cross-validation. Two observations led to v2: what is abnormal differs between patients, so features should be
+compared with the patient's own recent baseline; and false alarms tend to come in bursts, which a device would
+report as one alarm.
+
+\textbf{Contributions.} (i)~Causal patient-relative features: each signal feature minus its mean over the same
+recording's past 5 minutes and past hour, with no labels and no look-ahead. (ii)~A refractory alarm rule, scored
+conservatively (a seizure counts as detected only if a raw alarm second overlaps it). (iii)~An ablation that separates
+the two: the refractory rule drives sensitivity at a given false-alarm rate, the patient-relative features drive
+event-F1 and ranking quality; the v2 detector detects 86.0\,\% of seizures at 4.05 false alarms per hour in
+patient-wise cross-validation, with per-patient paired tests, a breakdown by seizure type, and the ideas that
+failed. (iv)~The self-testing, LUT-native
+always-on classifier of v1: 398 LUTs, exhaustive single-fault analysis and a 255-vector self-test that detects every
+decision-relevant fault, verified on a Kria KV260. (v)~A two-evaluation protocol: v1 was scored once on the test
+patients; v2 is frozen and pre-registered before its single test.
+
+\section{Related Work}
+Table~\ref{tab:prior} compares hardware seizure detectors. ASICs reach nJ--\textmu J per classification with
+patient-specific SVMs and tree ensembles \cite{altaf2015jssc,shoaran2018jetcas,shin2022neuraltree}; an SNN on a
+small iCE40 FPGA detects seizures on four scalp channels \cite{busia2025fpga}; transformers and fusion networks run
+on microcontrollers \cite{busia2024eegformer,ingolfsson2024brainfusenet}. Most use EEG only, are patient-specific and
+report epoch-level metrics; none reports what a hardware fault does to its decisions. On SeizeIT2 the dataset paper
+reports SVM and ChronoNet \cite{roy2019chrononet} baselines \cite{bhagubai2025seizeit2}; tree ensembles won the
+ICASSP 2023 wearable-EEG challenge \cite{bhagubai2024challenge,alhussaini2023seizft}. LUT-native networks
+\cite{bacellar2024dwn,petersen2022dlgn,umuroglu2020logicnets,khataei2025treelut} have been applied to ECG and EEG
+classification \cite{mommen2026ecg,dharia2026eeglgn} but not to seizure detection.
+
+\input{tables/prior_work}
+
+\section{Dataset and Protocol}
+\textit{Data.} SeizeIT2 (OpenNeuro ds005873 v1.1.0) \cite{bhagubai2025seizeit2}: 125 patients with focal epilepsy
+from five European monitoring units, 11,626 hours of two-channel bte-EEG, single-lead ECG and EMG at 256\,Hz and
+accelerometer and gyroscope at 25\,Hz. The 96 training patients (sub-001--096) have 2,072 recordings and 698
+annotated seizures usable for evaluation. \textit{Split.} Official split; the 29 test patients (sub-097--125) are
+never used for any v2 choice. Every v2 number in this draft is out-of-fold on five patient-wise folds of the training
+patients: no model, threshold or setting ever sees the patient it scores. \textit{Metrics.} (a)~The dataset paper's
+metric: any-overlap sensitivity (mean over recordings with a seizure) against false alarms per hour (mean over
+recordings). We add a guard that the alarm may be on at most 6\,\% of the time (fixed before the test; the 5\,\% point is
+reported as well). (b)~SzCORE event scoring \cite{dan2024szcore}: event-F1
+averaged over patients, with false alarms per 24\,h. A decision is made every second; the alarm is on when at least
+$k$ of the last 10 scores reach the threshold ($k \in \{1,4,10\}$, chosen on the training folds).
+\textit{Evaluations on the test patients.} v1 was frozen and scored once (Section~\ref{sec:v1test}). v2 gets one
+more test: the model, the alarm rule and the operating point below are frozen and recorded in
+\texttt{results/v2/prereg.json} before access, and every access is logged.
+
+\section{System and Method}
+\subsection{Tele-monitoring device}
+The sensors stream to a Kria KV260 node (Fig.~\ref{fig:arch}). In the fabric, a microcoded shift-add engine computes
+the integer features and a 50-LUT weightless network classifies every second; a built-in self-test (BIST) checks the
+fabric. The Arm cores move samples and forward alarms. The v2 detector of this paper uses the same integer
+features; where it runs on the device is discussed in Section~\ref{sec:disc}.
+
+\subsection{Integer multimodal front end}
+Samples arrive as int16. Every filter is a second-order section with coefficients rounded to at most five signed
+powers of two. Every second, 2-s windows give EEG magnitude, line length, mobility, zero crossings, extrema and band
+magnitudes; ECG heart rate and RR variability in the log domain; EMG magnitude, line length, zero crossings and a band
+ratio; accelerometer and gyroscope magnitude, jerk, activity and band magnitude; presence bits; and the difference of
+most features from a causal 64-s average: 117 features without a multiplier or divider.
+
+\subsection{Patient-relative features}
+For each of 45 signal features $x_t$ (the same set that has a 64-s baseline) we add
+\begin{equation}
+x_t - \bar{x}^{300}_t,\quad x_t - \bar{x}^{3600}_t,\quad \bar{x}^{30}_t - \bar{x}^{3600}_t,
+\end{equation}
+where $\bar{x}^{w}_t = \frac{1}{w}\sum_{\tau=t-w+1}^{t} x_\tau$ is the mean over the past $w$ seconds of the same recording (fewer at its start), giving 252 features. They are causal
+and use no labels, so they are available in real time.
+
+\subsection{Models and blend}
+Two LightGBM models are trained per fold on all seizure seconds and a random 20:1 sample of background seconds:
+$M_1$ on the 117 v1 features (300 trees, 31 leaves; the v1 model), and $M_2$ on the 252 features (600 trees, 63
+leaves, learning rate 0.05, feature fraction 0.7). The v2 score is the mean of their log-odds,
+$s_t = \sigma\big(\tfrac12[\mathrm{logit}\,p_1(t) + \mathrm{logit}\,p_2(t)]\big)$; nothing in the blend is fitted.
+
+\subsection{Alarm logic with a refractory period}
+The raw alarm $a_t$ is on when at least $k$ of the last 10 scores reach the threshold. When an alarm fires, raw-on
+runs that start within $R$ seconds of it raise no new alarm and belong to the same alarm event; a run that starts
+later fires a new alarm. Scoring is conservative: no gap is ever filled, so a seizure counts as detected only if a
+raw-on second lies inside it, and an alarm event is false unless one of its raw-on seconds lies inside a seizure.
+$R = 0$ is the dataset paper's rule. A caregiver receives one notification per alarm event.
+
+\subsection{Self-testing LUT classifier (v1)}
+The always-on classifier compares 40 features with 8 thresholds each and feeds the bits to 50 LUT6 neurons of a
+Differentiable Weightless Neural Network \cite{bacellar2024dwn}, distilled from LightGBM. We enumerate every single
+fault in the part the network adds: each of the 3,200 truth-table bits flipped, and each of the 292 comparator and
+100 LUT outputs stuck at 0 or 1. Each fault is applied to all 31.4 million training windows; a fault is
+\emph{decision-relevant} if it changes at least one decision at the operating threshold. Test vectors are chosen
+greedily to cover the rarest addressed truth-table entries first, and the BIST streams them from block RAM at one per
+clock.
+
+\section{Results}
+\subsection{Accuracy on the training folds (v2)}
+Table~\ref{tab:cv} and Fig.~\ref{fig:curve} give the out-of-fold results. Each change helps on its own: without
+a refractory period, the patient-relative model $M_2$ raises the window AUROC from 0.870 to 0.887 and detects
+60--85\,\% more seizures within 0.1--1 false alarm per hour; the refractory period removes bursts of false alarms and
+moves every curve to the left. Together with the blend, the detector reaches 84.1\,\% of seizures within 5 false alarms per hour with the
+alarm on at most 5\,\% of the time, and \textbf{86.0\,\% at 4.05 false alarms per hour} with the alarm on 5.5\,\% of
+the time (threshold 0.0142, $k = 10$, $R = 300$\,s: the pre-registered point). Its event-F1 is 0.363 against 0.292
+for v1 LightGBM and 0.229 for the v1 DWN. The refractory period, however, does most of the work on this metric:
+with the same rule and the same 6\,\% limit, v1 LightGBM alone detects 85.2\,\% at 3.90 false alarms per hour
+($k = 10$), and within 1 false alarm per hour it is ahead of the blend (Table~\ref{tab:cv}).
+
+\begin{table}[t]\centering
+\caption{Out-of-fold results on the 96 training patients. Sens@$x$: seizures detected (any overlap, mean over
+recordings) within $x$ false alarms per hour, alarm on $\le$5\,\% of the time, best $k$. F1: SzCORE event-F1 at its
+best threshold (it does not depend on $R$). $R$: refractory period.}\label{tab:cv}
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{\begin{tabular}{lrrrrrrr}\toprule
+Model & $R$ & AUROC & F1 & Sens@0.5 & @1 & @2 & @5 \\ \midrule
+v1 DWN (distilled, 50 LUTs) & 0 & 0.851 & 0.229 & 0.301 & 0.402 & 0.470 & 0.641 \\
+v1 LightGBM ($M_1$) & 0 & 0.870 & 0.292 & 0.246 & 0.297 & 0.593 & 0.758 \\
+v1 LightGBM ($M_1$) & 300 & 0.870 & 0.292 & 0.345 & \textbf{0.593} & \textbf{0.758} & 0.832 \\
+Patient-relative ($M_2$) & 0 & 0.887 & 0.326 & 0.423 & 0.488 & 0.578 & 0.700 \\
+Patient-relative ($M_2$) & 300 & 0.887 & 0.326 & \textbf{0.488} & 0.568 & 0.678 & 0.832 \\
+\textbf{Blend $M_1$+$M_2$ (v2)} & 120 & \textbf{0.890} & \textbf{0.363} & 0.420 & 0.506 & 0.674 & \textbf{0.841} \\
+\textbf{Blend $M_1$+$M_2$ (v2)} & 300 & \textbf{0.890} & \textbf{0.363} & 0.455 & 0.574 & 0.749 & \textbf{0.841} \\
+\midrule
+\multicolumn{8}{l}{\emph{Tried and not kept}} \\
+Context model (stage 2, causal) & 0 & 0.868 & 0.332 & 0.251 & 0.321 & 0.567 & 0.730 \\
+Context model on $M_2$ & 0 & 0.867 & 0.341 & 0.303 & 0.394 & 0.563 & 0.717 \\
+Larger $M_2$ (900 trees, seed 1) & 0 & 0.886 & 0.352 & 0.421 & 0.484 & 0.560 & 0.715 \\
+Blend + CatBoost + XGBoost & 300 & 0.890 & 0.364 & 0.460 & 0.587 & 0.746 & 0.837 \\
+\bottomrule\end{tabular}}
+\end{table}
+
+\begin{figure}[t]\centering
+\includegraphics[width=\columnwidth]{figures/sens_fa_cv.pdf}
+\caption{Seizures detected within a given number of false alarms per hour, out-of-fold on the 96 training patients ($k = 10$, alarm
+on $\le$6\,\% of the time). Star: pre-registered v2 operating point. Open markers: published values of the dataset
+paper on its test patients (not directly comparable: different patients).}\label{fig:curve}
+\end{figure}
+
+\textit{Per patient (paired Wilcoxon over the 96 patients).} At the pre-registered point the v2 detector
+detects more of a patient's seizures than v1 LightGBM with the dataset paper's rule ($R = 0$, 4.2 false alarms per
+hour) for 24 patients and fewer for 2 (mean 87.8 vs 78.7\,\%, $p = 6\times10^{-5}$), with no difference in false
+alarms ($p = 0.37$). Against v1 LightGBM with the same refractory rule (3.9 false alarms per hour) the difference
+is not significant (87.8 vs 87.2\,\%, 8 patients better, 5 worse, $p = 0.48$). Event-F1, each model at its own best
+threshold: 0.363 vs 0.292, 30 patients better and 16 worse, $p = 0.001$.
+
+\textit{By seizure type.} Table~\ref{tab:type} pools the 698 seizures. Every focal-to-bilateral tonic-clonic
+seizure (FBTC) is detected, and 95.8\,\% of seizures lasting at least a minute. The gains of v2 over v1 are in the
+hard cases: seizures shorter than 20\,s (53.7 vs 43.2\,\%) and seizures in sleep (67.4 vs 59.6\,\%), although v1 is
+counted here at 8.7 false alarms per hour and v2 at 4.05.
+
+\begin{table}[t]\centering
+\caption{Seizures detected by class, duration and vigilance (pooled over 698 training seizures, out of fold). v1:
+LightGBM at its 10 FA/h point (8.7 FA/h); v2: blend at the pre-registered point (4.05 FA/h).}\label{tab:type}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrr}\toprule
+Group & $n$ & v1 & v2 \\ \midrule
+All seizures & 698 & 0.729 & \textbf{0.774} \\
+Focal to bilateral tonic-clonic & 33 & 1.000 & 1.000 \\
+Focal impaired awareness & 289 & 0.789 & \textbf{0.817} \\
+Focal aware & 274 & 0.672 & \textbf{0.759} \\
+Focal, awareness unknown & 101 & \textbf{0.634} & 0.624 \\ \midrule
+Duration $\ge$60\,s & 262 & 0.947 & \textbf{0.958} \\
+Duration 20--60\,s & 177 & 0.842 & \textbf{0.847} \\
+Duration $<$20\,s & 259 & 0.432 & \textbf{0.537} \\ \midrule
+Awake & 344 & 0.828 & \textbf{0.846} \\
+Asleep & 270 & 0.596 & \textbf{0.674} \\
+\bottomrule\end{tabular}
+\end{table}
+
+\textit{What did not help.} A trained second-stage context model on minute-scale summaries of the base scores and
+signals raised event-F1 (0.332) but lost seizures at 5--10 false alarms per hour, and stacked on $M_2$ it was worse
+than the plain blend on every measure: it loses ranking quality (AUROC 0.867 against 0.887 of its best input). A
+larger $M_2$ and adding CatBoost and XGBoost to the blend changed nothing beyond noise. All are kept in the decision
+log.
+
+\subsection{Held-out test patients}\label{sec:v1test}
+\textit{v1 (scored once, frozen before access).} The 50-LUT DWN reached an event-F1 of $0.248 \pm 0.016$ (5 seeds)
+with 0.8 false alarms per day on the 29 test patients, LightGBM $0.308 \pm 0.013$ with 0.6, and a clean reproduction
+of ChronoNet 0.027 with 106 false alarms per day; a pre-registered two-stage DWN detected $73.3 \pm 1.4$\,\% of
+seizures at $10.9 \pm 0.6$ false alarms per hour (published SVM: 71.1\,\% at 11.0). Its training-fold value had
+been 81.9\,\% at 9.6, so the test cost about 9 points of sensitivity. \textit{v2.} \PENDING{sensitivity and false
+alarms per hour of the pre-registered point, event-F1, by seizure type}. A drop of the size seen for v1 would put the
+v2 point near 77\,\% on the test patients; we will report whatever it is.
+
+\subsection{Hardware cost and self-test (v1, measured)}
+\begin{table}[t]\centering
+\caption{Cost of the LUT-native classifiers on the XCK26 (Vivado 2026.1 out of context, 2.5-ns constraint;
+vectorless power at 400\,MHz).}\label{tab:hw}
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{\begin{tabular}{lrrrrr}\toprule
+Model & LUTs & FFs & Fmax & Dyn.\ P & Test F1 \\ \midrule
+\textbf{DWN + distillation (ours)} & \textbf{398} & 454 & \textbf{468\,MHz} & \textbf{17\,mW} & 0.248 \\
+TreeLUT (5-bit leaves) & 2,677 & 1,461 & 294\,MHz & 88\,mW & 0.233 \\
+Logic-gate network & 5,249 & 2,208 & 154\,MHz & 523\,mW & 0.191 \\
+\bottomrule\end{tabular}}
+\end{table}
+The DWN needs 398 LUTs and no DSP or block RAM (Table~\ref{tab:hw}); with the feature engine (804 LUTs, 4.5 block
+RAMs, real time at 1\,MHz) the whole always-on detector is 1,202 LUTs without a multiplier. On the KV260 the full
+design uses 3,796 LUTs (3.2\,\% of the device) and closes timing at 100\,MHz; all 431,960 training windows replayed
+through its registers matched the software model at two operating points, and from raw samples the fabric
+reproduced the features and decisions of all 9,214 windows of three recordings. Of the 3,592 single faults, 2,890 are
+decision-relevant (Table~\ref{tab:fault}). A golden test of 1,024 consecutive recorded windows detects only 50.7\,\%
+of them, because consecutive windows revisit the same truth-table entries; the 255 coverage-selected vectors detect
+all of them (Fig.~\ref{fig:fault}). The BIST runs in 10.3\,\textmu s at 100\,MHz, so the device can test itself
+after every one-second window. On the board, all 3,592 faults were injected through registers in 88\,s; hardware and
+software agreed on every fault.
+
+\input{tables/fault}
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.92\columnwidth]{figures/fault_coverage.pdf}
+\caption{Decision-relevant single faults detected by the first $m$ BIST vectors.}\label{fig:fault}
+\end{figure}
+
+\begin{figure}[t]\centering
+\resizebox{\columnwidth}{!}{\input{figures/arch.tex}}
+\caption{SeizeLUT on the Kria KV260: front end and classifier in the fabric, with self-test and fault injection;
+the Arm cores move samples and forward alarms.}\label{fig:arch}
+\end{figure}
+
+\section{Discussion and Limitations}\label{sec:disc}
+\textit{Accuracy.} The gain comes from two simple, causal ideas, not from a larger model, and they act on
+different things. Reporting a burst of triggers as one alarm is what lifts sensitivity at a given false-alarm rate
+past 85\,\%; comparing a patient with his or her own recent past is what improves the ranking of seconds and
+event-F1, and helps most without a refractory period and for short and sleep seizures. The refractory period is a
+device design choice that also changes the dataset paper's metric, so we report $R = 0$ next to it and do not
+compare our $R > 0$ numbers with published ones as if they were the same rule. The 85\,\% level is reached only when the alarm may be on
+5.5\,\% of the time; with a 5\,\% limit the detector stops at 84.1\,\%. \textit{Generalisation.} All v2 numbers are
+out of fold on the training patients; v1 lost about 9 points of sensitivity from the training folds to the test
+patients, and v2 may too. \textit{Hardware.} The v2 blend is two tree ensembles of 300 and 600 trees; it is not yet
+mapped to the fabric or costed, and the always-on LUT classifier is the v1 network. Mapping $M_2$ with TreeLUT
+\cite{khataei2025treelut} or distilling it into a LUT network, and computing the running means in the feature
+engine (sums and shifts when the windows are powers of two), are the next steps; until then v2 is the accuracy of the
+system's software detector. \textit{Scope.} One dataset of retrospective in-hospital recordings; focal seizures in
+sleep and seizures shorter than 20\,s remain the main misses.
+
+\section{Conclusion}
+A refractory alarm rule raises the out-of-fold sensitivity of a multimodal wearable seizure detector on SeizeIT2
+from 75.8\,\% to 85.2\,\% at about 4 false alarms per hour, and causal patient-relative features raise its event-F1
+from 0.292 to 0.363; together they detect 86.0\,\% of seizures at 4.05 false alarms per hour, with every convulsive
+seizure detected. The device's always-on classifier is a 398-LUT weightless network
+whose complete single-fault space is enumerated and covered by a 10.3-\textmu s on-chip self-test. The v2 point is
+pre-registered for a single evaluation on the held-out patients.
+
+\section*{Reproducibility}
+Code (\texttt{scripts/v2/}), decision log (\texttt{reports/v2/LOG.md}), configurations and the KV260 kit are
+released with the paper. Dataset: SeizeIT2, DOI 10.18112/openneuro.ds005873.v1.1.0.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+\end{document}

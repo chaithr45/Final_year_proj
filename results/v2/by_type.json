@@ -134,5 +134,73 @@
     }
    }
   }
+ },
+ "v2_blend_lgbm_rel_prereg": {
+  "5.0": {
+   "k": 10,
+   "th": 0.0142,
+   "table": {
+    "all": {
+     "n": 698,
+     "detected": 540,
+     "sens": 0.7736389684813754
+    },
+    "class:FA": {
+     "n": 274,
+     "detected": 208,
+     "sens": 0.7591240875912408
+    },
+    "class:FBTC": {
+     "n": 33,
+     "detected": 33,
+     "sens": 1.0
+    },
+    "class:FIA": {
+     "n": 289,
+     "detected": 236,
+     "sens": 0.8166089965397924
+    },
+    "class:focal_unknown_awareness": {
+     "n": 101,
+     "detected": 63,
+     "sens": 0.6237623762376238
+    },
+    "class:unknown_onset": {
+     "n": 1,
+     "detected": 0,
+     "sens": 0.0
+    },
+    "duration:20-60s": {
+     "n": 177,
+     "detected": 150,
+     "sens": 0.847457627118644
+    },
+    "duration:<20s": {
+     "n": 259,
+     "detected": 139,
+     "sens": 0.5366795366795367
+    },
+    "duration:>=60s": {
+     "n": 262,
+     "detected": 251,
+     "sens": 0.9580152671755725
+    },
+    "vigilance:asleep": {
+     "n": 270,
+     "detected": 182,
+     "sens": 0.674074074074074
+    },
+    "vigilance:awake": {
+     "n": 344,
+     "detected": 291,
+     "sens": 0.8459302325581395
+    },
+    "vigilance:un": {
+     "n": 84,
+     "detected": 67,
+     "sens": 0.7976190476190477
+    }
+   }
+  }
  }
 }

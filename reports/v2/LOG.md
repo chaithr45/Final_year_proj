@@ -59,3 +59,15 @@ k = 10. Source of every line: `results/v2/harness.json`.
   20-60 s 0.825, < 20 s 0.514 (was 0.432); awake 0.826, asleep 0.656 (was 0.596).
 - **Decision (user, 28 Nov):** the pre-registered v2 operating point may keep the alarm on up to 6 % of the time
   (was 5 %). The 5 % point and the full curve are reported next to it. Work stays on `claude/seizelut-v2`.
+
+## 30 Nov
+- Fair comparison at matched alarm rule: v1 LightGBM with the same 300 s refractory period and 6 % cap detects
+  0.852 at 3.90 FA/h (k 10), the blend 0.860 at 4.05. Per patient (`scripts/v2/paired_test.py`): 87.8 vs 87.2 %,
+  8 better / 5 worse, p = 0.48 (not significant). Against v1 LightGBM with R = 0 at 4.2 FA/h: 87.8 vs 78.7 %,
+  p = 6e-5. **So the refractory rule is what crosses 85 %; the patient-relative features do not add sensitivity at
+  ~4 FA/h once the rule is in place.**
+- Per-patient event-F1 (`scripts/v2/paired_f1.py`), each at its best threshold: blend 0.363 vs v1 LightGBM 0.292,
+  30 better / 16 worse, p = 0.0013. The feature gain is real on event-F1 and AUROC.
+- Seizure types at the pre-registered point (blend, k 10, th 0.0142, R 300): all 0.774, FBTC 33/33, FIA 0.817,
+  FA 0.759, >= 60 s 0.958, < 20 s 0.537, asleep 0.674.
+- Draft paper v2: `paper_v2/main.pdf` (5 pages; v2 test marked pending).
