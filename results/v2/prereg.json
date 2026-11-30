@@ -1,0 +1,85 @@
+{
+ "written": "2026-11-30, before any v2 model is scored on a test patient",
+ "code_commit_at_writing": "581aecd5b4e2bc991f4e10130847ef7ca49469a0",
+ "test_patients": "sub-097..sub-125 (29), official split; one evaluation, logged in TEST_ACCESS.log",
+ "models": {
+  "M1": "v1 LightGBM final models, checkpoints/20261108-203053_lgbm_final_s0/seed_<s>.pkl (117 features, 300 trees, 31 leaves), unchanged",
+  "M2": "patient-relative LightGBM, scripts/v2/train_final.py: 252 features (117 + 3 causal relative features for each of the 45 spec.CONTEXT_SOURCES), 600 trees, 63 leaves, lr 0.05, background 20:1, trained on all 96 training patients; checkpoints/v2_final_m2/seed_<s>.txt",
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "blend": "per second: sigmoid(0.5*logit(p_M1) + 0.5*logit(p_M2)), probabilities clipped to [1e-6, 1-1e-6]; seed s blends M1 seed s with M2 seed s"
+ },
+ "alarm_rule": "raw alarm on when at least k of the last 10 blend scores >= threshold; refractory R s: raw-on runs starting within R s of the last fired alarm join that alarm event (scripts/v2/harness.py refractory_counts); a seizure is detected only if a raw-on second lies inside it",
+ "metrics": {
+  "paper": "any-overlap sensitivity (mean over recordings with a seizure) and false-alarm events per hour (mean over recordings), plus fraction of time with the raw alarm on",
+  "szcore": "event-F1, sensitivity, precision, FP/24h with the official timescoring library, mean over patients (as v1 scripts/run_final.py)",
+  "window_auroc": "all test seconds pooled",
+  "by_type": "pooled detection by seizure class, duration and vigilance at P1 (scripts/v2/by_type.py rule)",
+  "summary": "mean and std over the 5 seeds"
+ },
+ "operating_points": {
+  "P1_primary": {
+   "k": 10,
+   "threshold": 0.0142,
+   "refractory_s": 300,
+   "cv": {
+    "sens": 0.8602,
+    "fa_h": 4.0547,
+    "on": 0.0547
+   },
+   "why": "highest CV sensitivity within 5 FA/h with the alarm on <= 6 % of the time (user decision 28 Nov)"
+  },
+  "P1_without_refractory": {
+   "k": 10,
+   "threshold": 0.0142,
+   "refractory_s": 0,
+   "cv": {
+    "sens": 0.8602,
+    "fa_h": 10.4628,
+    "on": 0.0547
+   },
+   "why": "the same alarms counted with the dataset paper's rule"
+  },
+  "P2_5pct_cap": {
+   "k": 4,
+   "threshold": 0.06758188146342689,
+   "refractory_s": 300,
+   "cv": {
+    "sens": 0.841,
+    "fa_h": 3.4815,
+    "on": 0.0456
+   },
+   "why": "best within 5 FA/h with the alarm on <= 5 %"
+  },
+  "P3_1fah": {
+   "k": 10,
+   "threshold": 0.11912503758410993,
+   "refractory_s": 300,
+   "cv": {
+    "sens": 0.5743,
+    "fa_h": 0.9388,
+    "on": 0.0087
+   },
+   "why": "best within 1 FA/h"
+  },
+  "F1_szcore": {
+   "k": 10,
+   "threshold": 0.6186538866705898,
+   "gate": "none",
+   "cv": {
+    "f1": 0.3634,
+    "sensitivity": 0.3567,
+    "fp_per_24h": 0.79
+   },
+   "why": "best SzCORE event-F1 on the training folds"
+  }
+ },
+ "comparators_reported": "v1 LightGBM alone (M1 final models) at its own v1 operating points from the v1 final test (already published in v1); no new v1 operating point is chosen on test data",
+ "known_risk": "thresholds were chosen on out-of-fold scores of models trained on 4/5 of the training patients; the final models see all 96 (the same practice as v1). In v1 the two-stage detector lost about 9 points of sensitivity from training folds to test.",
+ "what_will_not_be_done": "no threshold, k, R, weight or model is changed after this file is committed; any further analysis of the test scores is labelled post hoc"
+}
