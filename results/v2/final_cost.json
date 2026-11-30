@@ -1,0 +1,38 @@
+{
+ "M1_v1_lightgbm": {
+  "split_nodes": 9000,
+  "distinct_comparators": 3179,
+  "leaves": 9300,
+  "trees": 300,
+  "comparator_luts": 19074,
+  "leaf_luts": 11700,
+  "total_luts": 30786,
+  "multipliers": 0
+ },
+ "M2_patient_relative_14bit": {
+  "split_nodes": 37200,
+  "distinct_comparators": 16212,
+  "leaves": 37800,
+  "trees": 600,
+  "comparator_luts": 113484,
+  "leaf_luts": 42600,
+  "total_luts": 156096,
+  "multipliers": 0
+ },
+ "blend_trees_total_luts": 186882,
+ "xck26_luts": 117120,
+ "running_means": {
+  "features": 45,
+  "history_s": 3600,
+  "bits": 14,
+  "buffer_bits": 2268000,
+  "bram36": 62,
+  "uram288k": 8,
+  "logic": "per feature: 3 running sums (30, 300, 3600 s), 3 subtractions, 3 constant scalings"
+ },
+ "v1_dwn_always_on_luts": {
+  "classifier": 398,
+  "with_feature_engine": 1202
+ },
+ "note": "estimates, not synthesis results; same model as the v1 estimates for LightGBM (~30.6k LUTs)"
+}
