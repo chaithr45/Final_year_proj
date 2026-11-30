@@ -300,10 +300,44 @@ def full_data_section(s: list) -> None:
                "threshold than the subset noise-seed spread (report only, LOG L18). Sources: confirm_limits.json, "
                + ", ".join(q.name for q in sd_files) + ".", SMALL))
 
-    # 8d: the run in progress
+    # 8d: report-only extra impairment seeds (LOG L23)
+    es_path = P1 / "report_only/extra_seed_summary.json"
+    if es_path.exists():
+        es = json.loads(es_path.read_text())
+        s.append(p("8d. Report only: more impairment seeds for the two EMG failures (LOG L23)", H3))
+        rows = [["level", "impairment seed", "dF1", "dFP24", "Wilcoxon p", "D-MS10 verdict"]]
+        bad, mean_rows = [], []
+        for n, lv in es["levels"].items():
+            for r in lv["per_seed"]:
+                rows.append([n, f"{r['seed']}" + (" (the verdict run)" if r["seed"] == 0 else ""),
+                             f(r["d_f1"], 4, True), f(r["d_fp24"], 3, True), f"{r['wilcoxon_p']:.3g}",
+                             ("tolerated" if r["tolerated"] else "not tolerated")
+                             + (" (marginal)" if r["marginal"] else "")])
+                if not r["tolerated"]:
+                    bad.append(len(rows) - 1)
+            rows.append([n, f"mean (sd), {len(lv['seeds'])} seeds",
+                         f"{f(lv['mean_d_f1'], 4, True)} ({f(lv['sd_d_f1'], 4)})",
+                         f"{f(lv['mean_d_fp24'], 3, True)} ({f(lv['sd_d_fp24'], 3)})", "",
+                         f"{lv['n_tolerated']} of {len(lv['seeds'])} tolerated"])
+            mean_rows.append(len(rows) - 1)
+        s.append(table(rows, [3.0 * cm, 3.0 * cm, 2.6 * cm, 2.4 * cm, 1.8 * cm, 3.4 * cm], bad_rows=bad,
+                       step_rows=mean_rows))
+        rd = "; ".join(f"{n}: <b>{lv['reading']}</b>" for n, lv in es["levels"].items())
+        s.append(p("On all hours each confirmation job used one impairment seed (LOG L18). For the two EMG levels "
+                   "whose full-data failure was closest to the threshold, the remaining impairment seeds of the "
+                   "subset sweep were run on all training hours afterwards (white noise: 5 seeds, mains: 3, as "
+                   "in grids.py). Reading fixed in LOG L23 before the run: if the mean over all seeds (seed 0 "
+                   f"included) is within dF1 ≥ -{f(es['delta_f1'])} and dFP24 ≤ +{f(es['delta_fp24'], 3)}, the "
+                   f"seed-0 failure is 'not robust to the impairment seed', otherwise 'robust'. Result: {rd}. "
+                   "<b>Report only:</b> the verdicts, the step-down and the spec stay as they are (spec_limits.json "
+                   "does not read this). Yellow rows: mean and sample sd over seeds. Sources: "
+                   f"report_only/{es['extra_seeds_from']}, {next(iter(es['levels'].values()))['seed0_from']}, "
+                   "report_only/extra_seed_summary.json.", SMALL))
+
+    # 8e: the run in progress
     rp = run_in_progress()
     if rp:
-        s.append(p("8d. Run in progress", H3))
+        s.append(p("8e. Run in progress", H3))
         pz = paused_note()
         s.append(p(f"Step-down round {len(sd_files) + 1} tests {', '.join(rp['jobs'])} (plus the clean run). "
                    f"{rp['done']:,} of {rp['total']:,} recordings ({rp['hours_done']:,.0f} h) are finished; clean "
@@ -412,7 +446,8 @@ def left_and_assessment(s: list) -> None:
              "NEF and supply first-hand, and draw the electrode-to-alarm power budget against published wearable "
              "EEG front ends", "you send, I do", "a few hours after the PDFs"],
             ["Optional, report only: more impairment seeds for the EMG full-data verdicts closest to the threshold",
-             "chain, if you say yes", "about 3-4 h"],
+             "chain", "done, section 8d" if (P1 / "report_only/extra_seed_summary.json").exists()
+             else "running (LOG L23)"],
             ["Redo the ADC-step vs white-noise check (section 4a) on the full-data limits", "me", "under 1 h"],
             ["Phase 2 (SKY130 comparator) after FCCM", "both", "Feb-Mar 2027"]]
     s.append(table(rows, [9.2 * cm, 3.6 * cm, 5.0 * cm]))
