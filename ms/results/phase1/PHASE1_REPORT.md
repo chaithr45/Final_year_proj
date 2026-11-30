@@ -146,7 +146,12 @@ How each column is computed, so you can redo it by hand:
 - **Pooled events move more for one sign.** The test uses per-patient means. Pooled over all events, F1 falls
   from 0.1890 to 0.1735 with the positive gain error (and is 0.1899 with the negative one).
 - **One impairment seed on all hours** (LOG L18): random-noise verdicts close to the threshold are flagged
-  "marginal" in PDF section 8c; extra seeds for them are an optional, report-only run.
+  "marginal" in PDF section 8c. For the two EMG failures closest to the threshold, the other impairment seeds were
+  run on all hours afterwards (report only, LOG L23, PDF 8d). Mean F1 change over all seeds: white noise 4 uV rms
+  -0.0103 (5 seeds, sd 0.0039, 2 of 5 tolerated), mains 10 uV -0.0124 (3 seeds, sd 0.0014, none tolerated),
+  against -0.0092 allowed, so by the reading fixed beforehand both failures are robust to the impairment seed. The
+  white-noise mean is beyond the threshold by less than its standard error (0.0011 vs 0.0017), so that level sits
+  on the threshold. Verdicts, step-down and spec unchanged.
 - **No circuit yet.** Power comes from formulas and survey figures of merit. Phases 2-4 replace that with a
   designed comparator, an FPGA delta-sigma ADC and a measured chain.
 
@@ -167,8 +172,8 @@ The subset sweeps and cross-checks have their own scripts in `ms/py/` (see `ms/R
 ## 8. What I need from you
 
 1. Your review of this report and the PDF; whether to merge this branch into `FPGA`.
-2. Optional, report only: extra impairment seeds for the EMG full-data verdicts nearest the threshold (about
-   3-4 h; verdicts unchanged either way). Yes or no.
+2. Done (30 Nov): the report-only extra-seed check of the two EMG failures (LOG L23, PDF 8d). Both failures are
+   robust to the impairment seed; nothing changes.
 3. Your hardware items, when FCCM allows: the analog container check (`ms/setup/check_tools.sh`), the ms1 kit
    build and board self-test (no wiring; guide `ms/fpga/START_HERE_MS1.md`, kit `ms/fpga/dist/SeizeLUT_MS1_kit.zip`),
    the FCCM kit v6 board run (its power step gives the digital part's power), and the PDFs of the amplifier papers

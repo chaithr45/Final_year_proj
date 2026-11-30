@@ -323,12 +323,17 @@ def full_data_section(s: list) -> None:
         s.append(table(rows, [3.0 * cm, 3.0 * cm, 2.6 * cm, 2.4 * cm, 1.8 * cm, 3.4 * cm], bad_rows=bad,
                        step_rows=mean_rows))
         rd = "; ".join(f"{n}: <b>{lv['reading']}</b>" for n, lv in es["levels"].items())
+        mg = "; ".join(f"{n} mean dF1 {'beyond' if -lv['mean_d_f1'] > es['delta_f1'] else 'within'} the threshold "
+                       f"by {f(abs(-lv['mean_d_f1'] - es['delta_f1']))}, standard error of the mean "
+                       f"{f(lv['sd_d_f1'] / len(lv['seeds']) ** 0.5)}" for n, lv in es["levels"].items())
         s.append(p("On all hours each confirmation job used one impairment seed (LOG L18). For the two EMG levels "
                    "whose full-data failure was closest to the threshold, the remaining impairment seeds of the "
                    "subset sweep were run on all training hours afterwards (white noise: 5 seeds, mains: 3, as "
                    "in grids.py). Reading fixed in LOG L23 before the run: if the mean over all seeds (seed 0 "
                    f"included) is within dF1 ≥ -{f(es['delta_f1'])} and dFP24 ≤ +{f(es['delta_fp24'], 3)}, the "
                    f"seed-0 failure is 'not robust to the impairment seed', otherwise 'robust'. Result: {rd}. "
+                   f"How close (information, not part of the reading): {mg}; a margin smaller than the standard "
+                   "error means that level sits on the threshold. "
                    "<b>Report only:</b> the verdicts, the step-down and the spec stay as they are (spec_limits.json "
                    "does not read this). Yellow rows: mean and sample sd over seeds. Sources: "
                    f"report_only/{es['extra_seeds_from']}, {next(iter(es['levels'].values()))['seed0_from']}, "
