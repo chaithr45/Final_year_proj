@@ -71,3 +71,20 @@ k = 10. Source of every line: `results/v2/harness.json`.
 - Seizure types at the pre-registered point (blend, k 10, th 0.0142, R 300): all 0.774, FBTC 33/33, FIA 0.817,
   FA 0.759, >= 60 s 0.958, < 20 s 0.537, asleep 0.674.
 - Draft paper v2: `paper_v2/main.pdf` (5 pages; v2 test marked pending).
+
+## 30 Nov: the single pre-registered v2 test (29 test patients, 778 recordings, 181 seizures, 5 seeds)
+Pre-registration `results/v2/prereg.json` (commit ca5ce52) before access; access logged in `results/v2/TEST_ACCESS.log`;
+run `results/runs/20261130-072417_v2_blend_final_s0`; summary `results/v2/final_test.json`.
+- **P1 (k 10, th 0.0142, R 300 s): 78.8 +- 1.0 % of seizures at 4.90 +- 0.03 FA/h, alarm on 5.05 %.** CV was 86.0 % at
+  4.05: the test costs 7.2 points and 0.85 FA/h. **The 85 % target is not met on the test patients.**
+- Same alarms with the dataset paper's rule (R 0): 78.8 % at 13.6 FA/h.
+- P2 (alarm on <= 5 % in CV): 72.9 % at 4.30 FA/h. P3 (<= 1 FA/h in CV): 45.1 % at 0.91 FA/h.
+- **SzCORE event-F1 (pre-registered best-F1 point): 0.343 +- 0.008 at 0.23 FP/24h** (v1 test: DWN 0.248, LightGBM
+  0.308). Per patient (post hoc, mean over seeds) vs v1 LightGBM: 11 better, 4 worse, Wilcoxon p = 0.017.
+- Window AUROC 0.896 +- 0.001 (M1 alone 0.877).
+- Post hoc: v1 LightGBM alone with the same refractory rule at its CV point: 74.0 % at 4.52 FA/h. On the test patients
+  the patient-relative features add about 5 points at a similar rate (they did not in CV).
+- By type at P1 (pooled, mean over seeds): FBTC 22/22 (100 %), FIA 82.5 %, FA 60.5 %, >= 60 s 98.0 %, 20-60 s 86.7 %,
+  < 20 s 50.4 %, asleep 81.9 %, awake 69.8 %.
+- Hardware estimate (`results/v2/final_cost.json`): M1 30,786 LUTs, M2 156,096 LUTs, blend ~187k LUTs (> 117,120 of
+  the XCK26): the v2 blend does not fit the KV260 fabric as trees; history for the running means 62 BRAM36.

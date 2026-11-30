@@ -1,0 +1,1211 @@
+{
+ "prereg": {
+  "written": "2026-11-30, before any v2 model is scored on a test patient",
+  "code_commit_at_writing": "581aecd5b4e2bc991f4e10130847ef7ca49469a0",
+  "test_patients": "sub-097..sub-125 (29), official split; one evaluation, logged in TEST_ACCESS.log",
+  "models": {
+   "M1": "v1 LightGBM final models, checkpoints/20261108-203053_lgbm_final_s0/seed_<s>.pkl (117 features, 300 trees, 31 leaves), unchanged",
+   "M2": "patient-relative LightGBM, scripts/v2/train_final.py: 252 features (117 + 3 causal relative features for each of the 45 spec.CONTEXT_SOURCES), 600 trees, 63 leaves, lr 0.05, background 20:1, trained on all 96 training patients; checkpoints/v2_final_m2/seed_<s>.txt",
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "blend": "per second: sigmoid(0.5*logit(p_M1) + 0.5*logit(p_M2)), probabilities clipped to [1e-6, 1-1e-6]; seed s blends M1 seed s with M2 seed s"
+  },
+  "alarm_rule": "raw alarm on when at least k of the last 10 blend scores >= threshold; refractory R s: raw-on runs starting within R s of the last fired alarm join that alarm event (scripts/v2/harness.py refractory_counts); a seizure is detected only if a raw-on second lies inside it",
+  "metrics": {
+   "paper": "any-overlap sensitivity (mean over recordings with a seizure) and false-alarm events per hour (mean over recordings), plus fraction of time with the raw alarm on",
+   "szcore": "event-F1, sensitivity, precision, FP/24h with the official timescoring library, mean over patients (as v1 scripts/run_final.py)",
+   "window_auroc": "all test seconds pooled",
+   "by_type": "pooled detection by seizure class, duration and vigilance at P1 (scripts/v2/by_type.py rule)",
+   "summary": "mean and std over the 5 seeds"
+  },
+  "operating_points": {
+   "P1_primary": {
+    "k": 10,
+    "threshold": 0.0142,
+    "refractory_s": 300,
+    "cv": {
+     "sens": 0.8602,
+     "fa_h": 4.0547,
+     "on": 0.0547
+    },
+    "why": "highest CV sensitivity within 5 FA/h with the alarm on <= 6 % of the time (user decision 28 Nov)"
+   },
+   "P1_without_refractory": {
+    "k": 10,
+    "threshold": 0.0142,
+    "refractory_s": 0,
+    "cv": {
+     "sens": 0.8602,
+     "fa_h": 10.4628,
+     "on": 0.0547
+    },
+    "why": "the same alarms counted with the dataset paper's rule"
+   },
+   "P2_5pct_cap": {
+    "k": 4,
+    "threshold": 0.06758188146342689,
+    "refractory_s": 300,
+    "cv": {
+     "sens": 0.841,
+     "fa_h": 3.4815,
+     "on": 0.0456
+    },
+    "why": "best within 5 FA/h with the alarm on <= 5 %"
+   },
+   "P3_1fah": {
+    "k": 10,
+    "threshold": 0.11912503758410993,
+    "refractory_s": 300,
+    "cv": {
+     "sens": 0.5743,
+     "fa_h": 0.9388,
+     "on": 0.0087
+    },
+    "why": "best within 1 FA/h"
+   },
+   "F1_szcore": {
+    "k": 10,
+    "threshold": 0.6186538866705898,
+    "gate": "none",
+    "cv": {
+     "f1": 0.3634,
+     "sensitivity": 0.3567,
+     "fp_per_24h": 0.79
+    },
+    "why": "best SzCORE event-F1 on the training folds"
+   }
+  },
+  "comparators_reported": "v1 LightGBM alone (M1 final models) at its own v1 operating points from the v1 final test (already published in v1); no new v1 operating point is chosen on test data",
+  "known_risk": "thresholds were chosen on out-of-fold scores of models trained on 4/5 of the training patients; the final models see all 96 (the same practice as v1). In v1 the two-stage detector lost about 9 points of sensitivity from training folds to test.",
+  "what_will_not_be_done": "no threshold, k, R, weight or model is changed after this file is committed; any further analysis of the test scores is labelled post hoc"
+ },
+ "run": "20261130-072417_v2_blend_final_s0",
+ "n_recordings": 778,
+ "n_patients": 29,
+ "n_seizures": 181,
+ "summary_mean_std_over_seeds": {
+  "window_auroc": {
+   "mean": 0.8964173585071482,
+   "std": 0.0011922075847668864
+  },
+  "posthoc_M1_alone_auroc": {
+   "mean": 0.876603322078639,
+   "std": 0.0014933339808649005
+  },
+  "P1_primary": {
+   "sens": {
+    "mean": 0.7879629629629629,
+    "std": 0.010389161216474208
+   },
+   "fa_h": {
+    "mean": 4.896977028573348,
+    "std": 0.02869738789458816
+   },
+   "on": {
+    "mean": 0.05054980787948393,
+    "std": 0.001308060533359359
+   }
+  },
+  "P1_without_refractory": {
+   "sens": {
+    "mean": 0.7879629629629629,
+    "std": 0.010389161216474208
+   },
+   "fa_h": {
+    "mean": 13.579584152587987,
+    "std": 0.07006175651355802
+   },
+   "on": {
+    "mean": 0.05054980787948393,
+    "std": 0.001308060533359359
+   }
+  },
+  "P2_5pct_cap": {
+   "sens": {
+    "mean": 0.7292301587301588,
+    "std": 0.008147672502093212
+   },
+   "fa_h": {
+    "mean": 4.303132159872066,
+    "std": 0.02993689271866552
+   },
+   "on": {
+    "mean": 0.04018095805216866,
+    "std": 0.00040270276193298975
+   }
+  },
+  "P3_1fah": {
+   "sens": {
+    "mean": 0.4511243386243386,
+    "std": 0.005674741923045695
+   },
+   "fa_h": {
+    "mean": 0.9073883964820764,
+    "std": 0.018525251298378894
+   },
+   "on": {
+    "mean": 0.002271116296958751,
+    "std": 4.043303292054483e-05
+   }
+  },
+  "F1_szcore": {
+   "f1": {
+    "mean": 0.3433675324355372,
+    "std": 0.007992294081259779
+   },
+   "sensitivity": {
+    "mean": 0.34854334854334856,
+    "std": 0.011755461086748978
+   },
+   "precision": {
+    "mean": 0.442165692746455,
+    "std": 0.030187163612818802
+   },
+   "fp_per_24h": {
+    "mean": 0.23196614021883474,
+    "std": 0.031993454924775004
+   }
+  },
+  "posthoc_M1_alone_R300": {
+   "sens": {
+    "mean": 0.7395529100529101,
+    "std": 0.005075983014799172
+   },
+   "fa_h": {
+    "mean": 4.51653282776906,
+    "std": 0.026159425693465476
+   },
+   "on": {
+    "mean": 0.04239045609814114,
+    "std": 0.0028447971939704973
+   }
+  },
+  "P1_szcore": {
+   "f1": {
+    "mean": 0.03300980399705572,
+    "std": 0.0021333566574709374
+   },
+   "sensitivity": {
+    "mean": 0.9128246776522639,
+    "std": 0.007152159572469443
+   },
+   "precision": {
+    "mean": 0.018891325345626174,
+    "std": 0.0014049259253947676
+   },
+   "fp_per_24h": {
+    "mean": 143.1742077596254,
+    "std": 1.0171443419665613
+   }
+  },
+  "by_type_P1": {
+   "all": {
+    "mean": 0.7646408839779004,
+    "std": 0.012719187219029128,
+    "n": 181
+   },
+   "class:FA": {
+    "mean": 0.6047619047619047,
+    "std": 0.027147033930931888,
+    "n": 42
+   },
+   "class:FBTC": {
+    "mean": 1.0,
+    "std": 0.0,
+    "n": 22
+   },
+   "class:FIA": {
+    "mean": 0.8254901960784313,
+    "std": 0.01278274981412285,
+    "n": 102
+   },
+   "class:focal_unknown_awareness": {
+    "mean": 0.48,
+    "std": 0.04472135954999579,
+    "n": 10
+   },
+   "class:unknown_onset": {
+    "mean": 0.4,
+    "std": 0.31622776601683794,
+    "n": 5
+   },
+   "duration:20-60s": {
+    "mean": 0.8666666666666668,
+    "std": 0.018098022620621226,
+    "n": 63
+   },
+   "duration:<20s": {
+    "mean": 0.5044776119402985,
+    "std": 0.02669931913432584,
+    "n": 67
+   },
+   "duration:>=60s": {
+    "mean": 0.980392156862745,
+    "std": 1.2412670766236366e-16,
+    "n": 51
+   },
+   "vigilance:asleep": {
+    "mean": 0.8193548387096774,
+    "std": 0.017668469596940885,
+    "n": 93
+   },
+   "vigilance:awake": {
+    "mean": 0.697560975609756,
+    "std": 0.010203171055293574,
+    "n": 82
+   },
+   "vigilance:un": {
+    "mean": 0.8333333333333334,
+    "std": 0.0,
+    "n": 6
+   }
+  }
+ },
+ "per_seed": {
+  "0": {
+   "window_auroc": 0.8961971969938239,
+   "P1_primary": {
+    "sens": 0.7984259259259258,
+    "fa_h": 4.877710469581192,
+    "on": 0.05089077874000504,
+    "recordings_with_seizure": 90
+   },
+   "P1_without_refractory": {
+    "sens": 0.7984259259259258,
+    "fa_h": 13.571762500589081,
+    "on": 0.05089077874000504,
+    "recordings_with_seizure": 90
+   },
+   "P2_5pct_cap": {
+    "sens": 0.7242328042328042,
+    "fa_h": 4.339677722241904,
+    "on": 0.040135445655574586,
+    "recordings_with_seizure": 90
+   },
+   "P3_1fah": {
+    "sens": 0.44556878306878306,
+    "fa_h": 0.9015868163444449,
+    "on": 0.0022801042796823595,
+    "recordings_with_seizure": 90
+   },
+   "F1_szcore": {
+    "mean_over_subjects": {
+     "sensitivity": 0.3287644787644788,
+     "precision": 0.41551724137931034,
+     "f1": 0.3378316711934733,
+     "fp_per_24h": 0.24146576330620795,
+     "sample_sensitivity": 0.1560422471606935,
+     "sample_precision": 0.4466328478431181,
+     "sample_f1": 0.21299194676696284
+    },
+    "pooled": {
+     "sensitivity": 0.17391304347826086,
+     "precision": 0.6274509803921569,
+     "f1": 0.2723404255319149,
+     "fp_per_24h": 0.1566197160523474,
+     "tp": 32,
+     "fp": 19,
+     "ref_events": 184
+    },
+    "bootstrap_ci": {
+     "sensitivity": {
+      "estimate": 0.3287644787644788,
+      "low": 0.18908045977011495,
+      "high": 0.48070884924333196,
+      "n": 29
+     },
+     "precision": {
+      "estimate": 0.41551724137931034,
+      "low": 0.2528735632183908,
+      "high": 0.5850574712643679,
+      "n": 29
+     },
+     "f1": {
+      "estimate": 0.3378316711934733,
+      "low": 0.19640338167935048,
+      "high": 0.49048428742888006,
+      "n": 29
+     },
+     "fp_per_24h": {
+      "estimate": 0.24146576330620795,
+      "low": 0.0332582592281047,
+      "high": 0.5989987964291993,
+      "n": 29
+     }
+    }
+   },
+   "P1_szcore": {
+    "mean_over_subjects": {
+     "sensitivity": 0.9224986259469019,
+     "precision": 0.02029179820830668,
+     "f1": 0.03530327458309864,
+     "fp_per_24h": 143.12624917222777,
+     "sample_sensitivity": 0.5630052822344769,
+     "sample_precision": 0.013380417761793197,
+     "sample_f1": 0.025622609993621474
+    },
+    "pooled": {
+     "sensitivity": 0.9184782608695652,
+     "precision": 0.01014832162373146,
+     "f1": 0.020074835184415274,
+     "fp_per_24h": 135.87996838983656,
+     "tp": 169,
+     "fp": 16484,
+     "ref_events": 184
+    },
+    "bootstrap_ci": {
+     "sensitivity": {
+      "estimate": 0.9224986259469019,
+      "low": 0.8555809385550766,
+      "high": 0.9747270114942528,
+      "n": 29
+     },
+     "precision": {
+      "estimate": 0.02029179820830668,
+      "low": 0.007301563170139748,
+      "high": 0.042077962717743785,
+      "n": 29
+     },
+     "f1": {
+      "estimate": 0.03530327458309864,
+      "low": 0.0144129794614965,
+      "high": 0.06905438539764915,
+      "n": 29
+     },
+     "fp_per_24h": {
+      "estimate": 143.12624917222777,
+      "low": 123.30484602418558,
+      "high": 162.56463763519702,
+      "n": 29
+     }
+    }
+   },
+   "by_type_P1": {
+    "all": {
+     "n": 181,
+     "detected": 140,
+     "sens": 0.7734806629834254
+    },
+    "class:FA": {
+     "n": 42,
+     "detected": 26,
+     "sens": 0.6190476190476191
+    },
+    "class:FBTC": {
+     "n": 22,
+     "detected": 22,
+     "sens": 1.0
+    },
+    "class:FIA": {
+     "n": 102,
+     "detected": 84,
+     "sens": 0.8235294117647058
+    },
+    "class:focal_unknown_awareness": {
+     "n": 10,
+     "detected": 5,
+     "sens": 0.5
+    },
+    "class:unknown_onset": {
+     "n": 5,
+     "detected": 3,
+     "sens": 0.6
+    },
+    "duration:20-60s": {
+     "n": 63,
+     "detected": 54,
+     "sens": 0.8571428571428571
+    },
+    "duration:<20s": {
+     "n": 67,
+     "detected": 36,
+     "sens": 0.5373134328358209
+    },
+    "duration:>=60s": {
+     "n": 51,
+     "detected": 50,
+     "sens": 0.9803921568627451
+    },
+    "vigilance:asleep": {
+     "n": 93,
+     "detected": 78,
+     "sens": 0.8387096774193549
+    },
+    "vigilance:awake": {
+     "n": 82,
+     "detected": 57,
+     "sens": 0.6951219512195121
+    },
+    "vigilance:un": {
+     "n": 6,
+     "detected": 5,
+     "sens": 0.8333333333333334
+    }
+   },
+   "posthoc_M1_alone_R300": {
+    "sens": 0.7406613756613756,
+    "fa_h": 4.500940132419858,
+    "on": 0.04475366582317661,
+    "recordings_with_seizure": 90
+   },
+   "posthoc_M1_alone_auroc": 0.8771532985001433
+  },
+  "1": {
+   "window_auroc": 0.896325642633856,
+   "P1_primary": {
+    "sens": 0.7918518518518518,
+    "fa_h": 4.873642204125152,
+    "on": 0.0506287723646438,
+    "recordings_with_seizure": 90
+   },
+   "P1_without_refractory": {
+    "sens": 0.7918518518518518,
+    "fa_h": 13.585602991391562,
+    "on": 0.0506287723646438,
+    "recordings_with_seizure": 90
+   },
+   "P2_5pct_cap": {
+    "sens": 0.7417592592592592,
+    "fa_h": 4.2778368797995165,
+    "on": 0.04026072401349495,
+    "recordings_with_seizure": 90
+   },
+   "P3_1fah": {
+    "sens": 0.4507275132275132,
+    "fa_h": 0.9266573060163853,
+    "on": 0.002294893423229699,
+    "recordings_with_seizure": 90
+   },
+   "F1_szcore": {
+    "mean_over_subjects": {
+     "sensitivity": 0.354626547729996,
+     "precision": 0.4471264367816091,
+     "f1": 0.3455564852570298,
+     "fp_per_24h": 0.2065556703607378,
+     "sample_sensitivity": 0.1565341118466736,
+     "sample_precision": 0.47847853748880764,
+     "sample_f1": 0.21370002369912605
+    },
+    "pooled": {
+     "sensitivity": 0.18478260869565216,
+     "precision": 0.6071428571428571,
+     "f1": 0.28333333333333327,
+     "fp_per_24h": 0.18134914490271803,
+     "tp": 34,
+     "fp": 22,
+     "ref_events": 184
+    },
+    "bootstrap_ci": {
+     "sensitivity": {
+      "estimate": 0.354626547729996,
+      "low": 0.2101273687480584,
+      "high": 0.5108676163848577,
+      "n": 29
+     },
+     "precision": {
+      "estimate": 0.4471264367816091,
+      "low": 0.2838793103448276,
+      "high": 0.6149425287356322,
+      "n": 29
+     },
+     "f1": {
+      "estimate": 0.3455564852570298,
+      "low": 0.21018491074865853,
+      "high": 0.48996675171470994,
+      "n": 29
+     },
+     "fp_per_24h": {
+      "estimate": 0.2065556703607378,
+      "low": 0.0751835445392553,
+      "high": 0.39715607529241354,
+      "n": 29
+     }
+    }
+   },
+   "P1_szcore": {
+    "mean_over_subjects": {
+     "sensitivity": 0.9054818744473917,
+     "precision": 0.017502847626929587,
+     "f1": 0.030882472044679334,
+     "fp_per_24h": 143.24053332797013,
+     "sample_sensitivity": 0.5681739534557835,
+     "sample_precision": 0.013383395074119696,
+     "sample_f1": 0.025636566858341873
+    },
+    "pooled": {
+     "sensitivity": 0.8913043478260869,
+     "precision": 0.009887261108096703,
+     "f1": 0.019557569614215016,
+     "fp_per_24h": 135.377136669879,
+     "tp": 164,
+     "fp": 16423,
+     "ref_events": 184
+    },
+    "bootstrap_ci": {
+     "sensitivity": {
+      "estimate": 0.9054818744473917,
+      "low": 0.8365353037766831,
+      "high": 0.9623152709359606,
+      "n": 29
+     },
+     "precision": {
+      "estimate": 0.017502847626929587,
+      "low": 0.007248657156900076,
+      "high": 0.03351998856161668,
+      "n": 29
+     },
+     "f1": {
+      "estimate": 0.030882472044679334,
+      "low": 0.014303895719105795,
+      "high": 0.055436871170503554,
+      "n": 29
+     },
+     "fp_per_24h": {
+      "estimate": 143.24053332797013,
+      "low": 123.17631128448342,
+      "high": 163.0958869309362,
+      "n": 29
+     }
+    }
+   },
+   "by_type_P1": {
+    "all": {
+     "n": 181,
+     "detected": 140,
+     "sens": 0.7734806629834254
+    },
+    "class:FA": {
+     "n": 42,
+     "detected": 27,
+     "sens": 0.6428571428571429
+    },
+    "class:FBTC": {
+     "n": 22,
+     "detected": 22,
+     "sens": 1.0
+    },
+    "class:FIA": {
+     "n": 102,
+     "detected": 85,
+     "sens": 0.8333333333333334
+    },
+    "class:focal_unknown_awareness": {
+     "n": 10,
+     "detected": 5,
+     "sens": 0.5
+    },
+    "class:unknown_onset": {
+     "n": 5,
+     "detected": 1,
+     "sens": 0.2
+    },
+    "duration:20-60s": {
+     "n": 63,
+     "detected": 56,
+     "sens": 0.8888888888888888
+    },
+    "duration:<20s": {
+     "n": 67,
+     "detected": 34,
+     "sens": 0.5074626865671642
+    },
+    "duration:>=60s": {
+     "n": 51,
+     "detected": 50,
+     "sens": 0.9803921568627451
+    },
+    "vigilance:asleep": {
+     "n": 93,
+     "detected": 77,
+     "sens": 0.8279569892473119
+    },
+    "vigilance:awake": {
+     "n": 82,
+     "detected": 58,
+     "sens": 0.7073170731707317
+    },
+    "vigilance:un": {
+     "n": 6,
+     "detected": 5,
+     "sens": 0.8333333333333334
+    }
+   },
+   "posthoc_M1_alone_R300": {
+    "sens": 0.7368915343915344,
+    "fa_h": 4.543835838479535,
+    "on": 0.04269635283499772,
+    "recordings_with_seizure": 90
+   },
+   "posthoc_M1_alone_auroc": 0.876513511876279
+  },
+  "2": {
+   "window_auroc": 0.8946060457438272,
+   "P1_primary": {
+    "sens": 0.7842592592592592,
+    "fa_h": 4.926500491163275,
+    "on": 0.05243734149973938,
+    "recordings_with_seizure": 90
+   },
+   "P1_without_refractory": {
+    "sens": 0.7842592592592592,
+    "fa_h": 13.693640534175643,
+    "on": 0.05243734149973938,
+    "recordings_with_seizure": 90
+   },
+   "P2_5pct_cap": {
+    "sens": 0.720462962962963,
+    "fa_h": 4.290010945747467,
+    "on": 0.04067863658599396,
+    "recordings_with_seizure": 90
+   },
+   "P3_1fah": {
+    "sens": 0.4562830687830688,
+    "fa_h": 0.8908563319880096,
+    "on": 0.002229630363962731,
+    "recordings_with_seizure": 90
+   },
+   "F1_szcore": {
+    "mean_over_subjects": {
+     "sensitivity": 0.354626547729996,
+     "precision": 0.4540229885057471,
+     "f1": 0.35074539797770293,
+     "fp_per_24h": 0.2676633889169088,
+     "sample_sensitivity": 0.1612309704901574,
+     "sample_precision": 0.4800568371863035,
+     "sample_f1": 0.21930063451821444
+    },
+    "pooled": {
+     "sensitivity": 0.18478260869565216,
+     "precision": 0.6415094339622641,
+     "f1": 0.28691983122362863,
+     "fp_per_24h": 0.1566197160523474,
+     "tp": 34,
+     "fp": 19,
+     "ref_events": 184
+    },
+    "bootstrap_ci": {
+     "sensitivity": {
+      "estimate": 0.354626547729996,
+      "low": 0.2101273687480584,
+      "high": 0.5108676163848577,
+      "n": 29
+     },
+     "precision": {
+      "estimate": 0.4540229885057471,
+      "low": 0.29022988505747127,
+      "high": 0.6235632183908045,
+      "n": 29
+     },
+     "f1": {
+      "estimate": 0.35074539797770293,
+      "low": 0.21288836314925244,
+      "high": 0.4964735113646183,
+      "n": 29
+     },
+     "fp_per_24h": {
+      "estimate": 0.2676633889169088,
+      "low": 0.06314037326878649,
+      "high": 0.6172065295871099,
+      "n": 29
+     }
+    }
+   },
+   "P1_szcore": {
+    "mean_over_subjects": {
+     "sensitivity": 0.9149705218670736,
+     "precision": 0.01725375872982807,
+     "f1": 0.03058817625176669,
+     "fp_per_24h": 144.7079220994134,
+     "sample_sensitivity": 0.5601659998812633,
+     "sample_precision": 0.012858138174296095,
+     "sample_f1": 0.024659089890872926
+    },
+    "pooled": {
+     "sensitivity": 0.907608695652174,
+     "precision": 0.00996717397791704,
+     "f1": 0.019717810968770295,
+     "fp_per_24h": 136.7372552566494,
+     "tp": 167,
+     "fp": 16588,
+     "ref_events": 184
+    },
+    "bootstrap_ci": {
+     "sensitivity": {
+      "estimate": 0.9149705218670736,
+      "low": 0.8478364851209679,
+      "high": 0.9695661491351147,
+      "n": 29
+     },
+     "precision": {
+      "estimate": 0.01725375872982807,
+      "low": 0.007296753331443732,
+      "high": 0.032812135560067686,
+      "n": 29
+     },
+     "f1": {
+      "estimate": 0.03058817625176669,
+      "low": 0.01440033783327954,
+      "high": 0.05446673011959765,
+      "n": 29
+     },
+     "fp_per_24h": {
+      "estimate": 144.7079220994134,
+      "low": 124.32991833271839,
+      "high": 165.07671743370406,
+      "n": 29
+     }
+    }
+   },
+   "by_type_P1": {
+    "all": {
+     "n": 181,
+     "detected": 140,
+     "sens": 0.7734806629834254
+    },
+    "class:FA": {
+     "n": 42,
+     "detected": 24,
+     "sens": 0.5714285714285714
+    },
+    "class:FBTC": {
+     "n": 22,
+     "detected": 22,
+     "sens": 1.0
+    },
+    "class:FIA": {
+     "n": 102,
+     "detected": 86,
+     "sens": 0.8431372549019608
+    },
+    "class:focal_unknown_awareness": {
+     "n": 10,
+     "detected": 4,
+     "sens": 0.4
+    },
+    "class:unknown_onset": {
+     "n": 5,
+     "detected": 4,
+     "sens": 0.8
+    },
+    "duration:20-60s": {
+     "n": 63,
+     "detected": 55,
+     "sens": 0.873015873015873
+    },
+    "duration:<20s": {
+     "n": 67,
+     "detected": 35,
+     "sens": 0.5223880597014925
+    },
+    "duration:>=60s": {
+     "n": 51,
+     "detected": 50,
+     "sens": 0.9803921568627451
+    },
+    "vigilance:asleep": {
+     "n": 93,
+     "detected": 77,
+     "sens": 0.8279569892473119
+    },
+    "vigilance:awake": {
+     "n": 82,
+     "detected": 58,
+     "sens": 0.7073170731707317
+    },
+    "vigilance:un": {
+     "n": 6,
+     "detected": 5,
+     "sens": 0.8333333333333334
+    }
+   },
+   "posthoc_M1_alone_R300": {
+    "sens": 0.747936507936508,
+    "fa_h": 4.4825932425050246,
+    "on": 0.04550476348772277,
+    "recordings_with_seizure": 90
+   },
+   "posthoc_M1_alone_auroc": 0.8741771347462238
+  },
+  "3": {
+   "window_auroc": 0.8972624695476312,
+   "P1_primary": {
+    "sens": 0.7717592592592593,
+    "fa_h": 4.876858015423291,
+    "on": 0.04889777467279974,
+    "recordings_with_seizure": 90
+   },
+   "P1_without_refractory": {
+    "sens": 0.7717592592592593,
+    "fa_h": 13.512782532251366,
+    "on": 0.04889777467279974,
+    "recordings_with_seizure": 90
+   },
+   "P2_5pct_cap": {
+    "sens": 0.731574074074074,
+    "fa_h": 4.277276541385644,
+    "on": 0.039560672747644444,
+    "recordings_with_seizure": 90
+   },
+   "P3_1fah": {
+    "sens": 0.44556878306878306,
+    "fa_h": 0.890349481375916,
+    "on": 0.002230012019280082,
+    "recordings_with_seizure": 90
+   },
+   "F1_szcore": {
+    "mean_over_subjects": {
+     "sensitivity": 0.3577613439682405,
+     "precision": 0.48396854204476714,
+     "f1": 0.3502265278581068,
+     "fp_per_24h": 0.25280033256841966,
+     "sample_sensitivity": 0.16091912393265456,
+     "sample_precision": 0.5123208593919854,
+     "sample_f1": 0.2193037263860069
+    },
+    "pooled": {
+     "sensitivity": 0.19021739130434784,
+     "precision": 0.5645161290322581,
+     "f1": 0.28455284552845533,
+     "fp_per_24h": 0.22256485965333578,
+     "tp": 35,
+     "fp": 27,
+     "ref_events": 184
+    },
+    "bootstrap_ci": {
+     "sensitivity": {
+      "estimate": 0.3577613439682405,
+      "low": 0.2137921452576625,
+      "high": 0.5131383415435139,
+      "n": 29
+     },
+     "precision": {
+      "estimate": 0.48396854204476714,
+      "low": 0.3160919540229885,
+      "high": 0.6551724137931034,
+      "n": 29
+     },
+     "f1": {
+      "estimate": 0.3502265278581068,
+      "low": 0.21529717862294998,
+      "high": 0.494501052864256,
+      "n": 29
+     },
+     "fp_per_24h": {
+      "estimate": 0.25280033256841966,
+      "low": 0.06763231917455795,
+      "high": 0.5398208152109046,
+      "n": 29
+     }
+    }
+   },
+   "P1_szcore": {
+    "mean_over_subjects": {
+     "sensitivity": 0.9059772163220439,
+     "precision": 0.019664066838504825,
+     "f1": 0.034062058672156885,
+     "fp_per_24h": 141.8620358404703,
+     "sample_sensitivity": 0.5720679424550338,
+     "sample_precision": 0.01345118219595629,
+     "sample_f1": 0.02579955563624897
+    },
+    "pooled": {
+     "sensitivity": 0.8913043478260869,
+     "precision": 0.009947231151816583,
+     "f1": 0.019674884530022193,
+     "fp_per_24h": 134.55282237486665,
+     "tp": 164,
+     "fp": 16323,
+     "ref_events": 184
+    },
+    "bootstrap_ci": {
+     "sensitivity": {
+      "estimate": 0.9059772163220439,
+      "low": 0.8297453947884983,
+      "high": 0.96888114099321,
+      "n": 29
+     },
+     "precision": {
+      "estimate": 0.019664066838504825,
+      "low": 0.007123813340762518,
+      "high": 0.040419181496171463,
+      "n": 29
+     },
+     "f1": {
+      "estimate": 0.034062058672156885,
+      "low": 0.01404482342494042,
+      "high": 0.06577876522343816,
+      "n": 29
+     },
+     "fp_per_24h": {
+      "estimate": 141.8620358404703,
+      "low": 122.46801470025459,
+      "high": 160.74075952309582,
+      "n": 29
+     }
+    }
+   },
+   "by_type_P1": {
+    "all": {
+     "n": 181,
+     "detected": 135,
+     "sens": 0.7458563535911602
+    },
+    "class:FA": {
+     "n": 42,
+     "detected": 25,
+     "sens": 0.5952380952380952
+    },
+    "class:FBTC": {
+     "n": 22,
+     "detected": 22,
+     "sens": 1.0
+    },
+    "class:FIA": {
+     "n": 102,
+     "detected": 83,
+     "sens": 0.8137254901960784
+    },
+    "class:focal_unknown_awareness": {
+     "n": 10,
+     "detected": 5,
+     "sens": 0.5
+    },
+    "class:unknown_onset": {
+     "n": 5,
+     "detected": 0,
+     "sens": 0.0
+    },
+    "duration:20-60s": {
+     "n": 63,
+     "detected": 53,
+     "sens": 0.8412698412698413
+    },
+    "duration:<20s": {
+     "n": 67,
+     "detected": 32,
+     "sens": 0.47761194029850745
+    },
+    "duration:>=60s": {
+     "n": 51,
+     "detected": 50,
+     "sens": 0.9803921568627451
+    },
+    "vigilance:asleep": {
+     "n": 93,
+     "detected": 74,
+     "sens": 0.7956989247311828
+    },
+    "vigilance:awake": {
+     "n": 82,
+     "detected": 56,
+     "sens": 0.6829268292682927
+    },
+    "vigilance:un": {
+     "n": 6,
+     "detected": 5,
+     "sens": 0.8333333333333334
+    }
+   },
+   "posthoc_M1_alone_R300": {
+    "sens": 0.7353835978835979,
+    "fa_h": 4.514424187781177,
+    "on": 0.03986637865684235,
+    "recordings_with_seizure": 90
+   },
+   "posthoc_M1_alone_auroc": 0.8769575874181628
+  },
+  "4": {
+   "window_auroc": 0.8976954376166026,
+   "P1_primary": {
+    "sens": 0.7935185185185184,
+    "fa_h": 4.930173962573831,
+    "on": 0.04989437212023173,
+    "recordings_with_seizure": 90
+   },
+   "P1_without_refractory": {
+    "sens": 0.7935185185185184,
+    "fa_h": 13.534132204532288,
+    "on": 0.04989437212023173,
+    "recordings_with_seizure": 90
+   },
+   "P2_5pct_cap": {
+    "sens": 0.7281216931216932,
+    "fa_h": 4.330858710185803,
+    "on": 0.04026931125813534,
+    "recordings_with_seizure": 90
+   },
+   "P3_1fah": {
+    "sens": 0.45747354497354503,
+    "fa_h": 0.9274920466856262,
+    "on": 0.0023209413986388836,
+    "recordings_with_seizure": 90
+   },
+   "F1_szcore": {
+    "mean_over_subjects": {
+     "sensitivity": 0.3469378245240314,
+     "precision": 0.4101932550208412,
+     "f1": 0.33247757989137305,
+     "fp_per_24h": 0.19134554594189954,
+     "sample_sensitivity": 0.16146915997608552,
+     "sample_precision": 0.4441166469452189,
+     "sample_f1": 0.21876454464821868
+    },
+    "pooled": {
+     "sensitivity": 0.18478260869565216,
+     "precision": 0.6415094339622641,
+     "f1": 0.28691983122362863,
+     "fp_per_24h": 0.1566197160523474,
+     "tp": 34,
+     "fp": 19,
+     "ref_events": 184
+    },
+    "bootstrap_ci": {
+     "sensitivity": {
+      "estimate": 0.3469378245240314,
+      "low": 0.19999999999999998,
+      "high": 0.5046574468557227,
+      "n": 29
+     },
+     "precision": {
+      "estimate": 0.4101932550208412,
+      "low": 0.25367405582922825,
+      "high": 0.5719338133131235,
+      "n": 29
+     },
+     "f1": {
+      "estimate": 0.33247757989137305,
+      "low": 0.19721161740558293,
+      "high": 0.47668411330049265,
+      "n": 29
+     },
+     "fp_per_24h": {
+      "estimate": 0.19134554594189954,
+      "low": 0.06776459430671322,
+      "high": 0.37672184795230534,
+      "n": 29
+     }
+    }
+   },
+   "P1_szcore": {
+    "mean_over_subjects": {
+     "sensitivity": 0.9151951496779084,
+     "precision": 0.019744155324561707,
+     "f1": 0.03421303843357705,
+     "fp_per_24h": 142.9342983580455,
+     "sample_sensitivity": 0.5597423560028754,
+     "sample_precision": 0.012935310222478359,
+     "sample_f1": 0.024820372818711568
+    },
+    "pooled": {
+     "sensitivity": 0.907608695652174,
+     "precision": 0.01003907424105801,
+     "f1": 0.019858493370592784,
+     "fp_per_24h": 135.74807810263457,
+     "tp": 167,
+     "fp": 16468,
+     "ref_events": 184
+    },
+    "bootstrap_ci": {
+     "sensitivity": {
+      "estimate": 0.9151951496779084,
+      "low": 0.8503533535430088,
+      "high": 0.96839096248579,
+      "n": 29
+     },
+     "precision": {
+      "estimate": 0.019744155324561707,
+      "low": 0.007219940030781749,
+      "high": 0.04056562820411667,
+      "n": 29
+     },
+     "f1": {
+      "estimate": 0.03421303843357705,
+      "low": 0.014252630968769537,
+      "high": 0.06617630233410907,
+      "n": 29
+     },
+     "fp_per_24h": {
+      "estimate": 142.9342983580455,
+      "low": 123.41177943167465,
+      "high": 161.81619024371153,
+      "n": 29
+     }
+    }
+   },
+   "by_type_P1": {
+    "all": {
+     "n": 181,
+     "detected": 137,
+     "sens": 0.7569060773480663
+    },
+    "class:FA": {
+     "n": 42,
+     "detected": 25,
+     "sens": 0.5952380952380952
+    },
+    "class:FBTC": {
+     "n": 22,
+     "detected": 22,
+     "sens": 1.0
+    },
+    "class:FIA": {
+     "n": 102,
+     "detected": 83,
+     "sens": 0.8137254901960784
+    },
+    "class:focal_unknown_awareness": {
+     "n": 10,
+     "detected": 5,
+     "sens": 0.5
+    },
+    "class:unknown_onset": {
+     "n": 5,
+     "detected": 2,
+     "sens": 0.4
+    },
+    "duration:20-60s": {
+     "n": 63,
+     "detected": 55,
+     "sens": 0.873015873015873
+    },
+    "duration:<20s": {
+     "n": 67,
+     "detected": 32,
+     "sens": 0.47761194029850745
+    },
+    "duration:>=60s": {
+     "n": 51,
+     "detected": 50,
+     "sens": 0.9803921568627451
+    },
+    "vigilance:asleep": {
+     "n": 93,
+     "detected": 75,
+     "sens": 0.8064516129032258
+    },
+    "vigilance:awake": {
+     "n": 82,
+     "detected": 57,
+     "sens": 0.6951219512195121
+    },
+    "vigilance:un": {
+     "n": 6,
+     "detected": 5,
+     "sens": 0.8333333333333334
+    }
+   },
+   "posthoc_M1_alone_R300": {
+    "sens": 0.7368915343915344,
+    "fa_h": 4.540870737659706,
+    "on": 0.039131119687966245,
+    "recordings_with_seizure": 90
+   },
+   "posthoc_M1_alone_auroc": 0.8782150778523854
+  }
+ }
+}

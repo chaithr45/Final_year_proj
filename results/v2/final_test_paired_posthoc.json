@@ -1,0 +1,12 @@
+{
+ "posthoc": true,
+ "what": "per-patient event-F1 (mean over 5 seeds), v2 blend at F1_szcore vs v1 LightGBM final at its best-F1 point, test patients",
+ "n": 29,
+ "v2_mean": 0.34336753243553714,
+ "v1_lgbm_mean": 0.3083048148387847,
+ "v2_better": 11,
+ "v1_better": 4,
+ "median_diff": 0.0,
+ "statistic": 18.0,
+ "p": 0.017058718531494516
+}
