@@ -20,7 +20,8 @@ for name, rows in cur.items():
     ys = [max([p[1] for p in ok if p[0] <= x], default=np.nan) for x in xs]  # best sensitivity within x FA/h
     c, ls = style.get(name, ("k", "-"))
     ax.step(xs, [100 * y for y in ys], ls, where="post", color=c, lw=1.4 if ls == "-" else 1.0, label=name)
-ax.plot([4.05], [86.0], "*", color="#d93025", ms=9, label="v2 pre-registered point", zorder=5)
+ax.plot([4.05], [86.0], "*", color="#d93025", ms=9, label="v2 point, training folds", zorder=5)
+ax.plot([4.90], [78.8], "D", color="#d93025", ms=6, label="v2 point, 29 test patients", zorder=5)
 ax.plot([11.0], [71.1], "o", mfc="none", color="k", ms=5, label="SVM, dataset paper (test)")
 ax.axhline(85, color="#d93025", lw=0.6, ls=":")
 ax.set_xscale("log"); ax.set_xlim(0.08, 13); ax.set_ylim(10, 95)
