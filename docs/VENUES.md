@@ -45,3 +45,26 @@ TCAS-II remains a good later home for a short, measured circuit result such as t
 One LaTeX source with a switch: FCCM mode uses the IEEE conference class, anonymous author block, no biographies,
 and at most 8 pages before references; TBioCAS mode uses the IEEE journal class, author block, guide and AI
 acknowledgment, and biographies, at most 9 pages in total. The body is written to about 7.5 pages so that both fit.
+
+## Second check (2 December 2026): IEEE TVLSI against IEEE TBioCAS
+
+| | IEEE TVLSI | IEEE TBioCAS |
+|---|---|---|
+| Scope fit | covers "design and realization of microelectronic systems using VLSI/ULSI technologies"; listed topics include "System-level Test", "Reliable VLSI/ULSI Systems", "Adaptive Computing Systems with FPGA components" and "VLSI/ULSI Neural Networks and Their Applications". EDICS: TEST (Built-In Self-Test, Reliability, Fault-tolerant circuit design), REC (Hardware acceleration on FPGAs), DNN, SENS (Biomedical) | requires "synergies between circuits and systems and medicine/biology" |
+| Regular paper length | 9 pages without overlength charge (IEEE 2026 charges list); the journal's own author page could not be read from here | 9 pages including references and biographies (journal guide); 11 in the IEEE 2026 list |
+| Mandatory charge, non open access | none within the free pages; the overlength charge per page is printed as "$2" in the IEEE 2026 list (a truncated value; amount not confirmed) | none within 9 pages; $125 per extra page |
+| Colour | online free; print $275 per figure (IEEE Author Center) | same |
+| Review | single-anonymous, at least two reviewers | single-anonymous |
+| Time to first decision | not stated on the pages read | "within 60 days" (target) |
+
+Sources: https://ieee-cas.org/publication/tvlsi; TVLSI EDICS editorial, M. R. Stan, IEEE TVLSI 31(12), Dec 2023,
+DOI 10.1109/TVLSI.2023.3324533 (https://ieee-cas.org/files/ieeecass/2024-01/Editorial_Rolling_Out_the_IEEE_TVLSI_EDICS.pdf);
+IEEE 2026 Article Processing Charge list (journals.ieeeauthorcenter.ieee.org, 2026-07-30);
+https://journals.ieeeauthorcenter.ieee.org/your-role-in-article-production/about-potential-article-processing-charges/.
+https://tvlsi.ieee.org/ returned HTTP 418 to the automated reader, so its "Information for Authors" page is unverified.
+
+Recommendation: TVLSI, on two conditions: a place-and-route result for the SKY130 design before submission, and a
+related-work section that covers self-test and fault tolerance of neural-network hardware, since TVLSI reviewers judge
+the VLSI evidence. Reasons: the contribution (self-test, exhaustive fault analysis, cost) is listed by name in the
+TVLSI EDICS; the detection accuracy, the paper's weak point, matters less to a VLSI journal than to a biomedical one;
+and TBioCAS stays free for the neonatal EEG paper. Decision pending (P18).
