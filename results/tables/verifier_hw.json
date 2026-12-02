@@ -1,5 +1,5 @@
 {
- "what": "post-ictal verifier (stage 2, pre-registered D40 cascade) as a LUT-native classifier",
+ "what": "post-ictal verifier (stage 2 of the D40 cascade, settings chosen on the training folds) as a LUT-native classifier",
  "training_candidates": 118975,
  "inputs": [
   "v0_s1_during_mean",

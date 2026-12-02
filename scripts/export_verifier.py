@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Hardware cost of the post-ictal verifier (stage 2 of the pre-registered cascade, D40). Training patients only.
+"""Hardware cost of the post-ictal verifier (stage 2 of the D40 cascade, settings chosen on the training folds before the evaluation). Training patients only.
 
 The verifier is retrained exactly as scripts/paper_points_test.py trains it before reading any test data (DWN,
 50 LUT6, 8 thresholds, the 24 inputs with the highest LightGBM gain, seed 0, all training-fold candidates of the
-pre-registered stage-1 setting), exported as a package with integer comparators, turned into Verilog with the same
+stage-1 setting chosen on the training folds), exported as a package with integer comparators, turned into Verilog with the same
 generator as the stage-1 classifier and synthesised with the same Yosys script.
 
 Integer inputs: every verifier input is a mean over a power-of-two window (or a difference of such means, a score
@@ -107,7 +107,7 @@ def main() -> int:
     cells = {k: int(n) for n, k in re.findall(r"^\s+(\d+)\s+(\S+)$", txt, re.M) if not k.startswith("$")}
     luts = sum(n for k, n in cells.items() if k.startswith("LUT"))   # as for the stage-1 models (INV not counted)
     ffs = sum(n for k, n in cells.items() if k.startswith("FD"))
-    res = {"what": "post-ictal verifier (stage 2, pre-registered D40 cascade) as a LUT-native classifier",
+    res = {"what": "post-ictal verifier (stage 2 of the D40 cascade, settings chosen on the training folds) as a LUT-native classifier",
            "training_candidates": int(len(Xtr)), "inputs": fnames, "comparators": len(ipairs),
            "luts": luts, "ffs": ffs, "dsp": cells.get("DSP48E2", 0), "cells": cells,
            "score_agreement_int_vs_float": round(same, 5), "decision_agreement_at_th2": round(acc_same, 5),
