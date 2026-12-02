@@ -358,8 +358,8 @@ Method results and keep/drop decisions are appended below as runs finish.
   <= 5 FA/h: 75.7 % / 74.6 % (LightGBM) and 72.3 % / 72.7 % (DWN). Against the best stage-1-only point under the same
   budget, the DWN verifier adds 7.7 points at <= 10 FA/h (81.9 vs 74.2 %) and 8.2 points at <= 5 FA/h (72.3 vs 64.1 %).
   The 48 s variant (after-window 16-48 s) is as good as 96 s, so waiting longer for post-ictal signs adds nothing here.
-  Chosen by the rule in the pre-registration file: DWN verifier, 96 s.
-* **N8 test result (D40, pre-registered, one evaluation on the 29 test patients with the user's go-ahead, 9 Nov 06:33
+  Chosen by the rule in the settings file (`results/tables/paper_points_prereg.json`): DWN verifier, 96 s.
+* **N8 test result (D40; settings chosen on the training folds before the evaluation; note of 2 Dec 2026: the settings file and this result were first committed together on 12 Nov, so git does not prove the order, see decision P12; one evaluation on the 29 test patients with the user's go-ahead, 9 Nov 06:33
   UTC; `results/tables/paper_points_test.md`).** The paper's metrics, mean +- std over 5 seeds:
   cascade at <= 10 FA/h (primary): **73.3 +- 1.4 % at 10.91 +- 0.61 FA/h** (seeds 71.3-75.1 %, all above the published
   SVM's 71.1 %; false alarms 10.3-11.8 per hour, two of five seeds above the SVM's 11.0), time in alarm 3.5 %, decision
