@@ -1,0 +1,127 @@
+{
+ "what": "report-only extra-seed check of the full-data EMG failures (LOG L23); full_spec.py does not read this file, so no verdict, step-down or spec changes",
+ "reading_rule": "mean dF1 over all seeds (seed 0 included) within -delta_F1 and mean dFP/24h within +delta_FA -> 'not robust to the impairment seed', otherwise 'robust' (fixed in LOG L23 before the run); sd = sample sd over seeds",
+ "delta_f1": 0.009179954190400718,
+ "delta_fp24": 0.20567909191326914,
+ "extra_seeds_from": "confirm_names_41f87cae.json",
+ "clean": {
+  "f1": 0.2291590796544357,
+  "fp_per_24h": 0.9286808334426618
+ },
+ "levels": {
+  "emg_white_4uVrms": {
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "per_seed": [
+    {
+     "seed": 0,
+     "d_f1": -0.010569796351056648,
+     "d_fp24": -0.053468925482052176,
+     "wilcoxon_p": 0.28431632106369775,
+     "tolerated": false,
+     "marginal": true,
+     "f1": 0.21858928330337904,
+     "fp_per_24h": 0.8752119079606097
+    },
+    {
+     "seed": 1,
+     "d_f1": -0.009957430548370921,
+     "d_fp24": -0.07212285486109948,
+     "wilcoxon_p": 0.3524336467603403,
+     "tolerated": false,
+     "marginal": true,
+     "f1": 0.21920164910606477,
+     "fp_per_24h": 0.8565579785815624
+    },
+    {
+     "seed": 2,
+     "d_f1": -0.00665337323358256,
+     "d_fp24": -0.06231409884759509,
+     "wilcoxon_p": 0.42990034951556133,
+     "tolerated": true,
+     "marginal": false,
+     "f1": 0.22250570642085313,
+     "fp_per_24h": 0.8663667345950667
+    },
+    {
+     "seed": 3,
+     "d_f1": -0.007572018967456823,
+     "d_fp24": -0.06027988758814273,
+     "wilcoxon_p": 0.38086648879547136,
+     "tolerated": true,
+     "marginal": true,
+     "f1": 0.22158706068697887,
+     "fp_per_24h": 0.8684009458545191
+    },
+    {
+     "seed": 4,
+     "d_f1": -0.0165777077920502,
+     "d_fp24": -0.04514056963488444,
+     "wilcoxon_p": 0.04475430378135222,
+     "tolerated": false,
+     "marginal": false,
+     "f1": 0.2125813718623855,
+     "fp_per_24h": 0.8835402638077774
+    }
+   ],
+   "mean_d_f1": -0.010266065378503431,
+   "sd_d_f1": 0.0038837407392032365,
+   "mean_d_fp24": -0.058665267282754785,
+   "sd_d_fp24": 0.010086464302767377,
+   "n_tolerated": 2,
+   "reading": "robust to the impairment seed",
+   "seed0_from": "confirm_stepdown_fbb8772d.json"
+  },
+  "emg_mains50_10uV": {
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "per_seed": [
+    {
+     "seed": 0,
+     "d_f1": -0.012670150960313042,
+     "d_fp24": -0.008433428308772584,
+     "wilcoxon_p": 0.08183930964952643,
+     "tolerated": false,
+     "marginal": true,
+     "f1": 0.21648892869412265,
+     "fp_per_24h": 0.9202474051338893
+    },
+    {
+     "seed": 1,
+     "d_f1": -0.010877906044637342,
+     "d_fp24": -0.022318119011026982,
+     "wilcoxon_p": 0.1512746817879694,
+     "tolerated": false,
+     "marginal": true,
+     "f1": 0.21828117360979835,
+     "fp_per_24h": 0.9063627144316349
+    },
+    {
+     "seed": 2,
+     "d_f1": -0.01372715653711229,
+     "d_fp24": -0.010186835714261822,
+     "wilcoxon_p": 0.11239703156351094,
+     "tolerated": false,
+     "marginal": false,
+     "f1": 0.2154319231173234,
+     "fp_per_24h": 0.9184939977284
+    }
+   ],
+   "mean_d_f1": -0.012425071180687558,
+   "sd_d_f1": 0.0014403489736876753,
+   "mean_d_fp24": -0.013646127678020462,
+   "sd_d_fp24": 0.007561162915994554,
+   "n_tolerated": 0,
+   "reading": "robust to the impairment seed",
+   "seed0_from": "confirm_stepdown_fbb8772d.json"
+  }
+ }
+}

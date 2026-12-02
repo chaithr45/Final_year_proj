@@ -1,0 +1,60 @@
+{
+ "note": "Published amplifier values, each copied from a paper that was actually read (page and table given). 'primary': true = the paper describing that amplifier; false = a value as tabulated in another paper that was read, whose own paper is not read yet. NEF as defined by Harrison and Charles (JSSC 2003), the definition the tabulating paper names. Entered by hand on 30 Nov 2026; every value is checked against the page image.",
+ "read": [
+  {
+   "paper": "R. Wu, K. A. A. Makinwa, J. H. Huijsing, \"A Chopper Current-Feedback Instrumentation Amplifier With a 1 mHz 1/f Noise Corner and an AC-Coupled Ripple Reduction Loop,\" IEEE J. Solid-State Circuits, vol. 44, no. 12, pp. 3232-3243, Dec. 2009",
+   "copy": "published version (IEEE Xplore download stamp), TU Delft repository, read 30 Nov 2026",
+   "where": "Table II, p. 3242, and the text below it"
+  }
+ ],
+ "amplifiers": [
+  {
+   "short": "Wu et al., JSSC 2009",
+   "design": "Wu et al., JSSC 2009 (thermistor bridge read-out, not biopotential)",
+   "nef": 8.8,
+   "noise_density_nV_rtHz": 15,
+   "supply_current_uA": 230,
+   "supply_V": 5,
+   "primary": true,
+   "source": "Wu et al. 2009, Table II p. 3242 and text p. 3242"
+  },
+  {
+   "short": "Denison et al., ISSCC 2007",
+   "design": "Denison et al., ISSCC 2007, \"A 2.2 uW 94 nV/rtHz chopper-stabilized instrumentation amplifier for EEG detection in chronic implants\" (Wu et al. ref. [2])",
+   "nef": 4.6,
+   "noise_density_nV_rtHz": 94,
+   "supply_current_uA": 1.2,
+   "supply_V": null,
+   "primary": false,
+   "source": "as tabulated in Wu et al. 2009, Table II p. 3242; supply voltage not in that table"
+  },
+  {
+   "short": "Yazicioglu et al., ISSCC 2008",
+   "design": "Yazicioglu et al., ISSCC 2008, \"A 200 uW eight-channel acquisition ASIC for ambulatory EEG systems\" (Wu et al. ref. [3])",
+   "nef": 4.1,
+   "noise_density_nV_rtHz": 55.8,
+   "supply_current_uA": 2.3,
+   "supply_V": null,
+   "primary": false,
+   "source": "as tabulated in Wu et al. 2009, Table II p. 3242; supply voltage not in that table"
+  }
+ ],
+ "not_read": [
+  {
+   "paper": "N. Verma et al., \"A Micro-Power EEG Acquisition SoC With Integrated Feature Extraction Processor for a Chronic Seizure Detection System,\" IEEE JSSC 45(4), 2010",
+   "why": "MIT DSpace (record 1721.1/74119) refused the download from this session (HTTP 429, too many requests); try it in a browser"
+  },
+  {
+   "paper": "R. R. Harrison, C. Charles, \"A low-power low-noise CMOS amplifier for neural recording applications,\" IEEE JSSC 38(6), pp. 958-965, 2003",
+   "why": "CORE refused the download (HTTP 403); IEEE copy needs library access"
+  },
+  {
+   "paper": "T. Denison et al., \"A 2 uW 100 nV/rtHz Chopper-Stabilized Instrumentation Amplifier for Chronic Measurement of Neural Field Potentials,\" IEEE JSSC 42(12), pp. 2934-2945, 2007 (how it relates to the ISSCC 2007 amplifier above is not checked)",
+   "why": "CORE refused the download (HTTP 403); IEEE copy needs library access"
+  },
+  {
+   "paper": "Q. Fan, F. Sebastiano, J. H. Huijsing, K. A. A. Makinwa, JSSC 2011, DOI 10.1109/JSSC.2011.2143610",
+   "why": "the TU Delft file found by search is the Wu et al. 2009 paper, not this one; IEEE copy needs library access"
+  }
+ ]
+}
