@@ -48,8 +48,9 @@ Results of these evaluations: v1 `results/tables/final_test.md`; v2 `results/v2/
   reported as a second evaluation on the same patients, not as a first look.
 - The cross-validation to test drop is large and must always be shown: v1 two-stage detector 81.9 % at 9.6 false
   alarms per hour (training folds) against 73.3 % at 10.9 (test); v2 86.0 % at 4.05 against 78.8 % at 4.90.
-- For the v1 two-stage detector the word "pre-registered" rests on the decision log, not on a git timestamp. Papers
-  should either say so or describe it as "settings chosen on the training folds before the evaluation".
+- For the v1 two-stage detector the order of settings and evaluation rests on the decision log, not on a git
+  timestamp. Papers, the README and these documents therefore describe it as "settings chosen on the training folds
+  before the evaluation" (decision P12); "pre-registered" is used only for v2, where git proves the order.
 - No further accuracy result on these 29 patients should be produced. New detection results through hardware or the
   analog chain use training-fold data (Phase 4 plan in `PREREG.md`).
 

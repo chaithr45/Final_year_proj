@@ -3,9 +3,9 @@
 **Author:** Aravapalli Sai Chaithr Choudary (sole author). **Guide:** Prof. V Rama, Associate Professor, Department of
 Electronics and Communication Engineering, National Institute of Technology Warangal.
 
-**AI assistance.** An AI coding assistant helped write code, analysis scripts and documentation, under the author's
-direction. Every result was produced by the committed scripts and is checked against the result files named next to
-it; the evaluation protocol and every use of the test patients are documented in [`docs/PROTOCOL.md`](docs/PROTOCOL.md).
+Every result is produced by the committed scripts and checked against the result files named next to it; the
+evaluation protocol and every use of the test patients are documented in [`docs/PROTOCOL.md`](docs/PROTOCOL.md). How to
+cite: [`CITATION.cff`](CITATION.cff).
 
 This README is being rewritten (planned 9 to 15 December 2026). Current documentation: [`docs/`](docs/) (protocol,
 decisions, limitations, venue options, energy method), [`PREREG.md`](PREREG.md), [`LOG.md`](LOG.md),

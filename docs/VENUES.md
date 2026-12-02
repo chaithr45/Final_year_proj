@@ -1,5 +1,8 @@
 # Venue options for the first paper (checked 2 December 2026, official pages only)
 
+**Decision (2 December 2026, decision P9): IEEE TBioCAS, regular paper, at most 9 pages including references and
+biographies, target submission 15 January 2027.**
+
 The paper: a self-testing, multiplier-free, LUT-native multimodal seizure detector with its integer front end in the
 fabric of a Kria KV260, exhaustive single-fault analysis and an on-chip self-test, measured on the board.
 

@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "SeizeLUT: a self-testing, multiplier-free, LUT-native multimodal seizure detector"
+type: software
+authors:
+  - family-names: "Aravapalli"
+    given-names: "Sai Chaithr Choudary"
+    affiliation: "Department of Electronics and Communication Engineering, National Institute of Technology Warangal, India"
+repository-code: "https://github.com/chaithr45/SeizeLUT"
+license: Apache-2.0
+keywords:
+  - seizure detection
+  - wearable EEG
+  - FPGA
+  - lookup table network
+  - built-in self-test
+  - fault analysis
