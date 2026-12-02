@@ -1,5 +1,16 @@
 # LUT-native multimodal seizure detection on SeizeIT2 (Phase 1, software)
 
+**Author:** Aravapalli Sai Chaithr Choudary (sole author). **Guide:** Prof. V Rama, Associate Professor, Department of
+Electronics and Communication Engineering, National Institute of Technology Warangal.
+
+**AI assistance.** An AI coding assistant helped write code, analysis scripts and documentation, under the author's
+direction. Every result was produced by the committed scripts and is checked against the result files named next to
+it; the evaluation protocol and every use of the test patients are documented in [`docs/PROTOCOL.md`](docs/PROTOCOL.md).
+
+This README is being rewritten (planned 9 to 15 December 2026). Current documentation: [`docs/`](docs/) (protocol,
+decisions, limitations, venue options, energy method), [`PREREG.md`](PREREG.md), [`LOG.md`](LOG.md),
+[`LICENSING.md`](LICENSING.md).
+
 B.Tech final-year project, NIT Warangal. Research question: can a LUT-native neural network
 (a weightless network whose neurons are FPGA lookup tables), fed by integer features from
 behind-the-ear EEG, ECG, EMG and motion, detect focal seizures in unseen patients as well as the
@@ -19,7 +30,7 @@ Phase 2 (FPGA build) has its own prompt.
 | M5 Tier-2 (N1–N7) | done (D39, design frozen 8 Nov): adopted LightGBM-gain feature selection (D34), distillation from LightGBM (D37, final network: false alarms 2.4 → 0.9 per day) and modality dropout as the missing-sensor-robust variant (D36); not adopted: stateful/stacked memory, per-patient adaptation, five losses, hard negatives, four encoders, gated and late fusion ([`results/tables/m5_ablation.md`](results/tables/m5_ablation.md), [`results/decisions.md`](results/decisions.md)) |
 | M6 final test | done (11 models): 29 held-out patients, 5 seeds, scored once. Final DWN (≈900 LUTs, no multipliers): event-F1 0.248 ± 0.016, 0.8 false alarms per day; clean ChronoNet 0.027 / 106 (per-patient p = 0.027); TreeLUT 0.233; random forest 0.246; CatBoost 0.254; logic-gate network 0.191; LightGBM 0.308 ([`results/tables/final_test.md`](results/tables/final_test.md)) |
 | M7 hardware handoff | done for the final DWN: [`export/n4_distill_s0`](export/n4_distill_s0) (thresholds, mapping, truth tables, head, generated Verilog); the Verilog matches the software on all 431,960 windows of 10 test recordings (`verilog_check.json`) |
-| M8 paper | 4-page draft with the final results ([`paper/main.pdf`](paper/main.pdf)); Phase I report in the NITW format ([`reports/phase1_nitw/out/`](reports/phase1_nitw/out/)) |
+| M8 paper | in preparation; venue options in [`docs/VENUES.md`](docs/VENUES.md) |
 
 Key audit facts that differ from the original plan: biopotentials are **256 Hz** (not 250 Hz),
 **883** seizures (not 886), no centre/age labels in the public release, no visibility labels.
