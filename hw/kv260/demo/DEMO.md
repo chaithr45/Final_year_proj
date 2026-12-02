@@ -128,7 +128,7 @@ What the PMOD LEDs mean (driven by the FPGA itself, not by software):
 
 ---
 
-## 3. Script for showing it to ma'am (about 6 minutes)
+## 3. Demonstration script (about 6 minutes)
 
 1. **Choose input** (`I`). "These are real recordings from the SeizeIT2 wearable dataset, from patients the model
    never saw during training: two EEG electrodes behind the ear, ECG, EMG and motion."
@@ -144,11 +144,11 @@ What the PMOD LEDs mean (driven by the FPGA itself, not by software):
 4. At 1:30 the pink band starts: the neurologist's seizure annotation (the detector never sees it). Watch the
    heart rate rise, the EMG burst, the LUT grid turn red, the score pass the threshold and the last-10 boxes fill.
    About 16 s after the onset: **SEIZURE ALARM**, the board LEDs strobe, the laptop beeps.
-5. Let ma'am try it: **Choose input → Patient 2: seizure, needs the sensitive setting**. At **Strict** it stays
+5. Let the viewer try it: **Choose input → Patient 2: seizure, needs the sensitive setting**. At **Strict** it stays
    silent; she switches **Operating point → Sensitive** (the threshold register in the FPGA changes at once) and
    presses **↺** to play it again: the alarm comes 12 s after the onset. "Lower threshold, more seizures caught,
    more false alarms: the trade-off every detector has."
-6. **Patient 2: normal activity, moving**: no alarm, although the patient moves. Ma'am can press the **Patient
+6. **Patient 2: normal activity, moving**: no alarm, although the patient moves. The viewer can press the **Patient
    button** (or the real button in Demo 2) to mark a moment.
 7. **Patient 2: seizure, EEG only**: only the ear EEG was recorded; the missing sensors are handled by the
    missing-sensor rule, and the Sensitive setting still detects it.

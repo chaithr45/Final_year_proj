@@ -1,6 +1,17 @@
-# SeizeLUT-MS log: problems and fixes
+# SeizeLUT log: problems and fixes
 
-Newest first. Format: date | problem | cause | fix | evidence.
+Project-wide from 2 December 2026 (entries L1 to L23 are the mixed-signal Phase 1 log; earlier v1 and v2 problems are
+recorded in `results/decisions.md` and `reports/v2/LOG.md`). Newest first. Format: date | problem | cause | fix |
+evidence.
+
+## 2 Dec 2026 (Phase 0 audit and repository layout)
+
+| # | Problem | Cause | Fix | Evidence |
+|---|---|---|---|---|
+| L27 | The full-design LUT count quoted in the project brief (2,345) did not match the current design | 2,345 LUTs is kit v5 (front end on the Arm); kit v6 puts the feature engine in the fabric | Use 3,796 LUTs (3.24 %) for the current design; quote kit v5 only as history | `hw/kv260/measured/vivado_2026.1_kit_v5/utilization.rpt`, `vivado_2026.1_kit_v6/utilization.rpt` |
+| L26 | Git does not prove that the v1 design freeze (D39) and the v1 two-stage registration (D40) came before their test evaluations | No commit exists between 8 Nov 05:12 and 12 Nov 19:05 UTC; the freeze, the registration file and the test results were first committed together on 12 Nov | Stated in `docs/PROTOCOL.md` and `docs/LIMITATIONS.md`; from now on every registration is committed and pushed before access (the v2 registration already was: `ca5ce52` 07:06 before the 07:24 access) | `git log --all`, `results/runs/*/TEST_ACCESS.log` |
+| L25 | The 431,960-window bit-exactness check and the feature-engine program check cannot be rerun from the repository | Their inputs are test-patient recordings; only one recording's vectors are committed | Regenerate regression vectors from training-patient recordings for continuous integration (planned); keep the 9 Nov board record | `hw/kv260/sim/vectors/`, `scripts/verify_fe_engine.py` |
+| L24 | Several items in the project brief were out of date: v2 described as unscored, a paper file `main_3`, an HLS port in progress, branch `mixed-signal` | The brief was written from memory of earlier plans | Corrected in the Phase 0 audit; the HLS port was dropped (decision P3) | `docs/DECISIONS.md` |
 
 ## 28 Nov 2026 (after Phase 1, cloud session)
 

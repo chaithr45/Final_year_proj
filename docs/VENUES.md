@@ -1,0 +1,44 @@
+# Venue options for the first paper (checked 2 December 2026, official pages only)
+
+The paper: a self-testing, multiplier-free, LUT-native multimodal seizure detector with its integer front end in the
+fabric of a Kria KV260, exhaustive single-fault analysis and an on-chip self-test, measured on the board.
+
+| | FCCM 2027 (conference) | IEEE TBioCAS (journal) | IEEE TCAS-II (journal, briefs) |
+|---|---|---|---|
+| Scope | FPGA and custom computing machines | "areas at the crossroads of Circuits and Systems and Life Sciences"; submissions "must demonstrate synergies between circuits and systems and medicine/biology" | "theory, analysis, design, and practical implementations of circuits, and the application of circuit techniques to systems and signal processing" |
+| Length | long paper at most 8 pages, references excluded | "no more than 9 pages", references and biographies included; the IEEE 2026 charges list shows 11 pages for TBCAS (the two official sources disagree; plan for 9) | strict 5 pages: 4.5 content and 0.5 references |
+| Review | double-anonymous | single-anonymous ("identities of the reviewers are not known to the authors") | single-anonymous |
+| Mandatory cost, traditional (non open access) option | at least one author registered "at the full Member / Non-Member registration rate, regardless of whether or not they are students"; fee amounts not yet published; travel to Provo, Utah, 9-12 May 2027 | none within the page limit; $125 per page beyond it | none stated within 5 pages |
+| Optional costs | none stated | voluntary page charge request $110 per page; colour in print $275 per figure (colour online is free) | voluntary $110 per page; colour in print $275 per figure |
+| Open access fee (for reference) | n/a | $2,800 (2026), $2,995 (2027) | $2,800 (2026) |
+| Remote presentation or student support | not stated on the official pages | n/a | n/a |
+| Timing | abstract 10 Jan 2027, paper 17 Jan 2027, notification 14 Mar 2027 | "first decision within 60 days", final decision "within 120 days" | binary accept or reject; target publication 4 months after the month of submission |
+| AI-assisted content | IEEE policy, quoted in the call: disclose in the acknowledgments | IEEE publication: same IEEE policy applies (not restated on the journal pages read) | same |
+
+Sources: https://www.fccm.org/call-for-papers-2027/, https://www.fccm.org/registration-2027/,
+https://www.fccm.org/venue-2027/, https://ieee-cas.org/publication/TBioCAS,
+https://ieee-cas.org/publication/TBioCAS/guidelines-authors,
+https://ieee-cas.org/publication/TBioCAS/tbiocas-manuscript-submission-guide,
+https://ieee-cas.org/publication/tcas-ii, https://ieee-cas.org/publication/TCAS-II/guidelines-author,
+https://ieee-cas.org/publication/TCAS-II/tcas-ii-manuscript-submission-guide,
+https://open.ieee.org/for-authors/article-processing-charges/, IEEE 2026 Article Processing Charge list
+(journals.ieeeauthorcenter.ieee.org, file dated 2026-07-30).
+
+## Recommendation: IEEE TBioCAS
+
+- **Scope fits.** The paper is exactly a circuits-and-systems contribution with a medical purpose; TBioCAS asks for
+  that synergy explicitly. TCAS-II has no medical angle and FCCM has no clinical one.
+- **No mandatory fee** if the paper stays within 9 pages including references and biographies; no travel.
+- **Length fits the content.** Front end, classifier, fault analysis, self-test and board measurement need about 8
+  pages; TCAS-II's 5 pages cannot hold them.
+- **Single-anonymous review**, so the public repository and a Zenodo DOI can be published as soon as you decide.
+- Trade-off: a journal decision takes about 2 to 4 months against FCCM's fixed March notification; FCCM has the
+  stronger FPGA audience.
+
+TCAS-II remains a good later home for a short, measured circuit result such as the Phase 3 delta-sigma ADC.
+
+## Keeping the draft usable for either venue until you decide
+
+One LaTeX source with a switch: FCCM mode uses the IEEE conference class, anonymous author block, no biographies,
+and at most 8 pages before references; TBioCAS mode uses the IEEE journal class, author block, guide and AI
+acknowledgment, and biographies, at most 9 pages in total. The body is written to about 7.5 pages so that both fit.

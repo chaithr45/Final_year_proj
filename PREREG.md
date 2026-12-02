@@ -1,4 +1,4 @@
-# SeizeLUT-MS pre-registration
+# SeizeLUT pre-registration (project-wide from 2 Dec 2026)
 
 Rule (ground rule 2): the frozen classifier and the 29 test patients (sub-097..sub-125) are untouchable. All
 sweeps, tolerance studies and design choices of the mixed-signal study use the 96 training patients only
@@ -13,6 +13,15 @@ Entry format: `P<n> | date | what will be read | exact procedure | outputs | dec
 | ID | Date | Test-patient data read | Procedure | Outputs | Status |
 |---|---|---|---|---|---|
 | (none) | 15 Nov 2026 | none | Phase 0 read no test-patient data. The quick RTL check (`verify_kv260_rtl.py --quick`) replays the committed vectors of one test recording (sub-097 run-10) through the RTL; that is the FCCM M7 hardware check, already logged, and compares hardware against software only (no detection metric) | none | — |
+| (none) | 2 Dec 2026 | none | Phase 0 audit: the same quick RTL check, replaying the committed vectors of test recording sub-097 run-10 through the RTL (hardware against software, no detection metric) | none | — |
+
+## Earlier evaluations on the test patients (before this registry was project-wide)
+
+| Evaluation | Settings fixed in | Committed before access? | Result |
+|---|---|---|---|
+| v1 final evaluation, 8 Nov 2026 (M6, 10 configurations x 5 seeds) | design freeze D39, `results/decisions.md` | not provable from git (first commit 12 Nov, see `docs/PROTOCOL.md`) | `results/tables/final_test.md` |
+| v1 two-stage detector, 9 Nov 2026 (D40) | `results/tables/paper_points_prereg.json` | not provable from git (first commit 12 Nov) | `results/tables/paper_points_test.json` |
+| v2 detector, 30 Nov 2026 | `results/v2/prereg.json` | **yes**: `ca5ce52` (07:06:55 UTC) before the access at 07:24:17 UTC | `results/v2/final_test.json` |
 
 ## Already-used test-patient material in the repository (for reference, from the FCCM work)
 
