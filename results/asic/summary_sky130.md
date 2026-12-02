@@ -63,6 +63,22 @@ Bit-exact on 3,822 training windows with the PDK cell models: yes; self-test pas
 | **ss 37 °C** (interpolated, rough) | 725 nW | 114 pJ | 725 nJ | 22 nJ | – |
 | **ff 37 °C** (interpolated, rough) | 2.83 µW | 168 pJ | 2.83 µJ | 49.8 nJ | – |
 
+### Classifier + logic BIST, 32,768 generated vectors (`seizelut_asic_lbist_top`)
+
+Bit-exact on 3,822 training windows with the PDK cell models: yes; self-test passes: yes (32,774 cycles).
+
+| Corner | Leakage | Dynamic energy per decision | Energy per decision (1/s, gated) | Self-test energy | Min. clock period (reg to reg) |
+|---|---|---|---|---|---|
+| tt_025C_1v80 | 12.9 nW | 103 pJ | 13 nJ | 1.5 µJ | 18.4 ns |
+| tt_100C_1v80 | 3.88 µW | 104 pJ | 3.88 µJ | 5.48 µJ | 17.6 ns |
+| ss_n40C_1v60 | 2 nW | 81.1 pJ | 2.08 nJ | 1.14 µJ | 42.3 ns |
+| ss_100C_1v60 | 18.3 µW | 82.7 pJ | 18.3 µJ | 19.6 µJ | 33.5 ns |
+| ff_n40C_1v95 | 20.9 nW | 119 pJ | 21 nJ | 1.74 µJ | 12.2 ns |
+| ff_100C_1v95 | 34.6 µW | 123 pJ | 34.6 µJ | 36.8 µJ | 11.7 ns |
+| **tt 37 °C** (interpolated) | 32.2 nW | 103 pJ | 32.3 nJ | 1.52 µJ | – |
+| **ss 37 °C** (interpolated, rough) | 302 nW | 81.9 pJ | 302 nJ | 1.47 µJ | – |
+| **ff 37 °C** (interpolated, rough) | 1.23 µW | 121 pJ | 1.23 µJ | 3.06 µJ | – |
+
 ### Classifier + logic BIST, 16,384 generated + 3 stored vectors (`seizelut_asic_lbist_top`)
 
 Bit-exact on 3,822 training windows with the PDK cell models: yes; self-test passes: yes (16,393 cycles).
@@ -103,10 +119,11 @@ Two self-test schedules: a self-test after every decision (3,600 per hour) and o
 |---|---|---|---|---|---|
 | Classifier alone | 20.2 nW | – | no self-test | 73.1 µJ (no self-test) | – |
 | Classifier + stored self-test (ROM) | 69.3 nW | 20.6 nJ, 8.0 ms | 324 µJ | 250 µJ | – |
+| Classifier + logic BIST, 32,768 generated vectors | 32.2 nW | 1.49 µJ, 1000.2 ms | does not fit (test 1.0002 s) | 118 µJ | 40 s / 2.7 s / 1.1 s |
 | Classifier + logic BIST, 16,384 generated + 3 stored vectors | 33.1 nW | 745 nJ, 500.3 ms | 2.8 mJ | 120 µJ | 20 s / 1.4 s / 0.56 s |
 | Classifier + logic BIST, 4,096 generated + 22 stored vectors | 41.2 nW | 230 nJ, 125.9 ms | 976 µJ | 149 µJ | 7.5 s / 0.51 s / 0.21 s |
 
-Lowest energy per hour at 37 °C (tt): with a self-test after every decision, Classifier + stored self-test (ROM); with one self-test per hour, Classifier + logic BIST, 16,384 generated + 3 stored vectors.
+Energy per hour at 37 °C (tt), lowest first. With a self-test after every decision: Classifier + stored self-test (ROM) 324 µJ, then Classifier + logic BIST, 4,096 generated + 22 stored vectors 976 µJ, then Classifier + logic BIST, 16,384 generated + 3 stored vectors 2.8 mJ. With one self-test per hour: Classifier + logic BIST, 32,768 generated vectors 118 µJ, then Classifier + logic BIST, 16,384 generated + 3 stored vectors 120 µJ, then Classifier + logic BIST, 4,096 generated + 22 stored vectors 149 µJ, then Classifier + stored self-test (ROM) 250 µJ.
 
 Cross-check: liberty-derived cell models (`power_sky130.json`) against the PDK cell models, ROM design, tt 25 °C: leakage ratio 1.002, dynamic energy ratio 0.996.
 

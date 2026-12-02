@@ -138,14 +138,22 @@ def rows():
             selftest_row(f"SKY130, classifier with logic BIST ({i['generated_vectors']:,} LFSR vectors{stored})",
                          f"lbist_{name}", name, r["area"]["total_um2"], "")
     best, xo = a.get("schedule_best_37C_tt"), a.get("schedule_crossover_s", {})
-    if best and best.get("after every decision") == "rom":
-        lb_best = best.get("once per hour", "")
-        x = xo.get(lb_best, {}).get("tt")
-        out.append(("SKY130 self-test choice by schedule (37 °C, typical corner)",
-                    "with a self-test after every decision the stored self-test (ROM) uses the least energy per hour; "
-                    "with one self-test per hour the logic BIST "
-                    f"`{lb_best.removeprefix('lbist_')}` uses the least"
-                    + (f"; the two use the same energy at one self-test every {x:.2g} s" if x else ""),
+    if best and "rom" in hr:
+        lbs = sorted((k for k in hr if k.startswith("lbist_")), key=lambda k: hr[k]["per_hour_1_test_j"])
+        nm = lambda k: f"`{k.removeprefix('lbist_')}`"
+        every = [hr[k]["per_hour_test_after_every_decision_j"] for k in lbs]
+        nofit = [nm(k) for k in lbs if hr[k]["per_hour_test_after_every_decision_j"] is None]
+        xs = [xo[k]["tt"] for k in lbs if xo.get(k, {}).get("tt")]
+        out.append(("SKY130 self-test choice by schedule (37 °C, typical corner, one decision per second)",
+                    f"self-test after every decision: the stored self-test (ROM) uses the least energy per hour "
+                    f"({eng(hr['rom']['per_hour_test_after_every_decision_j'], 'J')}; logic BIST "
+                    f"{eng(min(e for e in every if e is not None), 'J')} or more"
+                    + (f", and the test of {', '.join(nofit)} does not fit in the second" if nofit else "") + "); "
+                    "one self-test per hour: logic BIST uses the least ("
+                    + ", ".join(f"{nm(k)} {eng(hr[k]['per_hour_1_test_j'], 'J')}" for k in lbs)
+                    + f"; ROM {eng(hr['rom']['per_hour_1_test_j'], 'J')})"
+                    + (f"; the ROM design uses less energy when the self-test runs more often than once every "
+                       f"{min(xs):.2g} s to {max(xs):.2g} s, depending on the configuration" if xs else ""),
                     "estimated", link("asic", "summary_sky130")))
     return out
 

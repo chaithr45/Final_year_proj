@@ -323,9 +323,15 @@ def main():
                 best[sched] = min(cand, key=cand.get)
             S["schedule_best_37C_tt"] = best
             lab = dict(PRE)
-            L += ["Lowest energy per hour at 37 °C (tt): with a self-test after every decision, "
-                  f"{lab[best['after every decision']]}; with one self-test per hour, "
-                  f"{lab[best['once per hour']]}.", ""]
+
+            def ranked(key):
+                v = sorted(((d, h[key]) for d, h in S["hourly_37C_tt"].items() if d != "classifier" and h[key] is not None),
+                           key=lambda t: t[1])
+                return ", then ".join(f"{lab[d]} {fmt_e(e)}" for d, e in v)
+
+            L += ["Energy per hour at 37 °C (tt), lowest first. With a self-test after every decision: "
+                  f"{ranked('per_hour_test_after_every_decision_j')}. With one self-test per hour: "
+                  f"{ranked('per_hour_1_test_j')}.", ""]
         if pw and pre.get("rom"):
             a = pw["corners"]["tt_025C_1v80"]["energy"]
             b = pre["rom"]["corners"]["tt_025C_1v80"]["energy"]

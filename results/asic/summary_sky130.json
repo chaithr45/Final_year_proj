@@ -384,6 +384,143 @@
     }
    }
   },
+  "lbist_g2_32768": {
+   "tt_025C_1v80": {
+    "leakage_w": 1.291988e-08,
+    "dynamic_energy_per_decision_j": 1.027652978515625e-10,
+    "per_decision_1_per_s_gated_j": 1.3022645297851563e-08,
+    "idle_clock_energy_per_cycle_j": 2.3981549682617188e-11,
+    "min_clock_period_ns": 18.375025000001187,
+    "self_test_energy_j": 1.49728177945063e-06,
+    "self_test_duration_s": 1.00021361895,
+    "self_test_leakage_part_j": 1.2633048082105132e-08,
+    "leakage_by_block_w": {
+     "u_cls": 8.066103341e-09,
+     "top": 4.853754945936597e-09
+    }
+   },
+   "tt_100C_1v80": {
+    "leakage_w": 3.875288e-06,
+    "dynamic_energy_per_decision_j": 1.0414587402343752e-10,
+    "per_decision_1_per_s_gated_j": 3.875392145874023e-06,
+    "idle_clock_energy_per_cycle_j": 2.422653198242186e-11,
+    "min_clock_period_ns": 17.640625,
+    "self_test_energy_j": 5.478668097371387e-06,
+    "self_test_duration_s": 1.00021361895,
+    "self_test_leakage_part_j": 3.941446787902465e-06,
+    "leakage_by_block_w": {
+     "u_cls": 2.512706942e-06,
+     "top": 1.3625855851874674e-06
+    }
+   },
+   "ss_n40C_1v60": {
+    "leakage_w": 2.002735e-09,
+    "dynamic_energy_per_decision_j": 8.105526916503905e-11,
+    "per_decision_1_per_s_gated_j": 2.083790269165039e-09,
+    "idle_clock_energy_per_cycle_j": 1.8988540618896484e-11,
+    "min_clock_period_ns": 42.285124999998516,
+    "self_test_energy_j": 1.1430261198909189e-06,
+    "self_test_duration_s": 1.00021361895,
+    "self_test_leakage_part_j": 2.066861426470659e-09,
+    "leakage_by_block_w": {
+     "u_cls": 1.362748137e-09,
+     "top": 6.399870584612766e-10
+    }
+   },
+   "ss_100C_1v60": {
+    "leakage_w": 1.829362e-05,
+    "dynamic_energy_per_decision_j": 8.266601562500011e-11,
+    "per_decision_1_per_s_gated_j": 1.8293702666015623e-05,
+    "idle_clock_energy_per_cycle_j": 1.931396484375002e-11,
+    "min_clock_period_ns": 33.45512500000041,
+    "self_test_energy_j": 1.964299521983526e-05,
+    "self_test_duration_s": 1.00021361895,
+    "self_test_leakage_part_j": 1.8458312203142308e-05,
+    "leakage_by_block_w": {
+     "u_cls": 1.220177637e-05,
+     "top": 6.091804910181564e-06
+    }
+   },
+   "ff_n40C_1v95": {
+    "leakage_w": 2.087129e-08,
+    "dynamic_energy_per_decision_j": 1.1890964477539063e-10,
+    "per_decision_1_per_s_gated_j": 2.0990199644775388e-08,
+    "idle_clock_energy_per_cycle_j": 2.7735528259277342e-11,
+    "min_clock_period_ns": 12.156224999998813,
+    "self_test_energy_j": 1.7376481152885992e-06,
+    "self_test_duration_s": 1.00021361895,
+    "self_test_leakage_part_j": 2.1689222239346978e-08,
+    "leakage_by_block_w": {
+     "u_cls": 1.39759404e-08,
+     "top": 6.8954833601193886e-09
+    }
+   },
+   "ff_100C_1v95": {
+    "leakage_w": 3.460288e-05,
+    "dynamic_energy_per_decision_j": 1.2298950195312527e-10,
+    "per_decision_1_per_s_gated_j": 3.460300298950195e-05,
+    "idle_clock_energy_per_cycle_j": 2.837615966796858e-11,
+    "min_clock_period_ns": 11.65232499999911,
+    "self_test_energy_j": 3.676103117572075e-05,
+    "self_test_duration_s": 1.00021361895,
+    "self_test_leakage_part_j": 3.489191198171651e-05,
+    "leakage_by_block_w": {
+     "u_cls": 2.305900307e-05,
+     "top": 1.1543837872829025e-05
+    }
+   },
+   "tt_37C_interpolated": {
+    "leakage_w": 3.217997930880395e-08,
+    "dynamic_energy_per_decision_j": 1.029861900390625e-10,
+    "per_decision_1_per_s_gated_j": 3.228296549884301e-08,
+    "interpolated_between": [
+     "tt_025C_1v80",
+     "tt_100C_1v80"
+    ],
+    "rough": false,
+    "self_test_dynamic_j": 1.4930603438645883e-06,
+    "self_test_energy_j": 1.5247247795140907e-06,
+    "self_test_duration_s": 1.00021361895,
+    "leakage_by_block_w": {
+     "u_cls": 2.0212511082461678e-08,
+     "top": 1.1961994465970036e-08
+    }
+   },
+   "ss_37C_interpolated": {
+    "leakage_w": 3.019919586887929e-07,
+    "dynamic_energy_per_decision_j": 8.194117971801763e-11,
+    "per_decision_1_per_s_gated_j": 3.020738998685109e-07,
+    "interpolated_between": [
+     "ss_n40C_1v60",
+     "ss_100C_1v60"
+    ],
+    "rough": true,
+    "self_test_dynamic_j": 1.1650073254901253e-06,
+    "self_test_energy_j": 1.4728265254698982e-06,
+    "self_test_duration_s": 1.00021361895,
+    "leakage_by_block_w": {
+     "u_cls": 2.032449213207556e-07,
+     "top": 9.871594992825788e-08
+    }
+   },
+   "ff_37C_interpolated": {
+    "leakage_w": 1.2311441825579414e-06,
+    "dynamic_energy_per_decision_j": 1.2115356622314468e-10,
+    "per_decision_1_per_s_gated_j": 1.2312653361241645e-06,
+    "interpolated_between": [
+     "ff_n40C_1v95",
+     "ff_100C_1v95"
+    ],
+    "rough": true,
+    "self_test_dynamic_j": 1.800197058574496e-06,
+    "self_test_energy_j": 3.0585672237210783e-06,
+    "self_test_duration_s": 1.00021361895,
+    "leakage_by_block_w": {
+     "u_cls": 8.222118996133844e-07,
+     "top": 4.089278996962181e-07
+    }
+   }
+  },
   "lbist_g2_16384_topup": {
    "tt_025C_1v80": {
     "leakage_w": 1.329536e-08,
@@ -678,6 +815,15 @@
    "per_hour_1_test_j": 0.00024988793151346333,
    "no_test_j": null
   },
+  "lbist_g2_32768": {
+   "leakage_w": 3.217997930880395e-08,
+   "self_test_dynamic_j": 1.4930603438645883e-06,
+   "self_test_duration_s": 1.00021361895,
+   "fits_between_decisions": false,
+   "per_hour_test_after_every_decision_j": null,
+   "per_hour_1_test_j": 0.00011771173613969942,
+   "no_test_j": null
+  },
   "lbist_g2_16384_topup": {
    "leakage_w": 3.313543250222348e-08,
    "self_test_dynamic_j": 7.454270848106955e-07,
@@ -698,6 +844,11 @@
   }
  },
  "schedule_crossover_s": {
+  "lbist_g2_32768": {
+   "tt": 39.66369787403725,
+   "ss": 2.7165853104153572,
+   "ff": 1.1122287083606628
+  },
   "lbist_g2_16384_topup": {
    "tt": 20.04107124180176,
    "ss": 1.3713800538032381,
@@ -711,7 +862,7 @@
  },
  "schedule_best_37C_tt": {
   "after every decision": "rom",
-  "once per hour": "lbist_g2_16384_topup"
+  "once per hour": "lbist_g2_32768"
  },
  "cross_check_cell_models": {
   "leakage_ratio": 1.0016003623188405,
