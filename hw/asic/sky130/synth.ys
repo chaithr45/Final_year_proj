@@ -1,0 +1,16 @@
+# SKY130 HD standard-cell synthesis of the SeizeLUT classifier with its built-in self-test (decision P14).
+# Run through scripts/asic/run_sky130.py, which substitutes LIB (sky130_fd_sc_hd__tt_025C_1v80.lib) and DONTUSE
+# (the do-not-use cells of the OpenROAD-flow-scripts SKY130 HD platform: probe, bleeder, keep-alive, isolation and
+# level-shifter cells).
+read_verilog -sv ../rtl/seizelut_asic_top.v ../rtl/seizelut_asic_bist_rom.v ../rtl/lutnet_classifier_plain.v
+hierarchy -check -top seizelut_asic_top
+synth -top seizelut_asic_top
+dfflibmap -liberty LIB DONTUSE
+abc -liberty LIB DONTUSE
+opt_clean
+hilomap -hicell sky130_fd_sc_hd__conb_1 HI -locell sky130_fd_sc_hd__conb_1 LO
+setundef -zero
+opt_clean -purge
+tee -o out/stat.txt stat -liberty LIB
+tee -q -o out/stat.json stat -json -liberty LIB
+write_verilog -noattr -noexpr -nohex -nodec out/seizelut_asic_top.v

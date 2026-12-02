@@ -1,0 +1,8 @@
+{
+ "vectors": 255,
+ "rom_word_bits": 397,
+ "feature_bits": 387,
+ "latency_cycles": 3,
+ "source_vectors": "hw/kv260/rtl/seizelut_bist_vectors.npz",
+ "classifier_rtl": "hw/kv260/rtl/lutnet_classifier_plain.v"
+}

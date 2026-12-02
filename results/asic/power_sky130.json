@@ -1,0 +1,253 @@
+{
+ "what": "post-synthesis power estimate (OpenSTA, gate-level activity, no wire parasitics), not silicon",
+ "corner": "tt, 25 C, 1.80 V",
+ "clock_hz": 32768.0,
+ "windows": 600,
+ "windows_source": "training recordings sub-001_run-03, sub-002_run-01",
+ "scenarios": {
+  "A": {
+   "power": {
+    "sequential": {
+     "internal_w": 1.13e-06,
+     "switching_w": 7.41e-09,
+     "leakage_w": 6.8e-09,
+     "total_w": 1.14e-06
+    },
+    "combinational": {
+     "internal_w": 2.08e-08,
+     "switching_w": 1.43e-08,
+     "leakage_w": 2.08e-08,
+     "total_w": 5.6e-08
+    },
+    "clock": {
+     "internal_w": 0.0,
+     "switching_w": 0.0,
+     "leakage_w": 0.0,
+     "total_w": 0.0
+    },
+    "macro": {
+     "internal_w": 0.0,
+     "switching_w": 0.0,
+     "leakage_w": 0.0,
+     "total_w": 0.0
+    },
+    "pad": {
+     "internal_w": 0.0,
+     "switching_w": 0.0,
+     "leakage_w": 0.0,
+     "total_w": 0.0
+    },
+    "total": {
+     "internal_w": 1.15e-06,
+     "switching_w": 2.17e-08,
+     "leakage_w": 2.76e-08,
+     "total_w": 1.2e-06
+    }
+   },
+   "per_instance": {
+    "u_cls": {
+     "internal_w": 6.36e-07,
+     "switching_w": 1.84e-08,
+     "leakage_w": 8.07e-09,
+     "total_w": 6.63e-07
+    },
+    "u_rom": {
+     "internal_w": 4.1e-07,
+     "switching_w": 0.0,
+     "leakage_w": 1.54e-08,
+     "total_w": 4.25e-07
+    }
+   },
+   "per_instance_raw": [
+    "Internal  Switching    Leakage      Total",
+    "      Power      Power      Power      Power (Watts)",
+    "--------------------------------------------",
+    "   6.36e-07   1.84e-08   8.07e-09   6.63e-07 u_cls",
+    "   4.10e-07   0.00e+00   1.54e-08   4.25e-07 u_rom",
+    "Startpoint: _2373_ (rising edge-triggered flip-flop clocked by clk)",
+    "Endpoint: u_cls/_3643_ (rising edge-triggered flip-flop clocked by clk)",
+    "Path Group: clk"
+   ],
+   "span_s": 0.0732421872,
+   "sta_slack_ns": 30491.3945,
+   "activity_annotation": [
+    "Annotated 42002 pin activities.",
+    "vcd         42002",
+    "unannotated     0",
+    "Clock                  0.00e+00   0.00e+00   0.00e+00   0.00e+00   0.0%",
+    "Startpoint: _2373_ (rising edge-triggered flip-flop clocked by clk)",
+    "Endpoint: u_cls/_3643_ (rising edge-triggered flip-flop clocked by clk)",
+    "0.0000    0.0000   clock clk (rise edge)",
+    "0.0000    0.0000   clock network delay (ideal)",
+    "30517.5781 30517.5781   clock clk (rise edge)",
+    "0.0000 30517.5781   clock network delay (ideal)"
+   ]
+  },
+  "B": {
+   "power": {
+    "sequential": {
+     "internal_w": 1.11e-06,
+     "switching_w": 2.54e-14,
+     "leakage_w": 6.72e-09,
+     "total_w": 1.12e-06
+    },
+    "combinational": {
+     "internal_w": 4.44e-14,
+     "switching_w": 3.39e-14,
+     "leakage_w": 2.09e-08,
+     "total_w": 2.09e-08
+    },
+    "clock": {
+     "internal_w": 0.0,
+     "switching_w": 0.0,
+     "leakage_w": 0.0,
+     "total_w": 0.0
+    },
+    "macro": {
+     "internal_w": 0.0,
+     "switching_w": 0.0,
+     "leakage_w": 0.0,
+     "total_w": 0.0
+    },
+    "pad": {
+     "internal_w": 0.0,
+     "switching_w": 0.0,
+     "leakage_w": 0.0,
+     "total_w": 0.0
+    },
+    "total": {
+     "internal_w": 1.11e-06,
+     "switching_w": 5.93e-14,
+     "leakage_w": 2.76e-08,
+     "total_w": 1.14e-06
+    }
+   },
+   "per_instance": {
+    "u_cls": {
+     "internal_w": 6.07e-07,
+     "switching_w": 0.0,
+     "leakage_w": 8.04e-09,
+     "total_w": 6.15e-07
+    },
+    "u_rom": {
+     "internal_w": 4.1e-07,
+     "switching_w": 0.0,
+     "leakage_w": 1.54e-08,
+     "total_w": 4.25e-07
+    }
+   },
+   "per_instance_raw": [
+    "Internal  Switching    Leakage      Total",
+    "      Power      Power      Power      Power (Watts)",
+    "--------------------------------------------",
+    "   6.07e-07   0.00e+00   8.04e-09   6.15e-07 u_cls",
+    "   4.10e-07   0.00e+00   1.54e-08   4.25e-07 u_rom",
+    "Startpoint: _2373_ (rising edge-triggered flip-flop clocked by clk)",
+    "Endpoint: u_cls/_3643_ (rising edge-triggered flip-flop clocked by clk)",
+    "Path Group: clk"
+   ],
+   "span_s": 0.999999995904,
+   "sta_slack_ns": 30491.3945,
+   "activity_annotation": [
+    "Annotated 42002 pin activities.",
+    "vcd         42002",
+    "unannotated     0",
+    "Clock                  0.00e+00   0.00e+00   0.00e+00   0.00e+00   0.0%",
+    "Startpoint: _2373_ (rising edge-triggered flip-flop clocked by clk)",
+    "Endpoint: u_cls/_3643_ (rising edge-triggered flip-flop clocked by clk)",
+    "0.0000    0.0000   clock clk (rise edge)",
+    "0.0000    0.0000   clock network delay (ideal)",
+    "30517.5781 30517.5781   clock clk (rise edge)",
+    "0.0000 30517.5781   clock network delay (ideal)"
+   ]
+  },
+  "C": {
+   "power": {
+    "sequential": {
+     "internal_w": 1.33e-06,
+     "switching_w": 1.19e-07,
+     "leakage_w": 6.96e-09,
+     "total_w": 1.46e-06
+    },
+    "combinational": {
+     "internal_w": 5.08e-07,
+     "switching_w": 5.83e-07,
+     "leakage_w": 2.13e-08,
+     "total_w": 1.11e-06
+    },
+    "clock": {
+     "internal_w": 0.0,
+     "switching_w": 0.0,
+     "leakage_w": 0.0,
+     "total_w": 0.0
+    },
+    "macro": {
+     "internal_w": 0.0,
+     "switching_w": 0.0,
+     "leakage_w": 0.0,
+     "total_w": 0.0
+    },
+    "pad": {
+     "internal_w": 0.0,
+     "switching_w": 0.0,
+     "leakage_w": 0.0,
+     "total_w": 0.0
+    },
+    "total": {
+     "internal_w": 1.84e-06,
+     "switching_w": 7.02e-07,
+     "leakage_w": 2.82e-08,
+     "total_w": 2.57e-06
+    }
+   },
+   "per_instance": {
+    "u_rom": {
+     "internal_w": 7.91e-07,
+     "switching_w": 4.14e-07,
+     "leakage_w": 1.6e-08,
+     "total_w": 1.22e-06
+    },
+    "u_cls": {
+     "internal_w": 9.04e-07,
+     "switching_w": 2.1e-07,
+     "leakage_w": 8.04e-09,
+     "total_w": 1.12e-06
+    }
+   },
+   "per_instance_raw": [
+    "Internal  Switching    Leakage      Total",
+    "      Power      Power      Power      Power (Watts)",
+    "--------------------------------------------",
+    "   7.91e-07   4.14e-07   1.60e-08   1.22e-06 u_rom",
+    "   9.04e-07   2.10e-07   8.04e-09   1.12e-06 u_cls",
+    "Startpoint: _2373_ (rising edge-triggered flip-flop clocked by clk)",
+    "Endpoint: u_cls/_3643_ (rising edge-triggered flip-flop clocked by clk)",
+    "Path Group: clk"
+   ],
+   "span_s": 0.008026123014,
+   "sta_slack_ns": 30491.3945,
+   "activity_annotation": [
+    "Annotated 42002 pin activities.",
+    "vcd         42002",
+    "unannotated     0",
+    "Clock                  0.00e+00   0.00e+00   0.00e+00   0.00e+00   0.0%",
+    "Startpoint: _2373_ (rising edge-triggered flip-flop clocked by clk)",
+    "Endpoint: u_cls/_3643_ (rising edge-triggered flip-flop clocked by clk)",
+    "0.0000    0.0000   clock clk (rise edge)",
+    "0.0000    0.0000   clock network delay (ideal)",
+    "30517.5781 30517.5781   clock clk (rise edge)",
+    "0.0000 30517.5781   clock network delay (ideal)"
+   ]
+  }
+ },
+ "energy": {
+  "dynamic_energy_per_decision_j": 1.43115234375e-10,
+  "leakage_w": 2.76e-08,
+  "idle_clock_energy_per_cycle_j": 3.3947753906250004e-11,
+  "per_decision_at_1_per_s_clock_gated_j": 2.7743115234375e-08,
+  "per_decision_at_1_per_s_free_running_clock_j": 1.1400073242187503e-06,
+  "self_test_energy_j": 2.062713614598e-08,
+  "self_test_duration_s": 0.008026123014,
+  "critical_path_ns_no_wires": 26.183625000001484
+ }
+}

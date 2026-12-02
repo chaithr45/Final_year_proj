@@ -1,0 +1,57 @@
+{
+ "classifier": {
+  "cells": 2243,
+  "area_um2": 19910.3456,
+  "nand2_eq": 5304,
+  "leakage_w": 8.07e-09,
+  "dynamic_energy_per_decision_j": 7.994750976562501e-11,
+  "energy_per_decision_1_per_s_gated_j": 8.149947509765625e-09
+ },
+ "self_test_rom": {
+  "cells": 7262,
+  "area_um2": 44176.1184,
+  "nand2_eq": 11769,
+  "leakage_w": 1.54e-08
+ },
+ "controller_and_mux": {
+  "cells": 1441,
+  "area_um2": 6929.145599999996,
+  "leakage_w": 4.129999999999998e-09
+ },
+ "total": {
+  "cells": 10946,
+  "area_um2": 71015.6096,
+  "nand2_eq": 18919,
+  "leakage_w": 2.76e-08,
+  "dynamic_energy_per_decision_j": 1.43115234375e-10,
+  "energy_per_decision_1_per_s_gated_j": 2.7743115234375e-08,
+  "energy_per_decision_1_per_s_free_clock_j": 1.1400073242187503e-06,
+  "self_test_energy_j": 2.062713614598e-08,
+  "self_test_duration_s": 0.008026123014,
+  "self_test_cycles": 261,
+  "critical_path_ns_no_wires": 26.183625000001484
+ },
+ "verification": {
+  "rtl_windows": 3822,
+  "rtl_mismatches": {
+   "score": 0,
+   "decision": 0,
+   "alarm": 0
+  },
+  "gate_windows": 3822,
+  "gate_mismatches": {
+   "score": 0,
+   "decision": 0,
+   "alarm": 0
+  },
+  "gate_bist_pass": 1
+ },
+ "labels": {
+  "what": "post-synthesis estimate, SKY130 HD standard cells (not silicon, not placed and routed); power: post-synthesis power estimate (OpenSTA, gate-level activity, no wire parasitics), not silicon",
+  "corner": "tt, 25 C, 1.80 V (sky130_fd_sc_hd__tt_025C_1v80.lib)",
+  "clock_hz": 32768.0,
+  "pdk": "OpenROAD-flow-scripts 58710a4b342a6f8b3e4b1a87b51def0e2121bcc6",
+  "power_windows": 600,
+  "windows_source": "training recordings sub-001_run-03, sub-002_run-01"
+ }
+}

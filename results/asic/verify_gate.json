@@ -1,0 +1,23 @@
+{
+ "design": "hw/asic/sky130/out/seizelut_asic_top.v (copy: results/asic/seizelut_asic_top_sky130.v)",
+ "windows": 3822,
+ "windows_returned": 3822,
+ "segments": [
+  "sub-001_run-03 onset 57975 s",
+  "sub-002_run-01 onset 10629 s"
+ ],
+ "mismatches": {
+  "score": 0,
+  "decision": 0,
+  "alarm": 0
+ },
+ "decisions_positive": 24,
+ "alarms_positive": 0,
+ "bist": {
+  "pass": 1,
+  "errors": 0,
+  "first_error": 255,
+  "cycles": 261
+ },
+ "all_pass": true
+}
