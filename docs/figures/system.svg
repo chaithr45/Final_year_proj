@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="420" viewBox="0 0 1080 420" font-family="Helvetica, Arial, sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">SeizeLUT system, electrode to alarm</title>
+  <desc id="d">Sensors feed an analog front end (specified, not built), a feature engine that computes 38 integer features per window, a lookup-table classifier and an alarm filter. A self-test block streams stored or generated vectors through the classifier and compares the outputs. Each block states whether it is measured on the KV260 board, estimated in SKY130, or only specified.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#374151"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1080" height="420" fill="#ffffff"/>
+  <text x="20" y="34" font-size="18" font-weight="bold" fill="#111827">SeizeLUT: electrode to alarm</text>
+
+  <!-- data -->
+  <rect x="20" y="60" width="170" height="160" rx="6" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+  <text x="105" y="86" font-size="15" font-weight="bold" fill="#111827" text-anchor="middle">Sensors</text>
+  <text x="105" y="110" font-size="13" fill="#1f2937" text-anchor="middle">behind-the-ear EEG</text>
+  <text x="105" y="128" font-size="13" fill="#1f2937" text-anchor="middle">ECG, EMG</text>
+  <text x="105" y="146" font-size="13" fill="#1f2937" text-anchor="middle">chest accelerometer</text>
+  <text x="105" y="164" font-size="13" fill="#1f2937" text-anchor="middle">and gyroscope</text>
+  <text x="105" y="206" font-size="12" font-style="italic" fill="#374151" text-anchor="middle">recorded data (SeizeIT2)</text>
+
+  <!-- specified only -->
+  <rect x="225" y="60" width="160" height="160" rx="6" fill="#ffffff" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="305" y="86" font-size="15" font-weight="bold" fill="#111827" text-anchor="middle">Analog front end</text>
+  <text x="305" y="110" font-size="13" fill="#1f2937" text-anchor="middle">amplifier, filter, ADC</text>
+  <text x="305" y="128" font-size="13" fill="#1f2937" text-anchor="middle">noise and resolution</text>
+  <text x="305" y="146" font-size="13" fill="#1f2937" text-anchor="middle">derived from the</text>
+  <text x="305" y="164" font-size="13" fill="#1f2937" text-anchor="middle">detector (Phase 1)</text>
+  <text x="305" y="206" font-size="12" font-style="italic" fill="#374151" text-anchor="middle">specified, not built</text>
+
+  <!-- measured -->
+  <rect x="420" y="60" width="170" height="160" rx="6" fill="#e7f3ea" stroke="#1e6b34" stroke-width="2"/>
+  <text x="505" y="86" font-size="15" font-weight="bold" fill="#111827" text-anchor="middle">Feature engine</text>
+  <text x="505" y="110" font-size="13" fill="#1f2937" text-anchor="middle">38 integer features</text>
+  <text x="505" y="128" font-size="13" fill="#1f2937" text-anchor="middle">per 2 s window,</text>
+  <text x="505" y="146" font-size="13" fill="#1f2937" text-anchor="middle">every 1 s</text>
+  <text x="505" y="206" font-size="12" font-style="italic" fill="#14532d" text-anchor="middle">measured: KV260 fabric</text>
+
+  <rect x="625" y="60" width="230" height="160" rx="6" fill="#e7f3ea" stroke="#1e6b34" stroke-width="2"/>
+  <text x="740" y="86" font-size="15" font-weight="bold" fill="#111827" text-anchor="middle">LUT classifier</text>
+  <text x="740" y="110" font-size="13" fill="#1f2937" text-anchor="middle">146 thermometer comparators</text>
+  <text x="740" y="128" font-size="13" fill="#1f2937" text-anchor="middle">50 LUT6 neurons</text>
+  <text x="740" y="146" font-size="13" fill="#1f2937" text-anchor="middle">score = popcount difference</text>
+  <text x="740" y="164" font-size="13" fill="#1f2937" text-anchor="middle">no multipliers</text>
+  <text x="740" y="190" font-size="12" font-style="italic" fill="#14532d" text-anchor="middle">measured: KV260</text>
+  <text x="740" y="206" font-size="12" font-style="italic" fill="#1e3a8a" text-anchor="middle">estimated: SKY130 cells</text>
+
+  <rect x="890" y="60" width="170" height="160" rx="6" fill="#e7f3ea" stroke="#1e6b34" stroke-width="2"/>
+  <text x="975" y="86" font-size="15" font-weight="bold" fill="#111827" text-anchor="middle">Decision, alarm</text>
+  <text x="975" y="110" font-size="13" fill="#1f2937" text-anchor="middle">decision: score ≥ 9</text>
+  <text x="975" y="128" font-size="13" fill="#1f2937" text-anchor="middle">alarm: 10 positive</text>
+  <text x="975" y="146" font-size="13" fill="#1f2937" text-anchor="middle">windows in a row</text>
+  <text x="975" y="206" font-size="12" font-style="italic" fill="#14532d" text-anchor="middle">measured: KV260</text>
+
+  <rect x="625" y="270" width="230" height="130" rx="6" fill="#e7f3ea" stroke="#1e6b34" stroke-width="2"/>
+  <text x="740" y="296" font-size="15" font-weight="bold" fill="#111827" text-anchor="middle">Self-test</text>
+  <text x="740" y="320" font-size="13" fill="#1f2937" text-anchor="middle">255 stored training windows,</text>
+  <text x="740" y="338" font-size="13" fill="#1f2937" text-anchor="middle">or on-chip LFSR (logic BIST);</text>
+  <text x="740" y="356" font-size="13" fill="#1f2937" text-anchor="middle">outputs compared: pass or fail</text>
+  <text x="740" y="388" font-size="12" font-style="italic" fill="#14532d" text-anchor="middle">measured: KV260 (stored windows)</text>
+
+  <!-- signal path -->
+  <line x1="190" y1="140" x2="222" y2="140" stroke="#374151" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="385" y1="140" x2="417" y2="140" stroke="#374151" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="590" y1="140" x2="622" y2="140" stroke="#374151" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="855" y1="140" x2="887" y2="140" stroke="#374151" stroke-width="2" marker-end="url(#arrow)"/>
+  <!-- self-test: vectors in, responses out -->
+  <line x1="700" y1="270" x2="700" y2="223" stroke="#374151" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="694" y="252" font-size="12" fill="#374151" text-anchor="end">test vectors</text>
+  <line x1="780" y1="220" x2="780" y2="267" stroke="#374151" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="786" y="252" font-size="12" fill="#374151">outputs</text>
+  <line x1="855" y1="335" x2="975" y2="335" stroke="#374151" stroke-width="2"/>
+  <line x1="975" y1="335" x2="975" y2="223" stroke="#374151" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="982" y="300" font-size="12" fill="#374151">self-test</text>
+  <text x="982" y="316" font-size="12" fill="#374151">status</text>
+
+  <!-- legend -->
+  <text x="20" y="282" font-size="13" font-weight="bold" fill="#111827">Status of each part</text>
+  <rect x="20" y="296" width="34" height="20" rx="3" fill="#e7f3ea" stroke="#1e6b34" stroke-width="2"/>
+  <text x="64" y="311" font-size="13" fill="#1f2937">measured on the KV260 FPGA board</text>
+  <rect x="20" y="326" width="34" height="20" rx="3" fill="#ffffff" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="64" y="341" font-size="13" fill="#1f2937">specified only, not built</text>
+  <rect x="20" y="356" width="34" height="20" rx="3" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+  <text x="64" y="371" font-size="13" fill="#1f2937">recorded data</text>
+  <text x="20" y="400" font-size="12" fill="#374151">SKY130 numbers are estimates from synthesis and simulation, not silicon.</text>
+</svg>

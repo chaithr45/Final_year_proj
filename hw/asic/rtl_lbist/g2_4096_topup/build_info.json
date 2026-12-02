@@ -1,0 +1,31 @@
+{
+ "name": "g2_4096_topup",
+ "generated_vectors": 4096,
+ "stored_windows": 22,
+ "topup_windows": [
+  119,
+  126,
+  164,
+  207,
+  113,
+  143,
+  196,
+  38,
+  61,
+  63,
+  74,
+  85,
+  86,
+  111,
+  132,
+  145,
+  151,
+  154,
+  166,
+  178,
+  203,
+  212
+ ],
+ "golden_signature": "1f97",
+ "test_cycles_min": 4123
+}

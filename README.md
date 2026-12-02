@@ -1,117 +1,142 @@
-# LUT-native multimodal seizure detection on SeizeIT2 (Phase 1, software)
+# SeizeLUT: a self-testing, multiplier-free seizure detector built from lookup tables
 
-**Author:** Aravapalli Sai Chaithr Choudary (sole author). **Guide:** Prof. V Rama, Associate Professor, Department of
-Electronics and Communication Engineering, National Institute of Technology Warangal.
+**Author:** Aravapalli Sai Chaithr Choudary (sole author). **Guide:** Prof. V. Rama, Department of Electronics and
+Communication Engineering, National Institute of Technology Warangal. B.Tech final-year project.
 
-Every result is produced by the committed scripts and checked against the result files named next to it; the
-evaluation protocol and every use of the test patients are documented in [`docs/PROTOCOL.md`](docs/PROTOCOL.md). How to
-cite: [`CITATION.cff`](CITATION.cff).
+## Problem
 
-This README is being rewritten (planned 9 to 15 December 2026). Current documentation: [`docs/`](docs/) (protocol,
-decisions, limitations, venue options, energy method), [`PREREG.md`](PREREG.md), [`LOG.md`](LOG.md),
-[`LICENSING.md`](LICENSING.md).
+A wearable seizure detector has to run for days from a small battery, and it has to notice when its own hardware is
+faulty: a detector that has silently stopped working produces the same output as a seizure-free day. SeizeLUT asks
+whether a classifier made only of comparators and lookup tables, with no multipliers, can detect seizures in unseen
+patients from the wearable SeizeIT2 recordings (behind-the-ear EEG, ECG, EMG and movement), test itself completely
+for a defined fault model, and stay small: under a thousand FPGA lookup tables, and little energy per decision as
+standard cells. The classifier is a weightless neural network whose neurons are 6-input lookup tables; it runs on a
+Kria KV260 FPGA board and, as an estimate, in the SkyWater SKY130 130 nm process.
 
-B.Tech final-year project, NIT Warangal. Research question: can a LUT-native neural network
-(a weightless network whose neurons are FPGA lookup tables), fed by integer features from
-behind-the-ear EEG, ECG, EMG and motion, detect focal seizures in unseen patients as well as the
-official SeizeIT2 baselines, with no multipliers in the classifier and a budget of a few thousand LUTs?
+## System
 
-Phase 1 (this repository) is software only and ends with a hardware-ready handoff package.
-Phase 2 (FPGA build) has its own prompt.
+![SeizeLUT system from sensors to alarm, with the status of each part](docs/figures/system.svg)
 
-## Status
+## Results
 
-| Milestone | State |
-|---|---|
-| M1 repository setup and data audit | done: [`reports/data_audit.md`](reports/data_audit.md), [`reports/M1_status.md`](reports/M1_status.md) |
-| M2 baseline reproduction | ChronoNet scored on the test patients. Official protocol: **not reproduced** (sensitivity 74.5% vs 84.2% published, AUROC 0.741 vs 0.792; AUPR matches only when averaged per recording: 0.109 vs 0.104). Clean variant (last epoch, no test information): sensitivity 67.1%, 11.9 FA/h, AUROC 0.746; it is the ChronoNet row for M6. Details in `results/decisions.md`. SVM waits for the 42-feature table of Vandecasteele et al. 2020 |
-| M3 golden integer features + float twin | done: 117 features, [`spec/fixed_point.md`](spec/fixed_point.md); integer vs float LightGBM AUROC 0.736 vs 0.735 ([`results/m3/int_float_gap.md`](results/m3/int_float_gap.md)) |
-| M4 Tier-1 comparison (inner folds) | in progress: LR, LightGBM, XGBoost, CatBoost, RF, TreeLUT, DWN, LGN, INT8 MLP done ([`results/tables/inner_cv.md`](results/tables/inner_cv.md), Pareto plot [`results/figures/pareto_inner_cv.png`](results/figures/pareto_inner_cv.png)); DWN size sweep: the <= 200-LUT grid done on the MI features; 500-2000 LUTs and the Section 6.1 ablations re-run on the D34 features on the GPU laptop (D35), with the raw-EEG 1-D CNN and TCN (`scripts/run_inner_cv_raw.py`); LogicNets-style network, GRU and LGN on the D34 features queued on the cloud |
-| M5 Tier-2 (N1–N7) | done (D39, design frozen 8 Nov): adopted LightGBM-gain feature selection (D34), distillation from LightGBM (D37, final network: false alarms 2.4 → 0.9 per day) and modality dropout as the missing-sensor-robust variant (D36); not adopted: stateful/stacked memory, per-patient adaptation, five losses, hard negatives, four encoders, gated and late fusion ([`results/tables/m5_ablation.md`](results/tables/m5_ablation.md), [`results/decisions.md`](results/decisions.md)) |
-| M6 final test | done (11 models): 29 held-out patients, 5 seeds, scored once. Final DWN (≈900 LUTs, no multipliers): event-F1 0.248 ± 0.016, 0.8 false alarms per day; clean ChronoNet 0.027 / 106 (per-patient p = 0.027); TreeLUT 0.233; random forest 0.246; CatBoost 0.254; logic-gate network 0.191; LightGBM 0.308 ([`results/tables/final_test.md`](results/tables/final_test.md)) |
-| M7 hardware handoff | done for the final DWN: [`export/n4_distill_s0`](export/n4_distill_s0) (thresholds, mapping, truth tables, head, generated Verilog); the Verilog matches the software on all 431,960 windows of 10 test recordings (`verilog_check.json`) |
-| M8 paper | in preparation; venue options in [`docs/VENUES.md`](docs/VENUES.md) |
+<!-- results:begin -->
 
-Key audit facts that differ from the original plan: biopotentials are **256 Hz** (not 250 Hz),
-**883** seizures (not 886), no centre/age labels in the public release, no visibility labels.
+| Quantity | Result | Status | Source |
+|---|---|---|---|
+| Seizure detection, 29 held-out patients (5 seeds, scored once) | event-F1 0.248 ± 0.016; sensitivity 30.3 %; 0.8 false alarms per 24 h (SzCORE event scoring); dataset-paper scoring: sensitivity 25.5 % at 0.02 false alarms per hour | measured (software model, bit-exact with the hardware) | [`final_test`](results/tables/final_test.json) |
+| Reference without the hardware constraint: LightGBM on the same features | event-F1 0.308 ± 0.013 (paired Wilcoxon over patients against the final model: p = 0.039); an estimated 30,750 LUTs as a tree circuit | measured (software) | [`final_test`](results/tables/final_test.json) |
+| FPGA cost (Kria KV260, Vivado 2026.1, placed and routed) | classifier 785 LUTs, 602 flip-flops, 0 DSP, 0 BRAM; whole design with the feature engine in the fabric 3,796 LUTs (3.24 % of the device), 0 DSP | measured (build reports) | [`build_results`](hw/kv260/measured/vivado_2026.1_kit_v6/build_results.json) |
+| Classifier latency and speed | 3 clock cycles (30 ns at 100 MHz) on the board; 467.7 MHz maximum clock out of context | measured (board; Vivado timing) | [`kv260_results_full`](hw/kv260/measured/kv260_board_kit_v6/kv260_results_full.json) |
+| Board power of the classifier | not resolved: running the classifier and self-test at one window per clock (100 MHz) changed the board supply by 5.1 mW, less than the sensor's spread at idle (standard deviation 23 mW, on-board INA260). Energy per decision: method fixed, board runs pending | measured, below the sensor's resolution | [`kv260_results_full`](hw/kv260/measured/kv260_board_kit_v6/kv260_results_full.json) |
+| Bit-exactness on the board | 431,960 windows of 10 recordings, 0 mismatches against the software model | measured (board) | [`kv260_results_full`](hw/kv260/measured/kv260_board_kit_v6/kv260_results_full.json) |
+| Self-test fault coverage (single faults: truth-table bits flipped, comparator and LUT outputs stuck) | 3,592 faults injected on the board, one at a time; 2,890 of them can change a decision at the deployed threshold. The board's self-test (1,024 stored windows, 255 of them selected for coverage from training patients) detected 2,890 of the 2,890 (100 %) and all 3,142 faults that change any output; hardware and fault simulation disagreed on 0 faults. The 255 selected windows alone detect 100 % in simulation; the SKY130 designs store only these | measured (board fault-injection campaign); simulated | [`kv260_results_full`](hw/kv260/measured/kv260_board_kit_v6/kv260_results_full.json), [`fault_analysis`](results/tables/fault_analysis.json) |
+| SKY130 standard cells, classifier alone (after synthesis, no wires) | 19,910 µm²; leakage 8.07 nW at 25 °C and 20.2 nW at 37 °C (typical corner); energy per decision at one decision per second, clock gated: 20.3 nJ at 37 °C | estimated (synthesis and gate-level simulation) | [`summary_sky130`](results/asic/summary_sky130.json) |
+| SKY130, classifier with the 255-window stored self-test (ROM) | 71,016 µm² (the stored windows are 62 %); detects 2,890 of 2,890 decision-relevant faults and 3,142 of 3,592 faults in all (RTL fault simulation); leakage 69.3 nW at 37 °C; one self-test 8.03 ms, 20.6 nJ; energy per hour at 37 °C with one decision per second: 324 µJ with a self-test after every decision, 250 µJ with one self-test per hour | estimated; coverage measured in RTL simulation | [`summary_sky130`](results/asic/summary_sky130.json), [`fault_sim_rtl`](results/asic/fault_sim_rtl.json) |
+| SKY130, classifier with logic BIST (32,768 LFSR vectors) | 30,288 µm²; detects 2,890 of 2,890 decision-relevant faults and 3,156 of 3,592 faults in all (RTL fault simulation) | estimated; coverage measured in RTL simulation | [`summary_sky130`](results/asic/summary_sky130.json), [`fault_sim_rtl`](results/asic/fault_sim_rtl.json) |
+| SKY130, classifier with logic BIST (16,384 LFSR vectors + 3 stored windows) | 30,930 µm²; detects 2,890 of 2,890 decision-relevant faults and 3,154 of 3,592 faults in all (RTL fault simulation); leakage 33.1 nW at 37 °C; one self-test 500 ms, 745 nJ; energy per hour at 37 °C with one decision per second: 2.8 mJ with a self-test after every decision, 120 µJ with one self-test per hour | estimated; coverage measured in RTL simulation | [`summary_sky130`](results/asic/summary_sky130.json), [`fault_sim_rtl`](results/asic/fault_sim_rtl.json) |
+| SKY130, classifier with logic BIST (4,096 LFSR vectors + 22 stored windows) | 40,189 µm²; detects 2,890 of 2,890 decision-relevant faults and 3,147 of 3,592 faults in all (RTL fault simulation); leakage 41.2 nW at 37 °C; one self-test 126 ms, 230 nJ; energy per hour at 37 °C with one decision per second: 976 µJ with a self-test after every decision, 149 µJ with one self-test per hour | estimated; coverage measured in RTL simulation | [`summary_sky130`](results/asic/summary_sky130.json), [`fault_sim_rtl`](results/asic/fault_sim_rtl.json) |
+| SKY130 self-test choice by schedule (37 °C, typical corner) | with a self-test after every decision the stored self-test (ROM) uses the least energy per hour; with one self-test per hour the logic BIST `g2_16384_topup` uses the least; the two use the same energy at one self-test every 20 s | estimated | [`summary_sky130`](results/asic/summary_sky130.json) |
 
-## Environment
+Generated by `python scripts/make_readme.py` from the files in the Source column.
 
-Research machine (GPU; Linux or WSL2 on Windows):
+<!-- results:end -->
+
+Detection is the weak part: sensitivity is low, and a gradient-boosted tree model on the same features scores higher
+at a much higher LUT cost. The contribution is the hardware: its cost, a self-test that detects every
+decision-relevant single fault, and bit-exact behaviour from the software model to the board. Every limitation is
+listed in [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md).
+
+## Status of each part
+
+| Part | State | Where |
+|---|---|---|
+| Detector model | frozen on 8 Nov 2026 (decision D39); scored once on the 29 held-out patients | [`export/n4_distill_s0`](export/n4_distill_s0), [`results/tables/final_test.md`](results/tables/final_test.md) |
+| FPGA design on the Kria KV260 (kit v6: feature engine and classifier in the fabric) | built and tested on the board on 9 Nov 2026: bit-exactness, latency, power, fault-injection campaign | [`hw/kv260/`](hw/kv260/) |
+| Board energy per decision | measurement method fixed; board runs pending | [`docs/ENERGY_METHOD.md`](docs/ENERGY_METHOD.md) |
+| SKY130 standard-cell design (stored self-test and logic BIST variants) | synthesised, bit-exact with the PDK cell models, six corners and 37 °C estimated; place and route prepared for the IIC-OSIC-TOOLS container, not run yet | [`hw/asic/`](hw/asic/), [`results/asic/summary_sky130.md`](results/asic/summary_sky130.md) |
+| Analog front end | specification derived from the detector on training data (Phase 1); circuits not designed yet (Phases 2 to 4, February to May 2027) | [`MS_SPEC.md`](MS_SPEC.md) |
+| Paper | in preparation for IEEE Transactions on VLSI Systems | |
+
+## Reproduce
+
+| What | Command | Needs |
+|---|---|---|
+| Unit tests; bit-exact simulation of the FPGA and SKY130 designs on training recordings | `pytest` | Python ≥ 3.12 (`requirements-ci.txt`), Icarus Verilog |
+| Data download and audit | see [Data](#data) | about 250 GB for the full dataset |
+| Final test table | `python scripts/make_final_table.py` | the run folders in `results/runs/` |
+| FPGA build and board tests | [`hw/kv260/START_HERE.md`](hw/kv260/START_HERE.md) | Vivado 2026.1, Kria KV260 |
+| SKY130 synthesis, verification, fault simulation, corners, logic BIST, place and route | [`hw/asic/README.md`](hw/asic/README.md) | Yosys, Icarus Verilog, Verilator, OpenSTA; IIC-OSIC-TOOLS for place and route |
+| Results table above | `python scripts/make_readme.py` | the committed result files |
+
+Continuous integration runs the unit tests and the bit-exact checks on every push
+([`.github/workflows/ci.yml`](.github/workflows/ci.yml)). Their inputs are a synthetic dataset and training-patient
+recordings; the one exception is the frozen FPGA design's self-test memory, which also holds 769 consecutive windows
+of a held-out recording (to exercise the alarm path; no metric is computed from them).
+
+Environment for training (GPU, Linux or WSL2):
 
 ```bash
 conda env create -f environment.yml
-conda activate seizelut
 ```
 
-Check the `torch`/CUDA pin in `environment.yml` against `nvidia-smi` first. `torch-dwn` needs CUDA.
-
-CPU-only (tests, data audit), Python ≥ 3.12:
+CPU only (tests, audit, analysis):
 
 ```bash
 pip install -r requirements-ci.txt && pip install -e . --no-deps
 ```
 
-The code lives in `src/` and is imported as `seizelut` (e.g. `from seizelut.data.bids import discover_runs`).
+The Python package is in `src/` and is imported as `seizelut`.
 
 ## Data
 
 SeizeIT2, OpenNeuro [ds005873](https://openneuro.org/datasets/ds005873) v1.1.0, CC0,
-DOI [10.18112/openneuro.ds005873.v1.1.0](https://doi.org/10.18112/openneuro.ds005873.v1.1.0);
-Bhagubai et al., *Scientific Data* 2025. 125 patients, 11,009 EDF files, 125.9 GB.
-Nothing under `data/`, `cache/` or `checkpoints/` is committed.
+DOI [10.18112/openneuro.ds005873.v1.1.0](https://doi.org/10.18112/openneuro.ds005873.v1.1.0) (Bhagubai et al.,
+*Scientific Data*, 2025): 125 patients, 11,009 EDF files, 125.9 GB. Nothing under `data/`, `cache/` or `checkpoints/`
+is committed.
 
 ```bash
-# metadata only (~200 MB): sidecars, events, EDF headers -- enough for the audit tables
 scripts/download_data.sh --metadata
+```
 
-# full dataset (needs ~250 GB free): tries openneuro-py, then aws s3 sync, then datalad
+```bash
 scripts/download_data.sh
-
-# check a local copy against the committed audit
-python scripts/verify_data.py              # add --metadata-only for a metadata tree
 ```
 
-Download route used for the M1 audit: public S3 bucket over HTTPS (`scripts/fetch_metadata.py`
-for metadata; `scripts/audit_signals.py --stream` streams each EDF, measures it and deletes it,
-so the full signal audit needs no local copy).
+```bash
+python scripts/verify_data.py
+```
 
-## Reproduce
+The first command fetches metadata only (about 200 MB), the second the full dataset, the third checks a local copy
+against the committed audit ([`reports/data_audit.md`](reports/data_audit.md)).
 
-| Output | Command |
-|---|---|
-| Data audit report, tables, figures | `python scripts/fetch_metadata.py && python scripts/audit_signals.py --stream && python scripts/audit_data.py` |
-| Inner 5-fold split of the 96 training patients | `python scripts/make_folds.py` → `configs/folds_inner5.json` |
-| Synthetic CI fixture | `python tests/fixtures/make_synthetic_bids.py` |
-| Unit tests | `pytest` |
+## Protocol
 
-## Protocol in one paragraph
+Official split: training patients `sub-001` to `sub-096`, held-out patients `sub-097` to `sub-125`. All choices were
+made with 5-fold patient-wise cross-validation inside the training patients; each final model was scored once on the
+held-out patients. Windows of 2 s with a 1 s hop; SzCORE event scoring is the primary metric. Every access to
+held-out data is logged and listed in [`docs/PROTOCOL.md`](docs/PROTOCOL.md) and [`PREREG.md`](PREREG.md).
 
-Official split: train `sub-001`–`sub-096`, test `sub-097`–`sub-125` (the official "validation" set;
-there is no separate test split). All tuning happens with 5-fold patient-wise cross-validation inside the
-training patients (`configs/folds_inner5.json`); test patients are scored once per final model in M6.
-2 s windows, 1 s hop, a window is "seizure" if ≥ 50 % overlaps an annotation; seizure windows get
-extra 0.5 s-hop copies in training only. Primary metric: SzCORE event scoring.
-
-## Layout
+## Repository map
 
 ```
-configs/      dataset.yaml, folds_inner5.json, one YAML per experiment
-scripts/      download, verify, audit, one script per table and figure
-src/data/     EDF reader, BIDS loader, montage, windows, labels, splits, signal quality
-src/features/ golden fixed-point features + float twin (M3)
-src/models/   DWN, N1-N7, baselines, fusion, post-processing (M2, M4, M5)
-src/eval/     SzCORE scoring, dataset-paper metrics, statistics (M2)
-src/hw/       exporter, cost estimator, Verilog generator (M7)
-spec/         fixed_point.md and Phase 2 interface notes
-export/       exported models (small JSON)
+src/          Python package seizelut: data loading, integer features, models, evaluation, hardware export
+scripts/      one script per result, table and figure; scripts/asic/ for the SKY130 flow
+configs/      dataset, folds and experiment configurations
+export/       frozen models: thresholds, LUT truth tables, generated Verilog, test vectors
+hw/kv260/     FPGA kit: RTL, testbenches, Vivado scripts, board software, measured reports
+hw/asic/      SKY130 designs: RTL, logic BIST, place-and-route kit, training vectors
+ms/           mixed-signal work: front-end specification study, FPGA ADC kit, analog setup
+results/      result files, tables and figures; results/decisions.md logs every experiment decision
+docs/         protocol, decisions, limitations, related work, energy method, venues
+reports/      data audit and literature notes
+spec/         fixed-point feature specification
 tests/        unit tests and the synthetic BIDS fixture
-results/      audit tables, runs/<id>/, decisions.md, tables/, figures/
-reports/      data audit, literature check, milestone status reports
-paper/        IEEEtran draft (M8)
 ```
 
-## Citation and ethics
+Problems met and how they were fixed: [`LOG.md`](LOG.md). Project decisions: [`docs/DECISIONS.md`](docs/DECISIONS.md).
 
-Cite the dataset DOI above and Bhagubai et al. 2025. Original approvals: UZ Leuven ethics committee
-S63631; data sharing S67350.
+## Licence and citation
+
+Code: Apache 2.0. Hardware descriptions: CERN-OHL-P v2. Documents and figures: CC BY 4.0. Details per folder:
+[`LICENSING.md`](LICENSING.md). How to cite: [`CITATION.cff`](CITATION.cff). Please also cite the SeizeIT2 dataset
+(DOI above). The original recordings were approved by the UZ Leuven ethics committee (S63631; data sharing S67350).

@@ -11,6 +11,8 @@ feature cache's window labels, writes per recording board/vectors/<recording>.np
 plus board/vectors/index.json, and the AXI testbench vectors sim/vectors/<recording>.hex (optional, --tb).
 
 Usage: python hw/kv260/tools/make_board_vectors.py [--export export/n4_distill_s0] [--tb]
+CI vectors from a training recording (vectors made by scripts/make_test_vectors.py --runs <recording> --out <dir>):
+       python hw/kv260/tools/make_board_vectors.py --vectors <dir> --tb --raw <recording> --no-index
 """
 from __future__ import annotations
 
@@ -29,6 +31,8 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--export", default=str(REPO / "export/n4_distill_s0"))
     ap.add_argument("--tb", action="store_true", help="also write testbench hex vectors")
+    ap.add_argument("--vectors", default=None, help="golden vector directory (default: <export>/vectors)")
+    ap.add_argument("--no-index", action="store_true", help="do not rewrite board/vectors/index.json")
     ap.add_argument("--raw", nargs="*", default=["sub-100_run-03", "sub-099_run-02", "sub-097_run-10"],
                     help="recordings whose raw integer samples go to board/raw/ (end-to-end test)")
     args = ap.parse_args()
@@ -39,7 +43,7 @@ def main() -> int:
     from seizelut.hw.kv260 import model_features
 
     pkg = load_export(Path(args.export))
-    vd = Path(args.export) / "vectors"
+    vd = Path(args.vectors) if args.vectors else Path(args.export) / "vectors"
     man = json.loads((vd / "manifest.json").read_text())
     ns = len(man["feature_names"])
     store = FeatureStore("int")
@@ -92,7 +96,8 @@ def main() -> int:
                 lines.append(f"{v:0{(pos + 3) // 4}x}")
             (tb / f"{rec}.hex").write_text("\n".join(lines) + "\n")
         print(rec, len(F), "windows")
-    (out / "index.json").write_text(json.dumps(index, indent=1))
+    if not args.no_index:
+        (out / "index.json").write_text(json.dumps(index, indent=1))
     # raw integer samples for the end-to-end test (front end on the ARM, classifier in the fabric)
     raw_dir = KIT / "board" / "raw"
     raw_dir.mkdir(parents=True, exist_ok=True)

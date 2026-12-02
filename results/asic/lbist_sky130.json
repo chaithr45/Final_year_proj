@@ -1,0 +1,201 @@
+{
+ "what": "logic BIST (on-chip vectors) against the stored ROM; post-synthesis SKY130 estimates, tt 25 C 1.80 V",
+ "configs": {
+  "g2_32768": {
+   "info": {
+    "name": "g2_32768",
+    "generated_vectors": 32768,
+    "stored_windows": 0,
+    "topup_windows": [],
+    "golden_signature": "7d06",
+    "test_cycles_min": 32773
+   },
+   "rtl": {
+    "pass": 1,
+    "signature": "7d06",
+    "golden": "7d06",
+    "cycles": 32774
+   },
+   "fault_injection": [
+    {
+     "case": "caught_by_generated_vectors",
+     "lut": 0,
+     "address": 0,
+     "bist_pass": 0,
+     "signature": "71fc",
+     "detected": true
+    }
+   ],
+   "area": {
+    "total_um2": 30287.7984,
+    "cells": 3643,
+    "classifier_um2": 19882.8192,
+    "self_test_logic_um2": 10404.979199999998
+   },
+   "gate": {
+    "pass": 1,
+    "signature": "7d06",
+    "cycles": 32774
+   },
+   "leakage_only": {
+    "internal_w": 9.84e-07,
+    "switching_w": 1.47e-07,
+    "leakage_w": 1.17e-08,
+    "total_w": 1.14e-06
+   },
+   "self_test": {
+    "internal_w": 1.18e-06,
+    "switching_w": 3.08e-07,
+    "leakage_w": 1.26e-08,
+    "total_w": 1.5e-06
+   },
+   "self_test_energy_j": 1.500274658203125e-06,
+   "self_test_duration_s_at_32768_hz": 1.00018310546875
+  },
+  "g2_16384_topup": {
+   "info": {
+    "name": "g2_16384_topup",
+    "generated_vectors": 16384,
+    "stored_windows": 3,
+    "topup_windows": [
+     0,
+     145,
+     196
+    ],
+    "golden_signature": "2a5c",
+    "test_cycles_min": 16392
+   },
+   "rtl": {
+    "pass": 1,
+    "signature": "2a5c",
+    "golden": "2a5c",
+    "cycles": 16393
+   },
+   "fault_injection": [
+    {
+     "case": "caught_by_generated_vectors",
+     "lut": 0,
+     "address": 0,
+     "bist_pass": 0,
+     "signature": "6394",
+     "detected": true
+    },
+    {
+     "case": "caught_only_by_stored_windows",
+     "lut": 40,
+     "address": 47,
+     "bist_pass": 0,
+     "signature": "2a50",
+     "detected": true
+    }
+   ],
+   "area": {
+    "total_um2": 30929.664,
+    "cells": 3725,
+    "classifier_um2": 19882.8192,
+    "self_test_logic_um2": 11046.844799999999
+   },
+   "gate": {
+    "pass": 1,
+    "signature": "2a5c",
+    "cycles": 16393
+   },
+   "leakage_only": {
+    "internal_w": 9.69e-07,
+    "switching_w": 1.32e-07,
+    "leakage_w": 1.22e-08,
+    "total_w": 1.11e-06
+   },
+   "self_test": {
+    "internal_w": 1.18e-06,
+    "switching_w": 3.07e-07,
+    "leakage_w": 1.29e-08,
+    "total_w": 1.5e-06
+   },
+   "self_test_energy_j": 7.504119873046875e-07,
+   "self_test_duration_s_at_32768_hz": 0.500274658203125
+  },
+  "g2_4096_topup": {
+   "info": {
+    "name": "g2_4096_topup",
+    "generated_vectors": 4096,
+    "stored_windows": 22,
+    "topup_windows": [
+     119,
+     126,
+     164,
+     207,
+     113,
+     143,
+     196,
+     38,
+     61,
+     63,
+     74,
+     85,
+     86,
+     111,
+     132,
+     145,
+     151,
+     154,
+     166,
+     178,
+     203,
+     212
+    ],
+    "golden_signature": "1f97",
+    "test_cycles_min": 4123
+   },
+   "rtl": {
+    "pass": 1,
+    "signature": "1f97",
+    "golden": "1f97",
+    "cycles": 4124
+   },
+   "fault_injection": [
+    {
+     "case": "caught_by_generated_vectors",
+     "lut": 0,
+     "address": 0,
+     "bist_pass": 0,
+     "signature": "7bb2",
+     "detected": true
+    },
+    {
+     "case": "caught_only_by_stored_windows",
+     "lut": 0,
+     "address": 31,
+     "bist_pass": 0,
+     "signature": "9cfa",
+     "detected": true
+    }
+   ],
+   "area": {
+    "total_um2": 40188.544,
+    "cells": 4736,
+    "classifier_um2": 19954.1376,
+    "self_test_logic_um2": 20234.406400000003
+   },
+   "gate": {
+    "pass": 1,
+    "signature": "1f97",
+    "cycles": 4124
+   },
+   "leakage_only": {
+    "internal_w": 1.35e-06,
+    "switching_w": 1.51e-07,
+    "leakage_w": 1.53e-08,
+    "total_w": 1.51e-06
+   },
+   "self_test": {
+    "internal_w": 1.52e-06,
+    "switching_w": 2.97e-07,
+    "leakage_w": 1.62e-08,
+    "total_w": 1.83e-06
+   },
+   "self_test_energy_j": 2.30313720703125e-07,
+   "self_test_duration_s_at_32768_hz": 0.1258544921875
+  }
+ }
+}

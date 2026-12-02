@@ -27,9 +27,12 @@ import numpy as np
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "src"))
-from seizelut.hw.export import load_export, golden_from_export   # noqa: E402
-from seizelut.hw.kv260 import model_features                       # noqa: E402
-from seizelut.data.featureset import FeatureStore                  # noqa: E402
+try:                                                                # needed only to build the vectors from the cache
+    from seizelut.hw.export import load_export, golden_from_export   # noqa: E402
+    from seizelut.hw.kv260 import model_features                       # noqa: E402
+    from seizelut.data.featureset import FeatureStore                  # noqa: E402
+except ImportError:                                                 # pragma: no cover
+    pass
 
 SEGMENTS = [("sub-001_run-03", 57975, 72), ("sub-002_run-01", 10629, 181)]   # training seizures (onset s, duration s)
 BEFORE, AFTER = 1200, 600
@@ -69,7 +72,33 @@ endmodule
 """
 
 
+VECTORS_NPZ = REPO / "hw/asic/vectors/train_windows.npz"   # committed copy: no patient data download needed
+
+
 def vectors():
+    """Packed input words and reference outputs of the training windows. Reads the committed copy if it exists
+    (written by --export from the feature cache), so the check runs anywhere, including CI and the IIC-OSIC-TOOLS
+    container."""
+    if VECTORS_NPZ.exists():
+        d = np.load(VECTORS_NPZ)
+        words = [int.from_bytes(b.tobytes(), "little") for b in d["words"]]
+        return words, {"score": d["score"].astype(np.int64), "decision": d["decision"], "alarm": d["alarm"]}
+    return vectors_from_cache()
+
+
+def export_vectors() -> None:
+    words, ref = vectors_from_cache()
+    nbytes = (389 + 7) // 8
+    arr = np.array([np.frombuffer(w.to_bytes(nbytes, "little"), dtype=np.uint8) for w in words])
+    VECTORS_NPZ.parent.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(VECTORS_NPZ, words=arr, score=ref["score"].astype(np.int8),
+                        decision=ref["decision"].astype(np.uint8), alarm=ref["alarm"].astype(np.uint8),
+                        segments=np.array([f"{k} onset {o} s, {BEFORE} s before to {AFTER} s after the seizure"
+                                           for k, o, _ in SEGMENTS]))
+    print(f"wrote {VECTORS_NPZ.relative_to(REPO)}: {len(words)} training windows")
+
+
+def vectors_from_cache():
     pkg = load_export(REPO / "export/n4_distill_s0")
     store = FeatureStore("int")
     widths = [int(f["width_bits"]) for f in pkg["thresholds"]["features"]]
@@ -97,7 +126,12 @@ def main():
     ap.add_argument("--netlist", default=None)
     ap.add_argument("--cells", default=None)
     ap.add_argument("--tag", default="rtl")
+    ap.add_argument("--out", default=None, help="output JSON (default: results/asic/verify_<tag>.json)")
+    ap.add_argument("--export", action="store_true", help="write hw/asic/vectors/train_windows.npz from the feature cache")
     a = ap.parse_args()
+    if a.export:
+        export_vectors()
+        return 0
     words, ref = vectors()
     n = len(words)
     with tempfile.TemporaryDirectory() as td:
@@ -120,7 +154,7 @@ def main():
            "decisions_positive": int(ref["decision"].sum()), "alarms_positive": int(ref["alarm"].sum()),
            "bist": {"pass": int(bist[1]), "errors": int(bist[2]), "first_error": int(bist[3]), "cycles": int(bist[4])},
            "all_pass": bool(got_n == n and all(v == 0 for v in mism.values()) and int(bist[1]) == 1)}
-    outp = REPO / f"results/asic/verify_{a.tag}.json"
+    outp = Path(a.out) if a.out else REPO / f"results/asic/verify_{a.tag}.json"
     outp.parent.mkdir(parents=True, exist_ok=True)
     outp.write_text(json.dumps(res, indent=1))
     print(json.dumps(res, indent=1))

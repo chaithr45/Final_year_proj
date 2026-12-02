@@ -1,0 +1,644 @@
+{
+ "what": "RTL fault simulation of the SKY130 self-test designs: every single fault of the classifier injected into the RTL, tested by the design's own self-test (Verilator); cross-checked against the Python model (all faults) and the plain RTL in Icarus Verilog (sample)",
+ "faults": {
+  "all": 3592,
+  "change_an_output_on_training_data": 3142,
+  "change_a_decision_on_training_data": 2890,
+  "truth_table_entries_unreachable": 436,
+  "by_kind": {
+   "tt": 3200,
+   "sab": 292,
+   "sal": 100
+  }
+ },
+ "tools": {
+  "verilator": "Verilator 5.020 2024-01-01 rev (Debian 5.020-1)",
+  "iverilog": "Icarus Verilog version 12.0 (stable) ()"
+ },
+ "designs": {
+  "rom": {
+   "self_test": "255 stored windows, every response compared",
+   "fault_free_run": {
+    "pass": 1,
+    "out": "0",
+    "cycles": 262,
+    "ok": true
+   },
+   "decision_relevant": {
+    "detected": 2890,
+    "of": 2890,
+    "pct": 100.0
+   },
+   "change_an_output": {
+    "detected": 3142,
+    "of": 3142,
+    "pct": 100.0
+   },
+   "all": {
+    "detected": 3142,
+    "of": 3592,
+    "pct": 87.47
+   },
+   "by_kind": {
+    "tt": {
+     "detected": 2750,
+     "of": 3200,
+     "pct": 85.94
+    },
+    "sab": {
+     "detected": 292,
+     "of": 292,
+     "pct": 100.0
+    },
+    "sal": {
+     "detected": 100,
+     "of": 100,
+     "pct": 100.0
+    }
+   },
+   "undetected": {
+    "total": 450,
+    "unreachable_truth_table_entries": 436,
+    "reachable": 14,
+    "reachable_list": [
+     [
+      "tt",
+      2,
+      33
+     ],
+     [
+      "tt",
+      2,
+      49
+     ],
+     [
+      "tt",
+      2,
+      53
+     ],
+     [
+      "tt",
+      22,
+      42
+     ],
+     [
+      "tt",
+      25,
+      56
+     ],
+     [
+      "tt",
+      29,
+      21
+     ],
+     [
+      "tt",
+      29,
+      29
+     ],
+     [
+      "tt",
+      29,
+      53
+     ],
+     [
+      "tt",
+      34,
+      24
+     ],
+     [
+      "tt",
+      34,
+      25
+     ],
+     [
+      "tt",
+      34,
+      26
+     ],
+     [
+      "tt",
+      34,
+      27
+     ],
+     [
+      "tt",
+      34,
+      30
+     ],
+     [
+      "tt",
+      34,
+      31
+     ]
+    ]
+   },
+   "detected_but_never_changing_an_output_on_training_data": 0,
+   "cross_check_python_model": {
+    "faults": 3592,
+    "disagree": 0,
+    "disagree_list": []
+   },
+   "cross_check_plain_rtl_iverilog": {
+    "faults": 4,
+    "agree": 4,
+    "cases": [
+     {
+      "fault": [
+       "tt",
+       42,
+       40
+      ],
+      "verilator": {
+       "pass": 0,
+       "out": "1"
+      },
+      "iverilog_plain_rtl": {
+       "pass": 0,
+       "out": "1"
+      },
+      "agree": true
+     },
+     {
+      "fault": [
+       "tt",
+       14,
+       45
+      ],
+      "verilator": {
+       "pass": 1,
+       "out": "0"
+      },
+      "iverilog_plain_rtl": {
+       "pass": 1,
+       "out": "0"
+      },
+      "agree": true
+     },
+     {
+      "fault": [
+       "sab",
+       3,
+       1
+      ],
+      "verilator": {
+       "pass": 0,
+       "out": "81"
+      },
+      "iverilog_plain_rtl": {
+       "pass": 0,
+       "out": "81"
+      },
+      "agree": true
+     },
+     {
+      "fault": [
+       "sal",
+       31,
+       1
+      ],
+      "verilator": {
+       "pass": 0,
+       "out": "153"
+      },
+      "iverilog_plain_rtl": {
+       "pass": 0,
+       "out": "153"
+      },
+      "agree": true
+     }
+    ]
+   },
+   "seconds": 18.1
+  },
+  "g2_4096_topup": {
+   "self_test": "logic BIST: 4096 LFSR vectors + 22 stored windows, 16-bit MISR",
+   "fault_free_run": {
+    "pass": 1,
+    "out": "1f97",
+    "cycles": 4124,
+    "ok": true
+   },
+   "decision_relevant": {
+    "detected": 2890,
+    "of": 2890,
+    "pct": 100.0
+   },
+   "change_an_output": {
+    "detected": 3134,
+    "of": 3142,
+    "pct": 99.75
+   },
+   "all": {
+    "detected": 3147,
+    "of": 3592,
+    "pct": 87.61
+   },
+   "by_kind": {
+    "tt": {
+     "detected": 2755,
+     "of": 3200,
+     "pct": 86.09
+    },
+    "sab": {
+     "detected": 292,
+     "of": 292,
+     "pct": 100.0
+    },
+    "sal": {
+     "detected": 100,
+     "of": 100,
+     "pct": 100.0
+    }
+   },
+   "undetected": {
+    "total": 445,
+    "unreachable_truth_table_entries": 436,
+    "reachable": 9,
+    "reachable_list": [
+     [
+      "tt",
+      10,
+      9
+     ],
+     [
+      "tt",
+      10,
+      13
+     ],
+     [
+      "tt",
+      10,
+      45
+     ],
+     [
+      "tt",
+      16,
+      60
+     ],
+     [
+      "tt",
+      22,
+      42
+     ],
+     [
+      "tt",
+      29,
+      25
+     ],
+     [
+      "tt",
+      36,
+      7
+     ],
+     [
+      "tt",
+      42,
+      50
+     ],
+     [
+      "tt",
+      42,
+      54
+     ]
+    ]
+   },
+   "detected_but_never_changing_an_output_on_training_data": 13,
+   "cross_check_python_model": {
+    "faults": 3592,
+    "disagree": 0,
+    "disagree_list": []
+   },
+   "cross_check_plain_rtl_iverilog": {
+    "faults": 4,
+    "agree": 4,
+    "cases": [
+     {
+      "fault": [
+       "tt",
+       42,
+       37
+      ],
+      "verilator": {
+       "pass": 0,
+       "out": "8ee1"
+      },
+      "iverilog_plain_rtl": {
+       "pass": 0,
+       "out": "8ee1"
+      },
+      "agree": true
+     },
+     {
+      "fault": [
+       "tt",
+       14,
+       44
+      ],
+      "verilator": {
+       "pass": 1,
+       "out": "1f97"
+      },
+      "iverilog_plain_rtl": {
+       "pass": 1,
+       "out": "1f97"
+      },
+      "agree": true
+     },
+     {
+      "fault": [
+       "sab",
+       3,
+       1
+      ],
+      "verilator": {
+       "pass": 0,
+       "out": "f706"
+      },
+      "iverilog_plain_rtl": {
+       "pass": 0,
+       "out": "f706"
+      },
+      "agree": true
+     },
+     {
+      "fault": [
+       "sal",
+       31,
+       1
+      ],
+      "verilator": {
+       "pass": 0,
+       "out": "f3aa"
+      },
+      "iverilog_plain_rtl": {
+       "pass": 0,
+       "out": "f3aa"
+      },
+      "agree": true
+     }
+    ]
+   },
+   "seconds": 146.5
+  },
+  "g2_16384_topup": {
+   "self_test": "logic BIST: 16384 LFSR vectors + 3 stored windows, 16-bit MISR",
+   "fault_free_run": {
+    "pass": 1,
+    "out": "2a5c",
+    "cycles": 16393,
+    "ok": true
+   },
+   "decision_relevant": {
+    "detected": 2890,
+    "of": 2890,
+    "pct": 100.0
+   },
+   "change_an_output": {
+    "detected": 3140,
+    "of": 3142,
+    "pct": 99.94
+   },
+   "all": {
+    "detected": 3154,
+    "of": 3592,
+    "pct": 87.81
+   },
+   "by_kind": {
+    "tt": {
+     "detected": 2762,
+     "of": 3200,
+     "pct": 86.31
+    },
+    "sab": {
+     "detected": 292,
+     "of": 292,
+     "pct": 100.0
+    },
+    "sal": {
+     "detected": 100,
+     "of": 100,
+     "pct": 100.0
+    }
+   },
+   "undetected": {
+    "total": 438,
+    "unreachable_truth_table_entries": 436,
+    "reachable": 2,
+    "reachable_list": [
+     [
+      "tt",
+      20,
+      49
+     ],
+     [
+      "tt",
+      42,
+      54
+     ]
+    ]
+   },
+   "detected_but_never_changing_an_output_on_training_data": 14,
+   "cross_check_python_model": {
+    "faults": 3592,
+    "disagree": 0,
+    "disagree_list": []
+   },
+   "cross_check_plain_rtl_iverilog": {
+    "faults": 4,
+    "agree": 4,
+    "cases": [
+     {
+      "fault": [
+       "tt",
+       42,
+       37
+      ],
+      "verilator": {
+       "pass": 0,
+       "out": "cc1c"
+      },
+      "iverilog_plain_rtl": {
+       "pass": 0,
+       "out": "cc1c"
+      },
+      "agree": true
+     },
+     {
+      "fault": [
+       "tt",
+       14,
+       46
+      ],
+      "verilator": {
+       "pass": 1,
+       "out": "2a5c"
+      },
+      "iverilog_plain_rtl": {
+       "pass": 1,
+       "out": "2a5c"
+      },
+      "agree": true
+     },
+     {
+      "fault": [
+       "sab",
+       3,
+       1
+      ],
+      "verilator": {
+       "pass": 0,
+       "out": "a380"
+      },
+      "iverilog_plain_rtl": {
+       "pass": 0,
+       "out": "a380"
+      },
+      "agree": true
+     },
+     {
+      "fault": [
+       "sal",
+       31,
+       1
+      ],
+      "verilator": {
+       "pass": 0,
+       "out": "1789"
+      },
+      "iverilog_plain_rtl": {
+       "pass": 0,
+       "out": "1789"
+      },
+      "agree": true
+     }
+    ]
+   },
+   "seconds": 576.4
+  },
+  "g2_32768": {
+   "self_test": "logic BIST: 32768 LFSR vectors + 0 stored windows, 16-bit MISR",
+   "fault_free_run": {
+    "pass": 1,
+    "out": "7d06",
+    "cycles": 32774,
+    "ok": true
+   },
+   "decision_relevant": {
+    "detected": 2890,
+    "of": 2890,
+    "pct": 100.0
+   },
+   "change_an_output": {
+    "detected": 3142,
+    "of": 3142,
+    "pct": 100.0
+   },
+   "all": {
+    "detected": 3156,
+    "of": 3592,
+    "pct": 87.86
+   },
+   "by_kind": {
+    "tt": {
+     "detected": 2764,
+     "of": 3200,
+     "pct": 86.38
+    },
+    "sab": {
+     "detected": 292,
+     "of": 292,
+     "pct": 100.0
+    },
+    "sal": {
+     "detected": 100,
+     "of": 100,
+     "pct": 100.0
+    }
+   },
+   "undetected": {
+    "total": 436,
+    "unreachable_truth_table_entries": 436,
+    "reachable": 0,
+    "reachable_list": []
+   },
+   "detected_but_never_changing_an_output_on_training_data": 14,
+   "cross_check_python_model": {
+    "faults": 3592,
+    "disagree": 0,
+    "disagree_list": []
+   },
+   "cross_check_plain_rtl_iverilog": {
+    "faults": 4,
+    "agree": 4,
+    "cases": [
+     {
+      "fault": [
+       "tt",
+       42,
+       38
+      ],
+      "verilator": {
+       "pass": 0,
+       "out": "5ee4"
+      },
+      "iverilog_plain_rtl": {
+       "pass": 0,
+       "out": "5ee4"
+      },
+      "agree": true
+     },
+     {
+      "fault": [
+       "tt",
+       14,
+       46
+      ],
+      "verilator": {
+       "pass": 1,
+       "out": "7d06"
+      },
+      "iverilog_plain_rtl": {
+       "pass": 1,
+       "out": "7d06"
+      },
+      "agree": true
+     },
+     {
+      "fault": [
+       "sab",
+       3,
+       1
+      ],
+      "verilator": {
+       "pass": 0,
+       "out": "fc03"
+      },
+      "iverilog_plain_rtl": {
+       "pass": 0,
+       "out": "fc03"
+      },
+      "agree": true
+     },
+     {
+      "fault": [
+       "sal",
+       31,
+       1
+      ],
+      "verilator": {
+       "pass": 0,
+       "out": "4f97"
+      },
+      "iverilog_plain_rtl": {
+       "pass": 0,
+       "out": "4f97"
+      },
+      "agree": true
+     }
+    ]
+   },
+   "seconds": 1157.9
+  }
+ }
+}

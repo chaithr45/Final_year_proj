@@ -1,0 +1,14 @@
+# LibreLane 3.1 (IIC-OSIC-TOOLS 2026.11), sky130A, sky130_fd_sc_hd. Classifier + logic BIST, configuration
+# g2_16384_topup: 16,384 LFSR vectors + 3 stored training windows, 16-bit MISR signature (decision P24).
+# Run from the repository root inside the container:  hw/asic/pnr/run_pnr.sh lbist
+DESIGN_NAME: seizelut_asic_lbist_top
+VERILOG_FILES:
+  - dir::../../../rtl_lbist/g2_16384_topup/seizelut_asic_lbist_top.v
+  - dir::../../../rtl_lbist/g2_16384_topup/lutnet_classifier_plain.v
+# Same floorplan settings for every design, so their areas compare fairly (decision P20).
+# 32.768 kHz watch-crystal clock: the period is in ns.
+CLOCK_PORT: clk
+CLOCK_PERIOD: 30517.578
+FP_SIZING: relative
+FP_CORE_UTIL: 40
+PL_TARGET_DENSITY_PCT: 50

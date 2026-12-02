@@ -1,0 +1,12 @@
+{
+ "name": "g2_16384_topup",
+ "generated_vectors": 16384,
+ "stored_windows": 3,
+ "topup_windows": [
+  0,
+  145,
+  196
+ ],
+ "golden_signature": "2a5c",
+ "test_cycles_min": 16392
+}

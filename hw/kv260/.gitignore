@@ -8,6 +8,7 @@ board/seizelut.hwh
 __pycache__/
 sim/vectors/*
 !sim/vectors/sub-097_run-10.hex
+!sim/vectors/sub-073_run-20.hex
 !board/vectors/*.npz
 board/frontend/libseizelut_fe.so
 !board/raw/*.npz

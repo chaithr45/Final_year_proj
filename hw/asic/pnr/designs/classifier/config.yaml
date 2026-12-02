@@ -1,0 +1,12 @@
+# LibreLane 3.1 (IIC-OSIC-TOOLS 2026.11), sky130A, sky130_fd_sc_hd. The frozen classifier alone, no self-test.
+# Run from the repository root inside the container:  hw/asic/pnr/run_pnr.sh classifier
+DESIGN_NAME: lutnet_classifier_plain
+VERILOG_FILES:
+  - dir::../../../rtl/lutnet_classifier_plain.v
+# Same floorplan settings for every design, so their areas compare fairly (decision P20).
+# 32.768 kHz watch-crystal clock: the period is in ns.
+CLOCK_PORT: clk
+CLOCK_PERIOD: 30517.578
+FP_SIZING: relative
+FP_CORE_UTIL: 40
+PL_TARGET_DENSITY_PCT: 50

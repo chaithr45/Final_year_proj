@@ -36,9 +36,12 @@ What the results do not show, stated plainly. Each item names the file that hold
    classifier is a Vivado vectorless estimate, not a measurement.
 10. **Fault model scope.** Single faults in the part the network adds (comparator outputs, truth-table bits, LUT
     outputs): not the adder tree, the AXI logic, the feature engine or the comparator constants; multiple faults are
-    not analysed. Decision relevance is measured on training data (`results/tables/fault_*.json`).
+    not analysed. Decision relevance is measured on training data (`results/tables/fault_*.json`). The SKY130 coverage
+    figures come from RTL fault simulation of these faults (`results/asic/fault_sim_rtl.json`); faults in the
+    self-test logic itself (LFSR, MISR, stored windows, controller) are not simulated.
 11. **Bit-exactness vectors come from test recordings.** The 431,960-window hardware check used 10 test recordings
     (no labels); only one recording's vectors are committed, so the full check cannot be rerun from the repository.
+    Continuous integration now checks bit-exactness on training recordings only (`LOG.md` L38).
 12. **The analog front end is specified, not built.** Phase 1 derives noise, resolution, filter and mains
     specifications from the detector's tolerance on training patients; each limit is known to about one grid step
     (a factor of about 2). Amplifier power uses an assumed noise efficiency factor range (2, 3, 5); two published
@@ -46,3 +49,9 @@ What the results do not show, stated plainly. Each item names the file that hold
     optimistic at 256 Hz (`ms/results/phase1/PHASE1_REPORT.md`).
 13. **Analog-domain features would differ from the digital ones.** Any future comparator-based front end changes the
     features, so the tolerance studies are about the comparator stage, not a claim of identical behaviour.
+14. **The SKY130 numbers are estimates, not silicon.** Area, leakage and energy come from synthesis, gate-level
+    simulation and OpenSTA with the PDK's liberty files; until place and route returns they have no wires or clock
+    tree, so dynamic energy is underestimated. No library is characterised at 37 °C: leakage at body temperature is
+    interpolated in temperature between two corners (rough for ss and ff, whose corners are at −40 and 100 °C), and the
+    PDK's ss 100 °C library reports more leakage than its tt 100 °C library; the data are used as shipped. The stored
+    self-test vectors are synthesised as logic, not as a ROM macro (`hw/asic/README.md`).

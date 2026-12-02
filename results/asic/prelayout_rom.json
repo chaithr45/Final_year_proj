@@ -1,0 +1,1117 @@
+{
+ "what": "check and power estimate of a netlist without wire parasitics (OpenSTA, gate-level activity, PDK cell models), not silicon",
+ "design": "rom",
+ "top": "seizelut_asic_top",
+ "netlist": "hw/asic/sky130/out/seizelut_asic_top.v",
+ "spef": null,
+ "pdk": "/tmp/claude-0/-home-user-Final-year-proj/fea024d1-f939-5c8a-8706-7d4de0985092/scratchpad/pdk130/sky130A",
+ "clock_hz": 32768.0,
+ "check": {
+  "netlist": "hw/asic/sky130/out/seizelut_asic_top.v",
+  "cell_models": "PDK sky130_fd_sc_hd.v + primitives.v, FUNCTIONAL, UNIT_DELAY=#1",
+  "windows": 3822,
+  "segments": [
+   "sub-001_run-03 onset 57975 s",
+   "sub-002_run-01 onset 10629 s"
+  ],
+  "self_test": {
+   "pass": 1,
+   "cycles": 262,
+   "errors": 0,
+   "first_error": 255
+  },
+  "windows_returned": 3822,
+  "mismatches": {
+   "score": 0,
+   "decision": 0,
+   "alarm": 0
+  },
+  "decisions_positive": 24,
+  "alarms_positive": 0,
+  "all_pass": true
+ },
+ "windows_power": 600,
+ "corners": {
+  "tt_025C_1v80": {
+   "scenarios": {
+    "A": {
+     "power": {
+      "sequential": {
+       "internal_w": 1.125602e-06,
+       "switching_w": 7.409897e-09,
+       "leakage_w": 6.799933e-09,
+       "total_w": 1.139812e-06
+      },
+      "combinational": {
+       "internal_w": 2.083264e-08,
+       "switching_w": 1.43044e-08,
+       "leakage_w": 2.084449e-08,
+       "total_w": 5.598153e-08
+      },
+      "clock": {
+       "internal_w": 0.0,
+       "switching_w": 0.0,
+       "leakage_w": 0.0,
+       "total_w": 0.0
+      },
+      "macro": {
+       "internal_w": 0.0,
+       "switching_w": 0.0,
+       "leakage_w": 0.0,
+       "total_w": 0.0
+      },
+      "pad": {
+       "internal_w": 0.0,
+       "switching_w": 0.0,
+       "leakage_w": 0.0,
+       "total_w": 0.0
+      },
+      "total": {
+       "internal_w": 1.146436e-06,
+       "switching_w": 2.171429e-08,
+       "leakage_w": 2.764417e-08,
+       "total_w": 1.195794e-06
+      }
+     },
+     "span_s": 0.0732421872,
+     "reg_to_reg_slack_ns": 30491.3945,
+     "pins_annotated": 42002,
+     "pins_unannotated": 0,
+     "blocks": {
+      "u_cls": {
+       "cells": 1,
+       "internal_w": 6.364119258e-07,
+       "switching_w": 1.840288633e-08,
+       "leakage_w": 8.06973155e-09,
+       "total_w": 6.628845313e-07
+      },
+      "u_rom": {
+       "cells": 1,
+       "internal_w": 4.095909389e-07,
+       "switching_w": 0.0,
+       "leakage_w": 1.538408334e-08,
+       "total_w": 4.249750134e-07
+      },
+      "top": {
+       "cells": 1441,
+       "internal_w": 1.0042499841806974e-07,
+       "switching_w": 3.311423681370932e-09,
+       "leakage_w": 4.1905200501192084e-09,
+       "total_w": 1.0792693995270358e-07
+      }
+     }
+    },
+    "B": {
+     "power": {
+      "sequential": {
+       "internal_w": 1.112706e-06,
+       "switching_w": 2.537082e-14,
+       "leakage_w": 6.721184e-09,
+       "total_w": 1.119428e-06
+      },
+      "combinational": {
+       "internal_w": 4.438068e-14,
+       "switching_w": 3.393171e-14,
+       "leakage_w": 2.08996e-08,
+       "total_w": 2.089968e-08
+      },
+      "clock": {
+       "internal_w": 0.0,
+       "switching_w": 0.0,
+       "leakage_w": 0.0,
+       "total_w": 0.0
+      },
+      "macro": {
+       "internal_w": 0.0,
+       "switching_w": 0.0,
+       "leakage_w": 0.0,
+       "total_w": 0.0
+      },
+      "pad": {
+       "internal_w": 0.0,
+       "switching_w": 0.0,
+       "leakage_w": 0.0,
+       "total_w": 0.0
+      },
+      "total": {
+       "internal_w": 1.112707e-06,
+       "switching_w": 5.930253e-14,
+       "leakage_w": 2.762067e-08,
+       "total_w": 1.140327e-06
+      }
+     },
+     "span_s": 0.999999995904,
+     "reg_to_reg_slack_ns": 30491.3945,
+     "pins_annotated": 42002,
+     "pins_unannotated": 0
+    },
+    "C": {
+     "power": {
+      "sequential": {
+       "internal_w": 1.331435e-06,
+       "switching_w": 1.186261e-07,
+       "leakage_w": 6.962831e-09,
+       "total_w": 1.457024e-06
+      },
+      "combinational": {
+       "internal_w": 5.080134e-07,
+       "switching_w": 5.830674e-07,
+       "leakage_w": 2.127708e-08,
+       "total_w": 1.112358e-06
+      },
+      "clock": {
+       "internal_w": 0.0,
+       "switching_w": 0.0,
+       "leakage_w": 0.0,
+       "total_w": 0.0
+      },
+      "macro": {
+       "internal_w": 0.0,
+       "switching_w": 0.0,
+       "leakage_w": 0.0,
+       "total_w": 0.0
+      },
+      "pad": {
+       "internal_w": 0.0,
+       "switching_w": 0.0,
+       "leakage_w": 0.0,
+       "total_w": 0.0
+      },
+      "total": {
+       "internal_w": 1.839449e-06,
+       "switching_w": 7.016905e-07,
+       "leakage_w": 2.823998e-08,
+       "total_w": 2.569379e-06
+      }
+     },
+     "span_s": 0.008026123014,
+     "reg_to_reg_slack_ns": 30491.3945,
+     "pins_annotated": 42002,
+     "pins_unannotated": 0
+    }
+   },
+   "energy": {
+    "leakage_w": 2.764417e-08,
+    "dynamic_energy_per_decision_j": 1.4259641479492188e-10,
+    "idle_clock_energy_per_cycle_j": 3.395710235595703e-11,
+    "clock_tree_power_idle_w": 0.0,
+    "per_decision_at_1_per_s_clock_gated_j": 2.7786766414794924e-08,
+    "per_decision_at_1_per_s_free_running_clock_j": 1.1403572680053712e-06,
+    "min_clock_period_ns_reg_to_reg": 26.183625000001484,
+    "leakage_by_block_w": {
+     "u_cls": 8.06973155e-09,
+     "u_rom": 1.538408334e-08,
+     "top": 4.1905200501192084e-09
+    },
+    "cells_by_block": {
+     "u_cls": 1,
+     "u_rom": 1,
+     "top": 1441
+    },
+    "self_test_energy_j": 2.0622151923588307e-08,
+    "self_test_duration_s": 0.008026123014
+   }
+  },
+  "tt_100C_1v80": {
+   "scenarios": {
+    "A": {
+     "power": {
+      "sequential": {
+       "internal_w": 1.137941e-06,
+       "switching_w": 7.565142e-09,
+       "leakage_w": 2.117689e-06,
+       "total_w": 3.263195e-06
+      },
+      "combinational": {
+       "internal_w": 2.385305e-08,
+       "switching_w": 1.458647e-08,
+       "leakage_w": 6.487866e-06,
+       "total_w": 6.526305e-06
+      },
+      "clock": {
+       "internal_w": 0.0,
+       "switching_w": 0.0,
+       "leakage_w": 0.0,
+       "total_w": 0.0
+      },
+      "macro": {
+       "internal_w": 0.0,
+       "switching_w": 0.0,
+       "leakage_w": 0.0,
+       "total_w": 0.0
+      },
+      "pad": {
+       "internal_w": 0.0,
+       "switching_w": 0.0,
+       "leakage_w": 0.0,
+       "total_w": 0.0
+      },
+      "total": {
+       "internal_w": 1.161793e-06,
+       "switching_w": 2.215162e-08,
+       "leakage_w": 8.605597e-06,
+       "total_w": 9.789542e-06
+      }
+     },
+     "span_s": 0.0732421872,
+     "reg_to_reg_slack_ns": 30491.1699,
+     "pins_annotated": 42002,
+     "pins_unannotated": 0,
+     "blocks": {
+      "u_rom": {
+       "cells": 1,
+       "internal_w": 4.137726251e-07,
+       "switching_w": 0.0,
+       "leakage_w": 4.814762633e-06,
+       "total_w": 5.228535429e-06
+      },
+      "u_cls": {
+       "cells": 1,
+       "internal_w": 6.447762644e-07,
+       "switching_w": 1.878238187e-08,
+       "leakage_w": 2.525109039e-06,
+       "total_w": 3.188667733e-06
+      },
+      "top": {
+       "cells": 1441,
+       "internal_w": 1.0324632815551849e-07,
+       "switching_w": 3.369242489704295e-09,
+       "leakage_w": 1.2656140883728354e-06,
+       "total_w": 1.3722296530563652e-06
+      }
+     }
+    },
+    "B": {
+     "power": {
+      "sequential": {
+       "internal_w": 1.124062e-06,
+       "switching_w": 2.584224e-14,
+       "leakage_w": 2.058751e-06,
+       "total_w": 3.182813e-06
+      },
+      "combinational": {
+       "internal_w": 4.667079e-14,
+       "switching_w": 3.469473e-14,
+       "leakage_w": 6.447986e-06,
+       "total_w": 6.447986e-06
+      },
+      "clock": {
+       "internal_w": 0.0,
+       "switching_w": 0.0,
+       "leakage_w": 0.0,
+       "total_w": 0.0
+      },
+      "macro": {
+       "internal_w": 0.0,
+       "switching_w": 0.0,
+       "leakage_w": 0.0,
+       "total_w": 0.0
+      },
+      "pad": {
+       "internal_w": 0.0,
+       "switching_w": 0.0,
+       "leakage_w": 0.0,
+       "total_w": 0.0
+      },
+      "total": {
+       "internal_w": 1.124062e-06,
+       "switching_w": 6.053696e-14,
+       "leakage_w": 8.50672e-06,
+       "total_w": 9.630783e-06
+      }
+     },
+     "span_s": 0.999999995904,
+     "reg_to_reg_slack_ns": 30491.1699,
+     "pins_annotated": 42002,
+     "pins_unannotated": 0
+    },
+    "C": {
+     "power": {
+      "sequential": {
+       "internal_w": 1.356198e-06,
+       "switching_w": 1.210014e-07,
+       "leakage_w": 2.189648e-06,
+       "total_w": 3.666848e-06
+      },
+      "combinational": {
+       "internal_w": 5.962264e-07,
+       "switching_w": 5.957564e-07,
+       "leakage_w": 6.73768e-06,
+       "total_w": 7.929662e-06
+      },
+      "clock": {
+       "internal_w": 0.0,
+       "switching_w": 0.0,
+       "leakage_w": 0.0,
+       "total_w": 0.0
+      },
+      "macro": {
+       "internal_w": 0.0,
+       "switching_w": 0.0,
+       "leakage_w": 0.0,
+       "total_w": 0.0
+      },
+      "pad": {
+       "internal_w": 0.0,
+       "switching_w": 0.0,
+       "leakage_w": 0.0,
+       "total_w": 0.0
+      },
+      "total": {
+       "internal_w": 1.952427e-06,
+       "switching_w": 7.167582e-07,
+       "leakage_w": 8.927324e-06,
+       "total_w": 1.159651e-05
+      }
+     },
+     "span_s": 0.008026123014,
+     "reg_to_reg_slack_ns": 30491.1699,
+     "pins_annotated": 42002,
+     "pins_unannotated": 0
+    }
+   },
+   "energy": {
+    "leakage_w": 8.605597e-06,
+    "dynamic_energy_per_decision_j": 1.4452453613281255e-10,
+    "idle_clock_energy_per_cycle_j": 3.4303680419921836e-11,
+    "clock_tree_power_idle_w": 0.0,
+    "per_decision_at_1_per_s_clock_gated_j": 8.605741524536132e-06,
+    "per_decision_at_1_per_s_free_running_clock_j": 9.729667309814451e-06,
+    "min_clock_period_ns_reg_to_reg": 26.40822499999922,
+    "leakage_by_block_w": {
+     "u_rom": 4.814762633e-06,
+     "u_cls": 2.525109039e-06,
+     "top": 1.2656140883728354e-06
+    },
+    "cells_by_block": {
+     "u_rom": 1,
+     "u_cls": 1,
+     "top": 1441
+    },
+    "self_test_energy_j": 9.307501579308115e-08,
+    "self_test_duration_s": 0.008026123014
+   }
+  },
+  "ss_n40C_1v60": {
+   "scenarios": {
+    "A": {
+     "power": {
+      "sequential": {
+       "internal_w": 8.908724e-07,
+       "switching_w": 5.448165e-09,
+       "leakage_w": 1.109152e-09,
+       "total_w": 8.974297e-07
+      },
+      "combinational": {
+       "internal_w": 1.513549e-08,
+       "switching_w": 1.043494e-08,
+       "leakage_w": 4.718362e-09,
+       "total_w": 3.028879e-08
+      },
+      "clock": {
+       "internal_w": 0.0,
+       "switching_w": 0.0,
+       "leakage_w": 0.0,
+       "total_w": 0.0
+      },
+      "macro": {
+       "internal_w": 0.0,
+       "switching_w": 0.0,
+       "leakage_w": 0.0,
+       "total_w": 0.0
+      },
+      "pad": {
+       "internal_w": 0.0,
+       "switching_w": 0.0,
+       "leakage_w": 0.0,
+       "total_w": 0.0
+      },
+      "total": {
+       "internal_w": 9.060081e-07,
+       "switching_w": 1.58831e-08,
+       "leakage_w": 5.827527e-09,
+       "total_w": 9.277187e-07
+      }
+     },
+     "span_s": 0.0732421872,
+     "reg_to_reg_slack_ns": 30464.5117,
+     "pins_annotated": 42002,
+     "pins_unannotated": 0,
+     "blocks": {
+      "u_cls": {
+       "cells": 1,
+       "internal_w": 5.029401677e-07,
+       "switching_w": 1.347044165e-08,
+       "leakage_w": 1.356709856e-09,
+       "total_w": 5.177673188e-07
+      },
+      "u_rom": {
+       "cells": 1,
+       "internal_w": 3.243137883e-07,
+       "switching_w": 0.0,
+       "leakage_w": 3.916569291e-09,
+       "total_w": 3.282303567e-07
+      },
+      "top": {
+       "cells": 1441,
+       "internal_w": 7.876010701502993e-08,
+       "switching_w": 2.41264543921577e-09,
+       "leakage_w": 5.542301397037499e-10,
+       "total_w": 8.172698595684557e-08
+      }
+     }
+    },
+    "B": {
+     "power": {
+      "sequential": {
+       "internal_w": 8.810293e-07,
+       "switching_w": 1.883776e-14,
+       "leakage_w": 1.101125e-09,
+       "total_w": 8.821304e-07
+      },
+      "combinational": {
+       "internal_w": 3.269544e-14,
+       "switching_w": 2.502208e-14,
+       "leakage_w": 4.841171e-09,
+       "total_w": 4.841229e-09
+      },
+      "clock": {
+       "internal_w": 0.0,
+       "switching_w": 0.0,
+       "leakage_w": 0.0,
+       "total_w": 0.0
+      },
+      "macro": {
+       "internal_w": 0.0,
+       "switching_w": 0.0,
+       "leakage_w": 0.0,
+       "total_w": 0.0
+      },
+      "pad": {
+       "internal_w": 0.0,
+       "switching_w": 0.0,
+       "leakage_w": 0.0,
+       "total_w": 0.0
+      },
+      "total": {
+       "internal_w": 8.810293e-07,
+       "switching_w": 4.385984e-14,
+       "leakage_w": 5.942328e-09,
+       "total_w": 8.869717e-07
+      }
+     },
+     "span_s": 0.999999995904,
+     "reg_to_reg_slack_ns": 30464.5117,
+     "pins_annotated": 42002,
+     "pins_unannotated": 0
+    },
+    "C": {
+     "power": {
+      "sequential": {
+       "internal_w": 1.049585e-06,
+       "switching_w": 8.714663e-08,
+       "leakage_w": 1.126956e-09,
+       "total_w": 1.137858e-06
+      },
+      "combinational": {
+       "internal_w": 3.608006e-07,
+       "switching_w": 4.266684e-07,
+       "leakage_w": 5.144376e-09,
+       "total_w": 7.926133e-07
+      },
+      "clock": {
+       "internal_w": 0.0,
+       "switching_w": 0.0,
+       "leakage_w": 0.0,
+       "total_w": 0.0
+      },
+      "macro": {
+       "internal_w": 0.0,
+       "switching_w": 0.0,
+       "leakage_w": 0.0,
+       "total_w": 0.0
+      },
+      "pad": {
+       "internal_w": 0.0,
+       "switching_w": 0.0,
+       "leakage_w": 0.0,
+       "total_w": 0.0
+      },
+      "total": {
+       "internal_w": 1.410386e-06,
+       "switching_w": 5.13814e-07,
+       "leakage_w": 6.271339e-09,
+       "total_w": 1.930472e-06
+      }
+     },
+     "span_s": 0.008026123014,
+     "reg_to_reg_slack_ns": 30464.5117,
+     "pins_annotated": 42002,
+     "pins_unannotated": 0
+    }
+   },
+   "energy": {
+    "leakage_w": 5.827527e-09,
+    "dynamic_energy_per_decision_j": 1.1253554357910156e-10,
+    "idle_clock_energy_per_cycle_j": 2.6886882690429686e-11,
+    "clock_tree_power_idle_w": 0.0,
+    "per_decision_at_1_per_s_clock_gated_j": 5.940062543579101e-09,
+    "per_decision_at_1_per_s_free_running_clock_j": 8.868618870128174e-07,
+    "min_clock_period_ns_reg_to_reg": 53.06642500000089,
+    "leakage_by_block_w": {
+     "u_cls": 1.356709856e-09,
+     "u_rom": 3.916569291e-09,
+     "top": 5.542301397037499e-10
+    },
+    "cells_by_block": {
+     "u_cls": 1,
+     "u_rom": 1,
+     "top": 1441
+    },
+    "self_test_energy_j": 1.5494205747082608e-08,
+    "self_test_duration_s": 0.008026123014
+   }
+  },
+  "ss_100C_1v60": {
+   "scenarios": {
+    "A": {
+     "power": {
+      "sequential": {
+       "internal_w": 9.061351e-07,
+       "switching_w": 5.807042e-09,
+       "leakage_w": 1.1503e-05,
+       "total_w": 1.241495e-05
+      },
+      "combinational": {
+       "internal_w": 1.640925e-08,
+       "switching_w": 1.112356e-08,
+       "leakage_w": 2.601984e-05,
+       "total_w": 2.604738e-05
+      },
+      "clock": {
+       "internal_w": 0.0,
+       "switching_w": 0.0,
+       "leakage_w": 0.0,
+       "total_w": 0.0
+      },
+      "macro": {
+       "internal_w": 0.0,
+       "switching_w": 0.0,
+       "leakage_w": 0.0,
+       "total_w": 0.0
+      },
+      "pad": {
+       "internal_w": 0.0,
+       "switching_w": 0.0,
+       "leakage_w": 0.0,
+       "total_w": 0.0
+      },
+      "total": {
+       "internal_w": 9.225443e-07,
+       "switching_w": 1.693061e-08,
+       "leakage_w": 3.752211e-05,
+       "total_w": 3.846159e-05
+      }
+     },
+     "span_s": 0.0732421872,
+     "reg_to_reg_slack_ns": 30473.1367,
+     "pins_annotated": 42002,
+     "pins_unannotated": 0,
+     "blocks": {
+      "u_rom": {
+       "cells": 1,
+       "internal_w": 3.298691524e-07,
+       "switching_w": 0.0,
+       "leakage_w": 2.041740117e-05,
+       "total_w": 2.074726945e-05
+      },
+      "u_cls": {
+       "cells": 1,
+       "internal_w": 5.122399216e-07,
+       "switching_w": 1.437440211e-08,
+       "leakage_w": 1.224229527e-05,
+       "total_w": 1.276890998e-05
+      },
+      "top": {
+       "cells": 1441,
+       "internal_w": 8.042947380907701e-08,
+       "switching_w": 2.5561834400498056e-09,
+       "leakage_w": 4.863863276510699e-06,
+       "total_w": 4.946848938131297e-06
+      }
+     }
+    },
+    "B": {
+     "power": {
+      "sequential": {
+       "internal_w": 8.961327e-07,
+       "switching_w": 1.995072e-14,
+       "leakage_w": 1.128264e-05,
+       "total_w": 1.217877e-05
+      },
+      "combinational": {
+       "internal_w": 3.649784e-14,
+       "switching_w": 2.675328e-14,
+       "leakage_w": 2.561183e-05,
+       "total_w": 2.561183e-05
+      },
+      "clock": {
+       "internal_w": 0.0,
+       "switching_w": 0.0,
+       "leakage_w": 0.0,
+       "total_w": 0.0
+      },
+      "macro": {
+       "internal_w": 0.0,
+       "switching_w": 0.0,
+       "leakage_w": 0.0,
+       "total_w": 0.0
+      },
+      "pad": {
+       "internal_w": 0.0,
+       "switching_w": 0.0,
+       "leakage_w": 0.0,
+       "total_w": 0.0
+      },
+      "total": {
+       "internal_w": 8.961327e-07,
+       "switching_w": 4.6704e-14,
+       "leakage_w": 3.689367e-05,
+       "total_w": 3.77898e-05
+      }
+     },
+     "span_s": 0.999999995904,
+     "reg_to_reg_slack_ns": 30473.1367,
+     "pins_annotated": 42002,
+     "pins_unannotated": 0
+    },
+    "C": {
+     "power": {
+      "sequential": {
+       "internal_w": 1.067481e-06,
+       "switching_w": 9.274932e-08,
+       "leakage_w": 1.200605e-05,
+       "total_w": 1.316628e-05
+      },
+      "combinational": {
+       "internal_w": 3.972388e-07,
+       "switching_w": 4.561058e-07,
+       "leakage_w": 2.66905e-05,
+       "total_w": 2.754384e-05
+      },
+      "clock": {
+       "internal_w": 0.0,
+       "switching_w": 0.0,
+       "leakage_w": 0.0,
+       "total_w": 0.0
+      },
+      "macro": {
+       "internal_w": 0.0,
+       "switching_w": 0.0,
+       "leakage_w": 0.0,
+       "total_w": 0.0
+      },
+      "pad": {
+       "internal_w": 0.0,
+       "switching_w": 0.0,
+       "leakage_w": 0.0,
+       "total_w": 0.0
+      },
+      "total": {
+       "internal_w": 1.464722e-06,
+       "switching_w": 5.488562e-07,
+       "leakage_w": 3.869653e-05,
+       "total_w": 4.07101e-05
+      }
+     },
+     "span_s": 0.008026123014,
+     "reg_to_reg_slack_ns": 30473.1367,
+     "pins_annotated": 42002,
+     "pins_unannotated": 0
+    }
+   },
+   "energy": {
+    "leakage_w": 3.752211e-05,
+    "dynamic_energy_per_decision_j": 1.1468261718749984e-10,
+    "idle_clock_energy_per_cycle_j": 2.7347717285156307e-11,
+    "clock_tree_power_idle_w": 0.0,
+    "per_decision_at_1_per_s_clock_gated_j": 3.752222468261719e-05,
+    "per_decision_at_1_per_s_free_running_clock_j": 3.8418245291748045e-05,
+    "min_clock_period_ns_reg_to_reg": 44.44142500000089,
+    "leakage_by_block_w": {
+     "u_rom": 2.041740117e-05,
+     "u_cls": 1.224229527e-05,
+     "top": 4.863863276510699e-06
+    },
+    "cells_by_block": {
+     "u_rom": 1,
+     "u_cls": 1,
+     "top": 1441
+    },
+    "self_test_energy_j": 3.2674427051224143e-07,
+    "self_test_duration_s": 0.008026123014
+   }
+  },
+  "ff_n40C_1v95": {
+   "scenarios": {
+    "A": {
+     "power": {
+      "sequential": {
+       "internal_w": 1.302193e-06,
+       "switching_w": 8.778033e-09,
+       "leakage_w": 1.20543e-08,
+       "total_w": 1.323025e-06
+      },
+      "combinational": {
+       "internal_w": 2.458855e-08,
+       "switching_w": 1.713056e-08,
+       "leakage_w": 4.261608e-08,
+       "total_w": 8.43352e-08
+      },
+      "clock": {
+       "internal_w": 0.0,
+       "switching_w": 0.0,
+       "leakage_w": 0.0,
+       "total_w": 0.0
+      },
+      "macro": {
+       "internal_w": 0.0,
+       "switching_w": 0.0,
+       "leakage_w": 0.0,
+       "total_w": 0.0
+      },
+      "pad": {
+       "internal_w": 0.0,
+       "switching_w": 0.0,
+       "leakage_w": 0.0,
+       "total_w": 0.0
+      },
+      "total": {
+       "internal_w": 1.326782e-06,
+       "switching_w": 2.59086e-08,
+       "leakage_w": 5.467039e-08,
+       "total_w": 1.407361e-06
+      }
+     },
+     "span_s": 0.0732421872,
+     "reg_to_reg_slack_ns": 30499.8594,
+     "pins_annotated": 42002,
+     "pins_unannotated": 0,
+     "blocks": {
+      "u_cls": {
+       "cells": 1,
+       "internal_w": 7.356960623e-07,
+       "switching_w": 2.191912962e-08,
+       "leakage_w": 1.401152527e-08,
+       "total_w": 7.716266737e-07
+      },
+      "u_rom": {
+       "cells": 1,
+       "internal_w": 4.737076438e-07,
+       "switching_w": 0.0,
+       "leakage_w": 3.418590566e-08,
+       "total_w": 5.078935601e-07
+      },
+      "top": {
+       "cells": 1441,
+       "internal_w": 1.1736694724948212e-07,
+       "switching_w": 3.9894764034657816e-09,
+       "leakage_w": 6.47258744830972e-09,
+       "total_w": 1.2782901357015193e-07
+      }
+     }
+    },
+    "B": {
+     "power": {
+      "sequential": {
+       "internal_w": 1.286889e-06,
+       "switching_w": 2.974031e-14,
+       "leakage_w": 1.203793e-08,
+       "total_w": 1.298927e-06
+      },
+      "combinational": {
+       "internal_w": 4.59154e-14,
+       "switching_w": 4.000135e-14,
+       "leakage_w": 4.292873e-08,
+       "total_w": 4.292881e-08
+      },
+      "clock": {
+       "internal_w": 0.0,
+       "switching_w": 0.0,
+       "leakage_w": 0.0,
+       "total_w": 0.0
+      },
+      "macro": {
+       "internal_w": 0.0,
+       "switching_w": 0.0,
+       "leakage_w": 0.0,
+       "total_w": 0.0
+      },
+      "pad": {
+       "internal_w": 0.0,
+       "switching_w": 0.0,
+       "leakage_w": 0.0,
+       "total_w": 0.0
+      },
+      "total": {
+       "internal_w": 1.286889e-06,
+       "switching_w": 6.974165e-14,
+       "leakage_w": 5.496639e-08,
+       "total_w": 1.341855e-06
+      }
+     },
+     "span_s": 0.999999995904,
+     "reg_to_reg_slack_ns": 30499.8594,
+     "pins_annotated": 42002,
+     "pins_unannotated": 0
+    },
+    "C": {
+     "power": {
+      "sequential": {
+       "internal_w": 1.54293e-06,
+       "switching_w": 1.40905e-07,
+       "leakage_w": 1.209013e-08,
+       "total_w": 1.695925e-06
+      },
+      "combinational": {
+       "internal_w": 6.258775e-07,
+       "switching_w": 6.919361e-07,
+       "leakage_w": 4.473248e-08,
+       "total_w": 1.362546e-06
+      },
+      "clock": {
+       "internal_w": 0.0,
+       "switching_w": 0.0,
+       "leakage_w": 0.0,
+       "total_w": 0.0
+      },
+      "macro": {
+       "internal_w": 0.0,
+       "switching_w": 0.0,
+       "leakage_w": 0.0,
+       "total_w": 0.0
+      },
+      "pad": {
+       "internal_w": 0.0,
+       "switching_w": 0.0,
+       "leakage_w": 0.0,
+       "total_w": 0.0
+      },
+      "total": {
+       "internal_w": 2.16881e-06,
+       "switching_w": 8.328414e-07,
+       "leakage_w": 5.682256e-08,
+       "total_w": 3.058474e-06
+      }
+     },
+     "span_s": 0.008026123014,
+     "reg_to_reg_slack_ns": 30499.8594,
+     "pins_annotated": 42002,
+     "pins_unannotated": 0
+    }
+   },
+   "energy": {
+    "leakage_w": 5.467039e-08,
+    "dynamic_energy_per_decision_j": 1.6512336547851563e-10,
+    "idle_clock_energy_per_cycle_j": 3.927272369384766e-11,
+    "clock_tree_power_idle_w": 0.0,
+    "per_decision_at_1_per_s_clock_gated_j": 5.483551336547851e-08,
+    "per_decision_at_1_per_s_free_running_clock_j": 1.3415670324707032e-06,
+    "min_clock_period_ns_reg_to_reg": 17.718724999998813,
+    "leakage_by_block_w": {
+     "u_cls": 1.401152527e-08,
+     "u_rom": 3.418590566e-08,
+     "top": 6.47258744830972e-09
+    },
+    "cells_by_block": {
+     "u_cls": 1,
+     "u_rom": 1,
+     "top": 1441
+    },
+    "self_test_energy_j": 2.4547688559120637e-08,
+    "self_test_duration_s": 0.008026123014
+   }
+  },
+  "ff_100C_1v95": {
+   "scenarios": {
+    "A": {
+     "power": {
+      "sequential": {
+       "internal_w": 1.337049e-06,
+       "switching_w": 9.025447e-09,
+       "leakage_w": 2.172124e-05,
+       "total_w": 2.306731e-05
+      },
+      "combinational": {
+       "internal_w": 3.693539e-08,
+       "switching_w": 1.757193e-08,
+       "leakage_w": 4.957203e-05,
+       "total_w": 4.962654e-05
+      },
+      "clock": {
+       "internal_w": 0.0,
+       "switching_w": 0.0,
+       "leakage_w": 0.0,
+       "total_w": 0.0
+      },
+      "macro": {
+       "internal_w": 0.0,
+       "switching_w": 0.0,
+       "leakage_w": 0.0,
+       "total_w": 0.0
+      },
+      "pad": {
+       "internal_w": 0.0,
+       "switching_w": 0.0,
+       "leakage_w": 0.0,
+       "total_w": 0.0
+      },
+      "total": {
+       "internal_w": 1.373984e-06,
+       "switching_w": 2.65974e-08,
+       "leakage_w": 7.129333e-05,
+       "total_w": 7.26939e-05
+      }
+     },
+     "span_s": 0.0732421872,
+     "reg_to_reg_slack_ns": 30499.7734,
+     "pins_annotated": 42002,
+     "pins_unannotated": 0,
+     "blocks": {
+      "u_rom": {
+       "cells": 1,
+       "internal_w": 4.846492629e-07,
+       "switching_w": 0.0,
+       "leakage_w": 3.875052425e-05,
+       "total_w": 3.923517215e-05
+      },
+      "u_cls": {
+       "cells": 1,
+       "internal_w": 7.607958423e-07,
+       "switching_w": 2.252371445e-08,
+       "leakage_w": 2.315476922e-05,
+       "total_w": 2.393808791e-05
+      },
+      "top": {
+       "cells": 1441,
+       "internal_w": 1.2854136554672185e-07,
+       "switching_w": 4.0736706411099565e-09,
+       "leakage_w": 9.388392410804211e-06,
+       "total_w": 9.521007455992132e-06
+      }
+     }
+    },
+    "B": {
+     "power": {
+      "sequential": {
+       "internal_w": 1.316601e-06,
+       "switching_w": 3.051982e-14,
+       "leakage_w": 2.138184e-05,
+       "total_w": 2.269844e-05
+      },
+      "combinational": {
+       "internal_w": 5.050823e-14,
+       "switching_w": 4.124667e-14,
+       "leakage_w": 4.887314e-05,
+       "total_w": 4.887314e-05
+      },
+      "clock": {
+       "internal_w": 0.0,
+       "switching_w": 0.0,
+       "leakage_w": 0.0,
+       "total_w": 0.0
+      },
+      "macro": {
+       "internal_w": 0.0,
+       "switching_w": 0.0,
+       "leakage_w": 0.0,
+       "total_w": 0.0
+      },
+      "pad": {
+       "internal_w": 0.0,
+       "switching_w": 0.0,
+       "leakage_w": 0.0,
+       "total_w": 0.0
+      },
+      "total": {
+       "internal_w": 1.316601e-06,
+       "switching_w": 7.176649e-14,
+       "leakage_w": 7.025532e-05,
+       "total_w": 7.157192e-05
+      }
+     },
+     "span_s": 0.999999995904,
+     "reg_to_reg_slack_ns": 30499.7734,
+     "pins_annotated": 42002,
+     "pins_unannotated": 0
+    },
+    "C": {
+     "power": {
+      "sequential": {
+       "internal_w": 1.637805e-06,
+       "switching_w": 1.446416e-07,
+       "leakage_w": 2.259478e-05,
+       "total_w": 2.437722e-05
+      },
+      "combinational": {
+       "internal_w": 1.018147e-06,
+       "switching_w": 7.124905e-07,
+       "leakage_w": 5.084842e-05,
+       "total_w": 5.257906e-05
+      },
+      "clock": {
+       "internal_w": 0.0,
+       "switching_w": 0.0,
+       "leakage_w": 0.0,
+       "total_w": 0.0
+      },
+      "macro": {
+       "internal_w": 0.0,
+       "switching_w": 0.0,
+       "leakage_w": 0.0,
+       "total_w": 0.0
+      },
+      "pad": {
+       "internal_w": 0.0,
+       "switching_w": 0.0,
+       "leakage_w": 0.0,
+       "total_w": 0.0
+      },
+      "total": {
+       "internal_w": 2.65595e-06,
+       "switching_w": 8.571328e-07,
+       "leakage_w": 7.344333e-05,
+       "total_w": 7.695641e-05
+      }
+     },
+     "span_s": 0.008026123014,
+     "reg_to_reg_slack_ns": 30499.7734,
+     "pins_annotated": 42002,
+     "pins_unannotated": 0
+    }
+   },
+   "energy": {
+    "leakage_w": 7.129333e-05,
+    "dynamic_energy_per_decision_j": 1.709680175781241e-10,
+    "idle_clock_energy_per_cycle_j": 4.017944335937501e-11,
+    "clock_tree_power_idle_w": 0.0,
+    "per_decision_at_1_per_s_clock_gated_j": 7.129350096801758e-05,
+    "per_decision_at_1_per_s_free_running_clock_j": 7.260994025024414e-05,
+    "min_clock_period_ns_reg_to_reg": 17.80472500000178,
+    "leakage_by_block_w": {
+     "u_rom": 3.875052425e-05,
+     "u_cls": 2.315476922e-05,
+     "top": 9.388392410804211e-06
+    },
+    "cells_by_block": {
+     "u_rom": 1,
+     "u_cls": 1,
+     "top": 1441
+    },
+    "self_test_energy_j": 6.176616133758197e-07,
+    "self_test_duration_s": 0.008026123014
+   }
+  }
+ },
+ "librelane_metrics": {}
+}

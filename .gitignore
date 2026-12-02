@@ -8,6 +8,7 @@
 *.ckpt
 *.npy
 *.npz
+!hw/asic/vectors/*.npz
 !tests/fixtures/**/*.npy
 
 # Python

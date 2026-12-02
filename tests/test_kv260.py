@@ -1,4 +1,9 @@
-"""KV260 kit: the generated AXI core must reproduce the golden outputs through its registers (Icarus Verilog)."""
+"""KV260 kit: the generated AXI core must reproduce the golden outputs through its registers (Icarus Verilog).
+
+The regression recording is sub-073_run-20, a training patient (549 windows, every sensor, one seizure that raises the
+alarm), so that the tests never need held-out data (docs/PROTOCOL.md, section 5, rule 2). Its vectors were made with
+scripts/make_test_vectors.py --runs sub-073_run-20 and hw/kv260/tools/make_board_vectors.py --vectors ... --no-index.
+The held-out recording sub-097_run-10 stays in the repository as the record of the 9 Nov 2026 board run."""
 import json
 import shutil
 import subprocess
@@ -6,6 +11,7 @@ from pathlib import Path
 
 import pytest
 
+REC, N_WIN = "sub-073_run-20", 549
 REPO = Path(__file__).resolve().parents[1]
 KIT = REPO / "hw/kv260"
 
@@ -17,10 +23,10 @@ def test_axi_core_bundled_recording(tmp_path):
                                              ("seizelut_axi.v", "lutnet_classifier.v", "seizelut_bist_rom.v",
                                               "fe_engine_inline.v")]
     subprocess.run(["iverilog", "-g2005", "-o", str(exe), *map(str, srcs)], check=True)
-    r = subprocess.run(["vvp", "-n", str(exe), f"+vec={KIT / 'sim/vectors/sub-097_run-10.hex'}", "+n=424",
+    r = subprocess.run(["vvp", "-n", str(exe), f"+vec={KIT / f'sim/vectors/{REC}.hex'}", f"+n={N_WIN}",
                         f"+fi={KIT / 'sim/fi_cases.hex'}", "+nfi=150"],
                        capture_output=True, text=True, check=True)
-    assert "PASS 424 windows, 0 mismatches" in r.stdout, r.stdout[-2000:]
+    assert f"PASS {N_WIN} windows, 0 mismatches" in r.stdout, r.stdout[-2000:]
     assert "BIST_ERR 0" in r.stdout
     assert "FAULT CASES 150, mismatches with the prediction 0" in r.stdout
 
@@ -42,12 +48,12 @@ def test_fabric_frontend_path_emulated():
     from seizelut_kv260 import SeizeLUT
     core = SeizeLUT("emu")
     assert core.has_fabric_fe() and core.cfg["fe"]["window"] == 0x1000
-    z = np.load(KIT / "board/raw/sub-097_run-10.npz")
+    z = np.load(KIT / f"board/raw/{REC}.npz")
     raw = {k: z[k] for k in z.files if k not in ("golden_features", "golden_art", "n_win")}
     n_win = int(z["n_win"])
     hw = core.fe_run_recording(raw, n_win, use_fast=False)
     spec = [f["spec_index"] for f in core.cfg["features"]]
-    v = np.load(KIT / "board/vectors/sub-097_run-10.npz")
+    v = np.load(KIT / f"board/vectors/{REC}.npz")
     assert (hw["window"] == np.arange(n_win)).all()
     assert (hw["feats"] == z["golden_features"][:, spec]).all()
     assert (hw["score"] == v["score"]).all() and (hw["decision"] == v["decision"]).all()
