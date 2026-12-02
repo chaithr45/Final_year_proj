@@ -184,13 +184,13 @@ def plot(data):
         for x, y in zip(xs, ys):
             ax.annotate(f"{y:.1f} % @ {x:.2f}/h", (x, y), xytext=(6, -13), textcoords="offset points",
                         fontsize=6, color=INK2)
-    casc = REPO / "results/tables/paper_points_test.json"      # D40: pre-registered two-stage detector, if run
+    casc = REPO / "results/tables/paper_points_test.json"      # D40: two-stage detector (settings chosen on the training folds before the evaluation), if run
     if casc.exists():
         summ = json.loads(casc.read_text())["summary"]
         pts = [(summ[k]["paper"]["fa_per_hour"]["mean"], summ[k]["paper"]["sens"]["mean"] * 100)
                for k in sorted(summ) if k.startswith("cascade@")]
         ax.scatter([p[0] for p in pts], [p[1] for p in pts], marker="*", s=90, color=BLUE, edgecolors=INK,
-                   linewidths=0.6, zorder=6, label="Our network + post-ictal check (test, pre-registered)")
+                   linewidths=0.6, zorder=6, label="Our network + post-ictal check (test; settings from the training folds)")
         x, y = max(pts)
         ax.annotate(f"{y:.1f} % @ {x:.1f}/h", (x, y), xytext=(-58, 9), textcoords="offset points", fontsize=6,
                     color=INK2)

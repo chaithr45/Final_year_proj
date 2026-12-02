@@ -22,7 +22,7 @@ integer front end for behind-the-ear EEG, ECG, EMG and motion. On the official s
 patients, 11,626 hours), the final network reaches an event-F1 of $0.248 \pm 0.016$ with 0.8 false alarms per day
 on 29 held-out patients, above a TreeLUT model that needs 6.7 times more LUTs, a logic-gate network and the
 ChronoNet baseline, in 398 LUTs and no DSP or block RAM after Vivado implementation (6.7 and 13.2 times fewer LUTs
-than TreeLUT and a logic-gate network, and the fastest of the three at 468\,MHz). A pre-registered two-stage variant that
+than TreeLUT and a logic-gate network, and the fastest of the three at 468\,MHz). A two-stage variant (settings chosen on the training folds before the evaluation) that
 confirms each alarm against the post-ictal period with a second LUT network detects 73.3\,\% of seizures at 10.9
 false alarms per hour (published SVM: 71.1\,\% at 11.0), and the whole cascade fits in about 1,200 LUTs. Because the
 classifier is a set of truth tables, every single hardware fault can be enumerated: of 3,592 single faults, 2,890
@@ -118,8 +118,7 @@ two were adopted: \emph{distillation} from a LightGBM teacher (soft targets, wei
 Stage 1 is the final DWN at a sensitive threshold ($-7$, $k = 10$). Every candidate alarm is checked 96\,s later by a
 second 50-LUT DWN on the 24 most informative of 101 statistics: 16-s ictal and 64-s post-ictal means of 45 features,
 their changes from the preceding 128\,s, the stage-1 score and the candidate's duration. All windows are powers of two,
-so every mean is a sum and a shift. The settings were chosen on the training folds and pre-registered before a single
-test evaluation.
+so every mean is a sum and a shift. The settings were chosen on the training folds before the evaluation.
 
 \subsection{Self-testing}\label{sec:selftest}
 \textit{Fault model.} The fabric classifier is 146 comparators, 50 LUT6 and an adder tree. We enumerate every single
@@ -183,7 +182,7 @@ the logic-gate network (0.191) and the INT8 MLP (0.155), level with random fores
 \subsection{Comparison with the dataset paper}
 Fig.~\ref{fig:sensfa} uses the dataset paper's metrics (any-overlap sensitivity and false alarms per hour). At a
 matched 1.2 false alarms per hour the final DWN detects 43.2\,\% of seizures against 34.8\,\% for ChronoNet, and its
-window AUROC is 0.883 against 0.746. The pre-registered two-stage detector reaches $73.3 \pm 1.4$\,\% at
+window AUROC is 0.883 against 0.746. The two-stage detector (settings chosen on the training folds before the evaluation) reaches $73.3 \pm 1.4$\,\% at
 $10.9 \pm 0.6$ false alarms per hour over five seeds (training folds: 81.9\,\% at 9.6), against 71.1\,\% at 11.0 for
 the published SVM; verification adds 3.6--6.5 points over the DWN alone at the same rate. This analysis was added
 after the final test and is a second look at the same patients; it suits seizure logging (96-s decision delay)
@@ -193,7 +192,7 @@ rather than instant alarms.
 \includegraphics[width=\columnwidth]{figures/sens_fa_test.pdf}
 \caption{Seizures detected against false alarms per hour on the 29 test patients (dataset paper's metrics). Curves:
 threshold sweeps of the frozen models (mean of 5 seeds); dots: operating points chosen on the training folds; stars:
-two-stage detector with post-ictal verification (pre-registered); open markers: published values.}\label{fig:sensfa}
+two-stage detector with post-ictal verification (settings chosen on the training folds before the evaluation); open markers: published values.}\label{fig:sensfa}
 \end{figure}
 
 \subsection{Hardware cost}
