@@ -46,8 +46,3 @@ What the results do not show, stated plainly. Each item names the file that hold
     optimistic at 256 Hz (`ms/results/phase1/PHASE1_REPORT.md`).
 13. **Analog-domain features would differ from the digital ones.** Any future comparator-based front end changes the
     features, so the tolerance studies are about the comparator stage, not a claim of identical behaviour.
-
-## Process
-
-14. **AI assistance.** Code, analysis scripts and documents were written with the help of an AI coding assistant,
-    under the author's direction; every number was produced by committed scripts and checked against result files.
