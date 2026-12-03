@@ -32,6 +32,13 @@ paper/*.out
 paper/*.bbl
 paper/*.blg
 paper/*.synctex.gz
+paper/tvlsi/*.aux
+paper/tvlsi/*.log
+paper/tvlsi/*.out
+paper/tvlsi/*.bbl
+paper/tvlsi/*.blg
+paper/tvlsi/*.fls
+paper/tvlsi/*.fdb_latexmk
 
 .DS_Store
 .vscode/

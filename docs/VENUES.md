@@ -1,7 +1,8 @@
 # Venue options for the first paper (checked 2 December 2026, official pages only)
 
-**Decision (2 December 2026, decision P9): IEEE TBioCAS, regular paper, at most 9 pages including references and
-biographies, target submission 15 January 2027.**
+**Final decision (3 December 2026, decisions P19 and P28): IEEE TVLSI, regular paper, official TVLSI LaTeX template,
+target at most 9 pages; source in `paper/tvlsi/`.** The first decision of 2 December (P9, IEEE TBioCAS) was replaced
+by P19; the comparison below is kept as the record.
 
 The paper: a self-testing, multiplier-free, LUT-native multimodal seizure detector with its integer front end in the
 fabric of a Kria KV260, exhaustive single-fault analysis and an on-chip self-test, measured on the board.
@@ -40,7 +41,7 @@ https://open.ieee.org/for-authors/article-processing-charges/, IEEE 2026 Article
 
 TCAS-II remains a good later home for a short, measured circuit result such as the Phase 3 delta-sigma ADC.
 
-## Keeping the draft usable for either venue until you decide
+## Keeping the draft usable for either venue until you decide (superseded by P28: no switch; TVLSI only)
 
 One LaTeX source with a switch: FCCM mode uses the IEEE conference class, anonymous author block, no biographies,
 and at most 8 pages before references; TBioCAS mode uses the IEEE journal class, author block, guide and AI

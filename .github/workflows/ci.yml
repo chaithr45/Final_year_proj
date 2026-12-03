@@ -28,5 +28,7 @@ jobs:
         run: |
           python tests/fixtures/make_synthetic_bids.py /tmp/regen
           diff -r /tmp/regen tests/fixtures/synthetic_bids
+      - name: Paper numbers and tables match the result files
+        run: python scripts/paper/make_tvlsi.py --check
       - name: Tests
         run: pytest -q

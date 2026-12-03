@@ -4,6 +4,13 @@ Project-wide from 2 December 2026 (entries L1 to L23 are the mixed-signal Phase 
 recorded in `results/decisions.md` and `reports/v2/LOG.md`). Newest first. Format: date | problem | cause | fix |
 evidence.
 
+## 3 Dec 2026 (TVLSI paper draft)
+
+| # | Problem | Cause | Fix | Evidence |
+|---|---|---|---|---|
+| L44 | The draft said each feature is compared with "up to eight" thresholds, taken from the FCCM text | Training uses 8 thresholds per feature, but the exported classifier keeps only the comparators the network reads: at most 7 per feature, 146 in all | The number now comes from `export/n4_distill_s0/thresholds.json` (macro `\MaxThr`) | `paper/tvlsi/generated/numbers.tex` |
+| L43 | The first draft of `paper/tvlsi/main.tex` contained a battery-life sentence that no result supports | Written while drafting, before checking it against a source | Removed before the first compile; the sentence now compares the ROM design's energy per hour with the classifier's (both from `summary_sky130.json`) | `paper/tvlsi/main.tex`, section VII-C |
+
 ## 2 Dec 2026 (SKY130: place-and-route kit, corners and 37 °C, logic BIST, RTL fault simulation, related work)
 
 | # | Problem | Cause | Fix | Evidence |
