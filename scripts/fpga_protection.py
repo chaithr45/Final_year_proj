@@ -75,6 +75,17 @@ set out_dir [file normalize [file join $here .. .. .. results fpga_protection_vi
 file mkdir $out_dir
 set fs [open [file join $out_dir summary.txt] w]
 proc note {s} { global fs; puts $fs $s; flush $fs; puts $s }
+# a value of the utilization report's summary tables, e.g. "CLB LUTs" (the figure Vivado reports as LUTs used)
+proc rpt_value {file label} {
+    set f [open $file r]; set t [read $f]; close $f
+    foreach line [split $t "\n"] {
+        set cols [split $line "|"]
+        if {[llength $cols] > 2 && [string trim [lindex $cols 1] " *"] eq $label} {
+            return [string trim [lindex $cols 2]]
+        }
+    }
+    return -1
+}
 note "vivado_version=[version -short]"
 note "part=$part"
 proc ooc_run {tag files top period} {
@@ -87,13 +98,19 @@ proc ooc_run {tag files top period} {
     place_design
     phys_opt_design
     route_design
-    report_utilization -file [file join $out_dir ooc_${tag}_utilization.rpt]
+    set rpt [file join $out_dir ooc_${tag}_utilization.rpt]
+    report_utilization -file $rpt
     report_utilization -hierarchical -file [file join $out_dir ooc_${tag}_utilization_hier.rpt]
     report_timing_summary -file [file join $out_dir ooc_${tag}_timing.rpt]
     report_power -file [file join $out_dir ooc_${tag}_power.rpt]
     set w [get_property SLACK [get_timing_paths -max_paths 1 -nworst 1 -setup]]
-    note "${tag}_lut=[llength [get_cells -hierarchical -filter {PRIMITIVE_GROUP == LUT}]]"
+    # LUTs from the report: on UltraScale+ a LUT cell's PRIMITIVE_GROUP is CLB, not LUT (the first version of this
+    # script counted PRIMITIVE_GROUP == LUT and wrote 0)
+    note "${tag}_lut=[rpt_value $rpt {CLB LUTs}]"
+    note "${tag}_lut_cells=[llength [get_cells -hierarchical -filter {PRIMITIVE_TYPE =~ CLB.LUT.*}]]"
     note "${tag}_ff=[llength [get_cells -hierarchical -filter {PRIMITIVE_GROUP == REGISTER}]]"
+    note "${tag}_clb_registers=[rpt_value $rpt {CLB Registers}]"
+    note "${tag}_bram_tile=[rpt_value $rpt {Block RAM Tile}]"
     note "${tag}_bram36=[llength [get_cells -hierarchical -filter {PRIMITIVE_TYPE =~ BLOCKRAM.BRAM.RAMB36*}]]"
     note "${tag}_bram18=[llength [get_cells -hierarchical -filter {PRIMITIVE_TYPE =~ BLOCKRAM.BRAM.RAMB18*}]]"
     note "${tag}_period_ns=$period"
