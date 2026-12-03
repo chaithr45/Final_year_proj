@@ -2,7 +2,8 @@
 
 This kit turns the three SKY130 designs into placed and routed layouts with LibreLane, checks them, and measures them.
 It runs inside the IIC-OSIC-TOOLS container, release **2026.11** (LibreLane 3.1.0.dev6, OpenROAD 26Q4, Yosys 0.71,
-the sky130A PDK). Decision P20 in `docs/DECISIONS.md`.
+the sky130A PDK). Decisions P20 and P27 in `docs/DECISIONS.md`: the ROM design (the paper's headline) and the
+16,384-vector logic-BIST design (the second contribution) are both laid out, with the classifier alone as reference.
 
 | Design | Top module | What it is |
 |---|---|---|
@@ -82,8 +83,10 @@ git clone --depth 1 https://github.com/iic-jku/IIC-OSIC-TOOLS.git ~/iic-osic-too
 docker pull hpretl/iic-osic-tools:2026.11
 ```
 
-The clone uses the same GitHub login as your other clone on the laptop. If you already cloned it earlier, update it
-instead: `git -C ~/eda/designs/seizelut pull --rebase`.
+The ASIC files reach `main` when the pull request from `claude/optimistic-heisenberg-ph0bvj` is merged. Before that,
+clone with `--branch claude/optimistic-heisenberg-ph0bvj` instead of `--branch main`. The clone uses the same GitHub
+login as your other clone on the laptop. If you already cloned it earlier, update it instead:
+`git -C ~/eda/designs/seizelut pull`.
 
 ### 3. Run
 
@@ -106,7 +109,9 @@ hw/asic/pnr/run_pnr.sh
 ```
 
 To run one design only: `hw/asic/pnr/run_pnr.sh rom` (or `classifier`, `lbist`). Each run starts from scratch and
-replaces the previous one. Progress: in a second WSL window, `tail -f ~/eda/designs/seizelut/hw/asic/pnr/logs/rom.log`.
+replaces the previous one. Expect hours, not minutes: the post-layout check simulates 3,822 windows and a full
+self-test with the PDK cell models, and in the cloud the same step without wires took one to two hours for the
+logic-BIST design alone. LibreLane's own run time on this design size has not been measured here. Progress: in a second WSL window, `tail -f ~/eda/designs/seizelut/hw/asic/pnr/logs/rom.log`.
 
 ### 4. What you should see
 

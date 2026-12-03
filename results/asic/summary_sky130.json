@@ -798,48 +798,63 @@
  },
  "hourly_37C_tt": {
   "classifier": {
+   "area_um2": 19910.3456,
    "leakage_w": 2.0236084055828005e-08,
    "self_test_dynamic_j": null,
    "self_test_duration_s": null,
    "fits_between_decisions": null,
    "per_hour_test_after_every_decision_j": null,
+   "fault_latency_after_every_decision_s": null,
    "per_hour_1_test_j": 7.313814161123864e-05,
+   "fault_latency_once_per_hour_s": null,
    "no_test_j": 7.313814161123864e-05
   },
   "rom": {
+   "area_um2": 71015.6096,
    "leakage_w": 6.926469830350296e-08,
    "self_test_dynamic_j": 2.05599297002836e-08,
    "self_test_duration_s": 0.008026123014,
    "fits_between_decisions": true,
    "per_hour_test_after_every_decision_j": 0.00032388311850478396,
+   "fault_latency_after_every_decision_s": 1.008026123014,
    "per_hour_1_test_j": 0.00024988793151346333,
+   "fault_latency_once_per_hour_s": 3600.008026123014,
    "no_test_j": null
   },
   "lbist_g2_32768": {
+   "area_um2": 30287.7984,
    "leakage_w": 3.217997930880395e-08,
    "self_test_dynamic_j": 1.4930603438645883e-06,
    "self_test_duration_s": 1.00021361895,
    "fits_between_decisions": false,
    "per_hour_test_after_every_decision_j": null,
+   "fault_latency_after_every_decision_s": null,
    "per_hour_1_test_j": 0.00011771173613969942,
+   "fault_latency_once_per_hour_s": 3601.00021361895,
    "no_test_j": null
   },
   "lbist_g2_16384_topup": {
+   "area_um2": 30929.664,
    "leakage_w": 3.313543250222348e-08,
    "self_test_dynamic_j": 7.454270848106955e-07,
    "self_test_duration_s": 0.500305173732,
    "fits_between_decisions": true,
    "per_hour_test_after_every_decision_j": 0.0028031961806248675,
+   "fault_latency_after_every_decision_s": 1.500305173732,
    "per_hour_1_test_j": 0.00012040410239117461,
+   "fault_latency_once_per_hour_s": 3600.500305173732,
    "no_test_j": null
   },
   "lbist_g2_4096_topup": {
+   "area_um2": 40188.544,
    "leakage_w": 4.11990796268466e-08,
    "self_test_dynamic_j": 2.2988046469256485e-07,
    "self_test_duration_s": 0.12588500924999999,
    "fits_between_decisions": true,
    "per_hour_test_after_every_decision_j": 0.0009764152442387484,
+   "fault_latency_after_every_decision_s": 1.12588500925,
    "per_hour_1_test_j": 0.0001490754518102075,
+   "fault_latency_once_per_hour_s": 3600.12588500925,
    "no_test_j": null
   }
  },
@@ -863,6 +878,12 @@
  "schedule_best_37C_tt": {
   "after every decision": "rom",
   "once per hour": "lbist_g2_32768"
+ },
+ "headline": {
+  "design": "rom",
+  "schedule": "self-test after every decision",
+  "second": "lbist_g2_16384_topup",
+  "second_area_saving": 0.5644666831107509
  },
  "cross_check_cell_models": {
   "leakage_ratio": 1.0016003623188405,

@@ -36,9 +36,11 @@ What the results do not show, stated plainly. Each item names the file that hold
    classifier is a Vivado vectorless estimate, not a measurement.
 10. **Fault model scope.** Single faults in the part the network adds (comparator outputs, truth-table bits, LUT
     outputs): not the adder tree, the AXI logic, the feature engine or the comparator constants; multiple faults are
-    not analysed. Decision relevance is measured on training data (`results/tables/fault_*.json`). The SKY130 coverage
-    figures come from RTL fault simulation of these faults (`results/asic/fault_sim_rtl.json`); faults in the
-    self-test logic itself (LFSR, MISR, stored windows, controller) are not simulated.
+    not analysed. Decision relevance is measured on training data (`results/tables/fault_*.json`). Only the FPGA
+    design's stored-window self-test (1,024 windows) was measured on the board. The SKY130 coverage figures, for the
+    ROM design (255 windows) and for logic BIST, come from RTL fault simulation (`results/asic/fault_sim_rtl.json`);
+    gate-level simulation checks only the fault-free designs; faults in the self-test logic itself (LFSR, phase
+    shifter, MISR, stored windows, controller) are not simulated.
 11. **Bit-exactness vectors come from test recordings.** The 431,960-window hardware check used 10 test recordings
     (no labels); only one recording's vectors are committed, so the full check cannot be rerun from the repository.
     Continuous integration now checks bit-exactness on training recordings only (`LOG.md` L38).

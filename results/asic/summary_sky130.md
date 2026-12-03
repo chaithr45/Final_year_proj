@@ -27,6 +27,8 @@ Fault model: the 3,592 single faults of the classifier (3,200 truth-table bits f
 
 Faults no self-test detects: 436 of the 3,592 are truth-table entries whose address no input can reach (the comparators of one feature form a thermometer code), so no test can detect them. Undetected faults per design (unreachable entries + faults that change an output but no decision on the training data + reachable entries that no training window addresses): `rom` 436 + 0 + 14; `g2_4096_topup` 436 + 8 + 1; `g2_16384_topup` 436 + 2 + 0; `g2_32768` 436 + 0 + 0.
 
+**Where each coverage number comes from.** Logic BIST: RTL fault simulation only, not the board. The gate-level simulations of the synthesised netlists check the fault-free design (bit-exact on the training windows, self-test passes with the golden signature); no fault is injected at gate level. Faults inside the self-test logic itself (LFSR, phase shifter, MISR, stored windows, controller) are not simulated for any design. The stored-window self-test was verified on the board: on the KV260 all 3,592 faults were injected one at a time and its 1,024 stored windows (including the 255 coverage-selected ones) detected 2,890 of 2,890 decision-relevant faults and 3,142 of 3,592 in all. The SKY130 ROM design stores only the 255 selected windows; its counts above come from RTL fault simulation.
+
 ## 3. Process and temperature corners (after synthesis, no wire parasitics)
 
 Same method for every design: Icarus Verilog with the PDK cell models, OpenSTA `report_power` with the liberty file of each corner. Energy per decision at one decision per second with the clock gated between decisions (dynamic energy of the 4-cycle decision + 1 s of leakage). 37 °C rows are interpolated (leakage log-linear, dynamic linear); tt from 25 and 100 °C, ss and ff from −40 and 100 °C (rough). The PDK's ss 100 °C library reports more leakage than its tt 100 °C library; the rows use the library data as shipped.
@@ -111,19 +113,21 @@ Bit-exact on 3,822 training windows with the PDK cell models: yes; self-test pas
 | **ss 37 °C** (interpolated, rough) | 403 nW | 117 pJ | 403 nJ | 232 nJ | – |
 | **ff 37 °C** (interpolated, rough) | 1.66 µW | 173 pJ | 1.66 µJ | 487 nJ | – |
 
-### Energy per hour at 37 °C (tt), one decision per second, clock gated between decisions
+### Self-test schedules at 37 °C (tt): energy per hour and fault latency
 
-Two self-test schedules: a self-test after every decision (3,600 per hour) and one self-test per hour. Leakage counted once for the hour; each self-test adds its dynamic energy. Equal-energy interval: testing more often than this favours the ROM design, less often the logic BIST.
+One decision per second, clock gated between decisions. Two schedules: a self-test after every decision (3,600 per hour) and one self-test per hour. Leakage counted once for the hour; each self-test adds its dynamic energy. Worst-case fault latency = interval between self-tests + one self-test; the decisions taken in that time (one per second) are not flagged. Break-even interval: testing more often than this favours the ROM design, less often the logic BIST.
 
-| Design | Leakage | Self-test (dynamic energy, time) | Self-test after every decision | One self-test per hour | Equal-energy interval with the ROM design (tt / ss rough / ff rough) |
-|---|---|---|---|---|---|
-| Classifier alone | 20.2 nW | – | no self-test | 73.1 µJ (no self-test) | – |
-| Classifier + stored self-test (ROM) | 69.3 nW | 20.6 nJ, 8.0 ms | 324 µJ | 250 µJ | – |
-| Classifier + logic BIST, 32,768 generated vectors | 32.2 nW | 1.49 µJ, 1000.2 ms | does not fit (test 1.0002 s) | 118 µJ | 40 s / 2.7 s / 1.1 s |
-| Classifier + logic BIST, 16,384 generated + 3 stored vectors | 33.1 nW | 745 nJ, 500.3 ms | 2.8 mJ | 120 µJ | 20 s / 1.4 s / 0.56 s |
-| Classifier + logic BIST, 4,096 generated + 22 stored vectors | 41.2 nW | 230 nJ, 125.9 ms | 976 µJ | 149 µJ | 7.5 s / 0.51 s / 0.21 s |
+| Design | Area (µm²) | Leakage | Self-test (dynamic energy, time) | After every decision: energy per hour | After every decision: worst-case fault latency | Once per hour: energy per hour | Once per hour: worst-case fault latency | Break-even interval with the ROM design (tt / ss rough / ff rough) |
+|---|---|---|---|---|---|---|---|---|
+| Classifier alone | 19,910 | 20.2 nW | – | no self-test | – | 73.1 µJ (no self-test) | – | – |
+| Classifier + stored self-test (ROM) | 71,016 | 69.3 nW | 20.6 nJ, 8.0 ms | 324 µJ | 1.008 s | 250 µJ | 3,600.008 s | – |
+| Classifier + logic BIST, 32,768 generated vectors | 30,288 | 32.2 nW | 1.49 µJ, 1000.2 ms | does not fit (test 1.0002 s) | – | 118 µJ | 3,601.000 s | 40 s / 2.7 s / 1.1 s |
+| Classifier + logic BIST, 16,384 generated + 3 stored vectors | 30,930 | 33.1 nW | 745 nJ, 500.3 ms | 2.8 mJ | 1.500 s | 120 µJ | 3,600.500 s | 20 s / 1.4 s / 0.56 s |
+| Classifier + logic BIST, 4,096 generated + 22 stored vectors | 40,189 | 41.2 nW | 230 nJ, 125.9 ms | 976 µJ | 1.126 s | 149 µJ | 3,600.126 s | 7.5 s / 0.51 s / 0.21 s |
 
 Energy per hour at 37 °C (tt), lowest first. With a self-test after every decision: Classifier + stored self-test (ROM) 324 µJ, then Classifier + logic BIST, 4,096 generated + 22 stored vectors 976 µJ, then Classifier + logic BIST, 16,384 generated + 3 stored vectors 2.8 mJ. With one self-test per hour: Classifier + logic BIST, 32,768 generated vectors 118 µJ, then Classifier + logic BIST, 16,384 generated + 3 stored vectors 120 µJ, then Classifier + logic BIST, 4,096 generated + 22 stored vectors 149 µJ, then Classifier + stored self-test (ROM) 250 µJ.
+
+**Headline (decision P26).** Classifier + stored self-test (ROM) with a self-test after every decision: worst-case fault latency 1.008 s, 324 µJ per hour. Second contribution: classifier + logic BIST, 16,384 generated + 3 stored vectors, the same coverage of the decision-relevant faults (RTL fault simulation) with 56 % less area, and less energy than the ROM design whenever the self-test runs less often than once every 20 s (120 µJ against 250 µJ per hour with one self-test per hour, fault latency up to 3,600.5 s, i.e. one hour plus one self-test).
 
 Cross-check: liberty-derived cell models (`power_sky130.json`) against the PDK cell models, ROM design, tt 25 °C: leakage ratio 1.002, dynamic energy ratio 0.996.
 

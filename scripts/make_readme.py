@@ -43,6 +43,11 @@ def eng(x, unit):
     return f"{x:.3g} {unit}"
 
 
+def dur(x):
+    """Test time: 5 significant digits from one second up (1.0002 s must not print as 1 s)."""
+    return f"{x:.5g} s" if x >= 1 else eng(x, "s")
+
+
 def rows():
     out = []
     test = {r["name"]: r for r in load("test")}
@@ -110,50 +115,51 @@ def rows():
                          and r["cross_check_plain_rtl_iverilog"]["agree"] == r["cross_check_plain_rtl_iverilog"]["faults"]):
             return None
         d, al = r["decision_relevant"], r["all"]
-        return (f"detects {d['detected']:,} of {d['of']:,} decision-relevant faults and {al['detected']:,} of "
-                f"{al['of']:,} faults in all (RTL fault simulation)")
+        return f"detects {d['detected']:,} of {d['of']:,} decision-relevant faults and {al['detected']:,} of {al['of']:,} in all,"
 
-    def selftest_row(label, key, cov_key, area_um2, stored_note):
+    def selftest_row(label, key, cov_key, area_um2, stored_note, cov_note):
         cov = coverage(cov_key)
         h = hr.get(key)
-        txt = f"{area_um2:,.0f} µm²{stored_note}; " + (cov if cov else "coverage not measured yet")
+        txt = f"{area_um2:,.0f} µm²{stored_note}; " + (cov + cov_note if cov else "coverage not measured yet")
         if h:
             every = h["per_hour_test_after_every_decision_j"]
-            txt += (f"; leakage {eng(h['leakage_w'], 'W')} at 37 °C; one self-test {eng(h['self_test_duration_s'], 's')}, "
+            txt += (f"; leakage {eng(h['leakage_w'], 'W')} at 37 °C; one self-test {dur(h['self_test_duration_s'])}, "
                     f"{eng(h['self_test_dynamic_j'], 'J')}; energy per hour at 37 °C with one decision per second: "
-                    + (f"{eng(every, 'J')} with a self-test after every decision" if every is not None else
+                    + (f"{eng(every, 'J')} with a self-test after every decision (worst-case fault latency "
+                       f"{h['fault_latency_after_every_decision_s']:.3f} s)" if every is not None else
                        "a self-test after every decision does not fit in the second")
-                    + f", {eng(h['per_hour_1_test_j'], 'J')} with one self-test per hour")
-        out.append((label, txt, "estimated" + ("; coverage measured in RTL simulation" if cov else ""),
+                    + f", {eng(h['per_hour_1_test_j'], 'J')} with one self-test per hour (fault latency up to one hour)")
+        out.append((label, txt, "estimated" + ("; coverage from RTL fault simulation, not the board" if cov else ""),
                     link("asic", "summary_sky130") + (", " + link("faultsim", "fault_sim_rtl") if cov else "")))
 
-    selftest_row("SKY130, classifier with the 255-window stored self-test (ROM)", "rom", "rom",
+    s8 = load("board")["steps"]["8_fault_campaign"]
+    selftest_row("SKY130, classifier with the 255-window stored self-test (ROM): the headline design", "rom", "rom",
                  ar["rom_design_total_um2"],
-                 f" (the stored windows are {100 * ar['rom_vectors_um2'] / ar['rom_design_total_um2']:.0f} %)")
+                 f" (the stored windows are {100 * ar['rom_vectors_um2'] / ar['rom_design_total_um2']:.0f} %)",
+                 f" in RTL fault simulation (the same stored-window self-test, with {s8['bist_vectors']:,} windows, "
+                 f"detected {s8['detected_decision_9']['detected']:,} of {s8['detected_decision_9']['faults']:,} on the board)")
     lb = load("lbist")
     if lb:
         for name, r in sorted(lb["configs"].items(), key=lambda kv: -kv[1]["info"]["generated_vectors"]):
             i = r["info"]
             stored = f" + {i['stored_windows']} stored windows" if i["stored_windows"] else ""
-            selftest_row(f"SKY130, classifier with logic BIST ({i['generated_vectors']:,} LFSR vectors{stored})",
-                         f"lbist_{name}", name, r["area"]["total_um2"], "")
-    best, xo = a.get("schedule_best_37C_tt"), a.get("schedule_crossover_s", {})
-    if best and "rom" in hr:
-        lbs = sorted((k for k in hr if k.startswith("lbist_")), key=lambda k: hr[k]["per_hour_1_test_j"])
-        nm = lambda k: f"`{k.removeprefix('lbist_')}`"
-        every = [hr[k]["per_hour_test_after_every_decision_j"] for k in lbs]
-        nofit = [nm(k) for k in lbs if hr[k]["per_hour_test_after_every_decision_j"] is None]
-        xs = [xo[k]["tt"] for k in lbs if xo.get(k, {}).get("tt")]
-        out.append(("SKY130 self-test choice by schedule (37 °C, typical corner, one decision per second)",
-                    f"self-test after every decision: the stored self-test (ROM) uses the least energy per hour "
-                    f"({eng(hr['rom']['per_hour_test_after_every_decision_j'], 'J')}; logic BIST "
-                    f"{eng(min(e for e in every if e is not None), 'J')} or more"
-                    + (f", and the test of {', '.join(nofit)} does not fit in the second" if nofit else "") + "); "
-                    "one self-test per hour: logic BIST uses the least ("
-                    + ", ".join(f"{nm(k)} {eng(hr[k]['per_hour_1_test_j'], 'J')}" for k in lbs)
-                    + f"; ROM {eng(hr['rom']['per_hour_1_test_j'], 'J')})"
-                    + (f"; the ROM design uses less energy when the self-test runs more often than once every "
-                       f"{min(xs):.2g} s to {max(xs):.2g} s, depending on the configuration" if xs else ""),
+            role = ": the second contribution, placed and routed" if f"lbist_{name}" == a.get("headline", {}).get("second") else ""
+            selftest_row(f"SKY130, classifier with logic BIST ({i['generated_vectors']:,} LFSR vectors{stored}){role}",
+                         f"lbist_{name}", name, r["area"]["total_um2"], "",
+                         " in RTL fault simulation (not on the board; faults inside the self-test logic are not simulated)")
+    hd, xo = a.get("headline"), a.get("schedule_crossover_s", {})
+    if hd and hd["design"] in hr and hd["second"] in hr:
+        h, sc = hr[hd["design"]], hr[hd["second"]]
+        lbs = sorted(xo, key=lambda k: xo[k]["tt"])
+        out.append(("SKY130 self-test schedule (decision P26; 37 °C, typical corner, one decision per second)",
+                    f"headline: the ROM design with a self-test after every decision, worst-case fault latency "
+                    f"{h['fault_latency_after_every_decision_s']:.3f} s, {eng(h['per_hour_test_after_every_decision_j'], 'J')} "
+                    f"per hour. Second: logic BIST `{hd['second'].removeprefix('lbist_')}`, the same decision-relevant "
+                    f"coverage with {100 * hd['second_area_saving']:.0f} % less area and "
+                    f"{eng(sc['per_hour_1_test_j'], 'J')} per hour with one self-test per hour (ROM design "
+                    f"{eng(h['per_hour_1_test_j'], 'J')}; fault latency up to one hour). Logic BIST uses less energy than "
+                    "the ROM design when the self-test runs less often than once every "
+                    + ", ".join(f"{xo[k]['tt']:.2g} s (`{k.removeprefix('lbist_')}`)" for k in lbs),
                     "estimated", link("asic", "summary_sky130")))
     return out
 

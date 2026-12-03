@@ -18,7 +18,8 @@ same process and voltage (tt: 25 and 100 C; ss and ff: -40 and 100 C, a wide spa
 energy linearly.
 Energy per hour: one decision per second, clock gated between decisions, for two self-test schedules: a self-test after
 every decision (3,600 per hour; only where the test fits in the second) and one per hour. Leakage is counted once for
-the whole hour; a self-test adds its dynamic energy.
+the whole hour; a self-test adds its dynamic energy. Worst-case fault latency of a schedule: interval between
+self-tests + duration of one self-test (a fault is flagged at the end of the first complete self-test after it appears).
 Output: results/asic/summary_sky130.md and summary_sky130.json
 """
 from __future__ import annotations
@@ -29,11 +30,14 @@ from pathlib import Path
 
 R = Path(__file__).resolve().parents[2] / "results/asic"
 DESIGNS = [("classifier", "Classifier alone"), ("rom", "Classifier + stored self-test (ROM)"),
-           ("lbist", "Classifier + logic BIST")]          # the three place-and-route designs (results/asic/pnr/)
+           ("lbist", "Classifier + logic BIST (`g2_16384_topup`)")]   # the three place-and-route designs (P27)
 CORNERS = ["tt_025C_1v80", "tt_100C_1v80", "ss_n40C_1v60", "ss_100C_1v60", "ff_n40C_1v95", "ff_100C_1v95"]
 PAIRS = {"tt": ("tt_025C_1v80", 25.0, "tt_100C_1v80", 100.0), "ss": ("ss_n40C_1v60", -40.0, "ss_100C_1v60", 100.0),
          "ff": ("ff_n40C_1v95", -40.0, "ff_100C_1v95", 100.0)}
 T_BODY = 37.0
+HEADLINE = "rom"                        # decision P26: the ROM design with a self-test after every decision
+SECOND = "lbist_g2_16384_topup"         # decision P26: logic BIST, the second contribution (placed and routed, P24)
+BOARD = Path(__file__).resolve().parents[2] / "hw/kv260/measured/kv260_board_kit_v6/kv260_results_full.json"
 F_CLK = 32768.0
 DECISION_CYCLES = 4
 
@@ -100,6 +104,12 @@ def hourly(row: dict, tests_per_hour: float):
     if tests_per_hour >= 3600 and not fits_between_decisions(row):
         return None
     return 3600.0 * row["per_decision_1_per_s_gated_j"] + tests_per_hour * row.get("self_test_dynamic_j", 0.0)
+
+
+def fault_latency_s(interval_s: float, row: dict):
+    """Worst case from the appearance of a fault to its detection: it may appear just after a self-test has passed the
+    vectors that would catch it, so it is caught at the end of the next complete self-test."""
+    return interval_s + row["self_test_duration_s"]
 
 
 def crossover_s(rom: dict, lb: dict):
@@ -247,6 +257,19 @@ def main():
                   "so no test can detect them. Undetected faults per design (unreachable entries + faults that change "
                   "an output but no decision on the training data + reachable entries that no training window "
                   "addresses): " + "; ".join(parts) + ".", ""]
+        brd = json.loads(BOARD.read_text())["steps"]["8_fault_campaign"] if BOARD.exists() else None
+        L += ["**Where each coverage number comes from.** Logic BIST: RTL fault simulation only, not the board. The "
+              "gate-level simulations of the synthesised netlists check the fault-free design (bit-exact on the "
+              "training windows, self-test passes with the golden signature); no fault is injected at gate level. "
+              "Faults inside the self-test logic itself (LFSR, phase shifter, MISR, stored windows, controller) are "
+              "not simulated for any design."
+              + (f" The stored-window self-test was verified on the board: on the KV260 all {brd['faults_injected']:,} "
+                 f"faults were injected one at a time and its {brd['bist_vectors']:,} stored windows (including the "
+                 f"{brd['bist_selected_vectors']} coverage-selected ones) detected {brd['detected_decision_9']['detected']:,} "
+                 f"of {brd['detected_decision_9']['faults']:,} decision-relevant faults and "
+                 f"{brd['detected_all']['detected']:,} of {brd['detected_all']['faults']:,} in all. The SKY130 ROM design "
+                 f"stores only the {brd['bist_selected_vectors']} selected windows; its counts above come from RTL "
+                 "fault simulation." if brd else ""), ""]
 
     # 3. corners and 37 C, the three designs, same method (no wires)
     have = [d for d, _ in PRE if pre.get(d)]
@@ -282,13 +305,19 @@ def main():
             L.append("")
         # energy per hour at body temperature for two self-test schedules: what the self-test choice costs
         if all(pre.get(d) for d in ("classifier", "rom")):
-            L += ["### Energy per hour at 37 °C (tt), one decision per second, clock gated between decisions", "",
-                  "Two self-test schedules: a self-test after every decision (3,600 per hour) and one self-test per "
-                  "hour. Leakage counted once for the hour; each self-test adds its dynamic energy. Equal-energy "
+            area = {"classifier": (S.get("area_post_synthesis") or {}).get("classifier_um2"),
+                    "rom": (S.get("area_post_synthesis") or {}).get("rom_design_total_um2"),
+                    **{f"lbist_{n}": c["area"]["total_um2"] for n, c in (lb or {}).get("configs", {}).items()}}
+            L += ["### Self-test schedules at 37 °C (tt): energy per hour and fault latency", "",
+                  "One decision per second, clock gated between decisions. Two schedules: a self-test after every "
+                  "decision (3,600 per hour) and one self-test per hour. Leakage counted once for the hour; each "
+                  "self-test adds its dynamic energy. Worst-case fault latency = interval between self-tests + one "
+                  "self-test; the decisions taken in that time (one per second) are not flagged. Break-even "
                   "interval: testing more often than this favours the ROM design, less often the logic BIST.", "",
-                  "| Design | Leakage | Self-test (dynamic energy, time) | Self-test after every decision | "
-                  "One self-test per hour | Equal-energy interval with the ROM design (tt / ss rough / ff rough) |",
-                  "|---|---|---|---|---|---|"]
+                  "| Design | Area (µm²) | Leakage | Self-test (dynamic energy, time) | After every decision: energy "
+                  "per hour | After every decision: worst-case fault latency | Once per hour: energy per hour | "
+                  "Once per hour: worst-case fault latency | Break-even interval with the ROM design (tt / ss rough "
+                  "/ ff rough) |", "|---|---|---|---|---|---|---|---|---|"]
             S["hourly_37C_tt"] = {}
             S["schedule_crossover_s"] = {}
             cn = S["corners_no_wires"]
@@ -299,22 +328,29 @@ def main():
                 test = d != "classifier"
                 h_every = hourly(r, 3600) if test else hourly(r, 0)
                 h_hour = hourly(r, 1) if test else hourly(r, 0)
+                lat_every = fault_latency_s(1.0, r) if test and h_every is not None else None
+                lat_hour = fault_latency_s(3600.0, r) if test else None
                 x = {p: crossover_s(cn["rom"][f"{p}_37C_interpolated"], cn[d][f"{p}_37C_interpolated"])
                      for p in PAIRS} if d.startswith("lbist_") else {}
-                S["hourly_37C_tt"][d] = {"leakage_w": r["leakage_w"],
+                S["hourly_37C_tt"][d] = {"area_um2": area.get(d), "leakage_w": r["leakage_w"],
                                          "self_test_dynamic_j": r.get("self_test_dynamic_j"),
                                          "self_test_duration_s": r.get("self_test_duration_s"),
                                          "fits_between_decisions": fits_between_decisions(r) if test else None,
                                          "per_hour_test_after_every_decision_j": h_every if test else None,
-                                         "per_hour_1_test_j": h_hour, "no_test_j": None if test else h_hour}
+                                         "fault_latency_after_every_decision_s": lat_every,
+                                         "per_hour_1_test_j": h_hour, "fault_latency_once_per_hour_s": lat_hour,
+                                         "no_test_j": None if test else h_hour}
                 if x:
                     S["schedule_crossover_s"][d] = x
                 every = ("no self-test" if not test else fmt_e(h_every) if h_every is not None else
                          f"does not fit (test {r['self_test_duration_s']:.4f} s)")
                 st = "–" if not test else f"{fmt_e(r['self_test_dynamic_j'])}, {1e3 * r['self_test_duration_s']:.1f} ms"
                 xs = " / ".join("–" if v is None else f"{v:.2g} s" for v in x.values()) if x else "–"
-                L.append(f"| {label} | {fmt_w(r['leakage_w'])} | {st} | {every} | "
-                         f"{fmt_e(h_hour) if test else fmt_e(h_hour) + ' (no self-test)'} | {xs} |")
+                a_ = f"{area[d]:,.0f}" if area.get(d) else "–"
+                L.append(f"| {label} | {a_} | {fmt_w(r['leakage_w'])} | {st} | {every} | "
+                         f"{'–' if lat_every is None else f'{lat_every:.3f} s'} | "
+                         f"{fmt_e(h_hour) if test else fmt_e(h_hour) + ' (no self-test)'} | "
+                         f"{'–' if lat_hour is None else f'{lat_hour:,.3f} s'} | {xs} |")
             L.append("")
             best = {}
             for sched, key in (("after every decision", "per_hour_test_after_every_decision_j"),
@@ -332,6 +368,20 @@ def main():
             L += ["Energy per hour at 37 °C (tt), lowest first. With a self-test after every decision: "
                   f"{ranked('per_hour_test_after_every_decision_j')}. With one self-test per hour: "
                   f"{ranked('per_hour_1_test_j')}.", ""]
+            hh, sc = S["hourly_37C_tt"].get(HEADLINE), S["hourly_37C_tt"].get(SECOND)
+            if hh and sc and area.get(HEADLINE) and area.get(SECOND):
+                S["headline"] = {"design": HEADLINE, "schedule": "self-test after every decision",
+                                 "second": SECOND, "second_area_saving": 1 - area[SECOND] / area[HEADLINE]}
+                L += [f"**Headline (decision P26).** {lab[HEADLINE]} with a self-test after every decision: worst-case "
+                      f"fault latency {hh['fault_latency_after_every_decision_s']:.3f} s, "
+                      f"{fmt_e(hh['per_hour_test_after_every_decision_j'])} per hour. Second contribution: "
+                      f"{lab[SECOND].lower().replace('rom', 'ROM').replace('bist', 'BIST')}, the same coverage of the "
+                      f"decision-relevant faults (RTL fault simulation) with "
+                      f"{100 * S['headline']['second_area_saving']:.0f} % less area, and less energy than the ROM design "
+                      f"whenever the self-test runs less often than once every "
+                      f"{S['schedule_crossover_s'][SECOND]['tt']:.2g} s ({fmt_e(sc['per_hour_1_test_j'])} against "
+                      f"{fmt_e(hh['per_hour_1_test_j'])} per hour with one self-test per hour, fault latency up to "
+                      f"{sc['fault_latency_once_per_hour_s']:,.1f} s, i.e. one hour plus one self-test).", ""]
         if pw and pre.get("rom"):
             a = pw["corners"]["tt_025C_1v80"]["energy"]
             b = pre["rom"]["corners"]["tt_025C_1v80"]["energy"]
