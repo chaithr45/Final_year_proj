@@ -38,6 +38,20 @@ SRC = {
     "thresholds": "export/n4_distill_s0/thresholds.json",
     "mapping": "export/n4_distill_s0/mapping.json",
     "prelayout": "results/asic/prelayout_rom.json",
+    # gate level, duplication, gate-level window selection, FPGA protection (decisions P30-P36)
+    "gate": "results/asic/gate_faults.json",
+    "xcheck": "results/asic/gate_faults_xcheck.json",
+    "dup": "results/asic/dup_baseline.json",
+    "gsel": "results/asic/gate_select.json",
+    "rom_gatedec": "results/asic/rom_gatedec.json",
+    "rom_gate": "results/asic/rom_gate.json",
+    "rom_gate_p4": "results/asic/rom_gate_p4.json",
+    "rom_alarm": "results/asic/rom_alarm.json",
+    "rom_alarm_p4": "results/asic/rom_alarm_p4.json",
+    "lcurve": "results/asic/lbist_gate_curve.json",
+    "fprot": "results/fpga_protection_yosys.json",
+    "m6": "results/runs/20261108-194022_n4_distill_final_s0/final_metrics.json",
+    "export": "export/n4_distill_s0/manifest.json",
 }
 LB = ("lbist_g2_32768", "lbist_g2_16384_topup", "lbist_g2_4096_topup")
 CFG = {k: k.replace("lbist_", "") for k in LB}
@@ -258,6 +272,155 @@ def numbers(D: dict) -> dict[str, str]:
     M["WindowsPower"] = n(pl["windows_power"])
     M["ClockKHz"] = f(pl["clock_hz"] / 1e3, 3)
     M["GateRecordings"] = n(len(pl["check"]["segments"]))
+
+    # hardware model = one seed of the five M6 models (P36)
+    seed = str(D["export"]["seed"])
+    assert D["export"]["training_run"] == final["run"]
+    hw = D["m6"]["seeds"][seed]["best_f1"]["szcore_mean_over_subjects"]
+    M["HwSeed"] = n(int(seed))
+    M["HwFone"] = f(hw["f1"], 3)
+    M["HwSens"] = f(100 * hw["sensitivity"], 1)
+    M["HwFAday"] = f(hw["fp_per_24h"], 1)
+    M["NSeeds"] = n(len(D["m6"]["seeds"]))
+
+    # gate level (P30)
+    g = D["gate"]
+    td = g["training_data"]
+    fe = td["faults_by_effect"]
+    M["GGates"] = n(g["netlist"]["gates"])
+    M["GFlops"] = n(g["netlist"]["flip_flops"])
+    M["GAll"] = n(g["faults_uncollapsed"])
+    M["GColl"] = n(g["faults_collapsed"])
+    M["GRedundant"] = n(g["redundant_full_scan"])
+    M["GTestable"] = n(g["testable_full_scan"])
+    M["GObs"] = n(fe["any_output"])
+    M["GScore"] = n(fe["score"])
+    M["GDec"] = n(fe["decision"])
+    M["GAlarm"] = n(fe["alarm"])
+    M["GValid"] = n(fe["out_valid"])
+    M["GAlarmOnly"] = n(fe["alarm_only"])
+    M["GNoEffect"] = n(td["faults_without_effect"])
+    M["GNoEffectTestable"] = n(td["faults_without_effect"] - g["redundant_full_scan"])
+    M["GRecordings"] = n(td["recordings"])
+    assert td["windows"] == fa["windows"]
+    cv = td["coverage"]
+    for key, name in (("rom", "Rom"), ("lbist_4k", "Lsmall"), ("lbist_16k", "Lmid"), ("lbist_32k", "Lbig")):
+        M[f"{name}GateDec"] = n(cv[key]["decision"]["detected"])
+        M[f"{name}GateDecPct"] = f(cv[key]["decision"]["pct"], 1)
+        M[f"{name}GateObs"] = n(cv[key]["any_output"]["detected"])
+        M[f"{name}GateAlarmOnly"] = n(cv[key]["alarm_only"]["detected"])
+        M[f"{name}GateCycles"] = n(g["tests"][key]["cycles_to_done"])
+    rm = td["rom_missed_decision_faults"]
+    M["RomGateMissed"] = n(rm["total"])
+    M["RomGateMissedMedian"] = n(rm["stage_A_changed_decisions_median"])
+    M["RomGateMissedMax"] = n(rm["stage_A_changed_decisions_max"])
+    at = g["atpg"]
+    M["AtpgPatterns"] = n(at["patterns"])
+    M["AtpgCycles"] = n(at["scan_cycles_one_chain"])
+    M["AtpgScanArea"] = f(at["scan_flop_area_um2"]["added_by_scan_flops"], 0)
+    M["AtpgDetected"] = n(at["faults_detected"])
+    M["AtpgRandom"] = n(at["random_patterns_tried"])
+    M["AtpgTestS"] = f(at["scan_cycles_one_chain"] / D["prelayout"]["clock_hz"], 1)
+    assert at["faults_detected"] == g["testable_full_scan"]
+    # truth-table-level coverage of the same SKY130 designs (RTL fault simulation), for contribution (d)
+    for key, name in (("g2_16384_topup", "Lmid"), ("g2_4096_topup", "Lsmall"), ("g2_32768", "Lbig")):
+        dr = A["lbist_configs"][key]["decision_relevant"]
+        M[f"Tt{name}DecPct"] = f(dr["pct"], 0)
+    M["TtRomDecPct"] = f(A["rom_design_coverage"]["decision_relevant"]["pct"], 0)
+    # the paper states one truth-table-level percentage for all three logic-BIST configurations
+    assert M["TtLmidDecPct"] == M["TtLsmallDecPct"] == M["TtLbigDecPct"]
+    xc = D["xcheck"]["designs"]
+    M["XGateRom"] = n(xc["rom"]["sampled_faults"])
+    M["XGateRomAgree"] = n(xc["rom"]["agree"])
+    M["XGateLbist"] = n(xc["lbist_4k"]["sampled_faults"])
+    M["XGateLbistAgree"] = n(xc["lbist_4k"]["agree"])
+
+    # gate-level window selection and the ROM designs built from it (P32, P33)
+    gs = D["gsel"]
+    M["GselPool"] = n(gs["pool"]["windows"])
+    M["GselPoolM"] = f(gs["pool"]["windows"] / 1e6, 2)
+    M["GselStageA"] = n(gs["targets"]["decision_relevant_stage_A"])
+    M["GselStageB"] = n(gs["targets"]["decision_relevant_stage_B"])
+    M["GselSegments"] = n(gs["windows_for_output_relevant"]["alarm_segments"])
+    M["GselSegWindows"] = n(gs["windows_for_output_relevant"]["alarm_segment_windows"])
+    M["GselOutside"] = n(gs["targets_found_outside_the_pool"])
+    M["GselMaxCand"] = n(gs["max_candidates_per_step"])
+    M["GselWinA"] = n(gs["windows_for_decision_relevant"]["stage_A"])
+    M["GselWinB"] = n(gs["windows_for_decision_relevant"]["stage_B_added"])
+    M["GselWinOther"] = n(gs["windows_for_output_relevant"]["total"]
+                          - gs["windows_for_output_relevant"]["alarm_segment_windows"]
+                          - gs["windows_for_decision_relevant"]["total"])
+    M["GselAlarmTargets"] = n(gs["targets"]["alarm_only"])
+    for key, name in (("rom_gatedec", "Gdec"), ("rom_gate", "Gall"), ("rom_gate_p4", "Gpace"),
+                      ("rom_alarm", "Ralarm"), ("rom_alarm_p4", "Rpace")):
+        v = D[key]
+        assert v["energy"]["check"] and v["energy"]["self_test_pass"], key
+        cvv = v["gate_level_faults"]["coverage"]
+        e = v["energy"]["tt_37C"]
+        M[f"{name}Windows"] = n(v["rom"]["windows"])
+        M[f"{name}Cycles"] = n(v["gate_level_faults"]["cycles_to_done"])
+        M[f"{name}Area"] = n(v["synthesis"]["area_um2"]["total"])
+        M[f"{name}RomArea"] = n(v["synthesis"]["area_um2"]["rom"])
+        M[f"{name}Dec"] = n(cvv["decision"]["detected"])
+        M[f"{name}Obs"] = n(cvv["any_output"]["detected"])
+        M[f"{name}AlarmOnly"] = n(cvv["alarm_only"]["detected"])
+        M[f"{name}TestMs"] = f(e["self_test_duration_s"] * 1e3, 1)
+        M[f"{name}Leak"] = power(e["leakage_w"])
+        M[f"{name}TestE"] = energy(e["self_test_dynamic_j"])
+        M[f"{name}HourEvery"] = energy(e["per_hour_test_after_every_decision_j"])
+        M[f"{name}HourOnce"] = energy(e["per_hour_1_test_j"])
+        M[f"{name}Latency"] = f(e["fault_latency_after_every_decision_s"], 3)
+        M[f"{name}PerDec"] = energy(e["per_decision_with_test_j"])
+        M[f"{name}AreaMm"] = f(v["synthesis"]["area_um2"]["total"] / 1e6, 3)
+    assert D["rom_gatedec"]["gate_level_faults"]["coverage"]["decision"]["detected"] == fe["decision"]
+    assert D["rom_gate_p4"]["gate_level_faults"]["coverage"]["any_output"]["detected"] == fe["any_output"]
+    M["GpaceCyclesPerWindow"] = n(D["rom_gate_p4"]["rom"]["cycles_per_window"])
+    # the paper states that the gate-level decision windows expect no alarm (Section V-C)
+    assert D["rom_gatedec"]["rom"]["expected_alarms"] == 0
+    M["RalarmLongestRun"] = n(D["rom_alarm"]["rom"]["longest_positive_run"])
+    M["RalarmExpAlarms"] = n(D["rom_alarm"]["rom"]["expected_alarms"])
+
+    # duplication (P31, P32)
+    du = D["dup"]
+    dh = du["energy"]["hourly_37C_tt"]
+    M["DupArea"] = n(du["synthesis"]["area_um2"]["total"])
+    M["DupAreaMm"] = f(du["synthesis"]["area_um2"]["total"] / 1e6, 3)
+    M["DupCmpArea"] = n(du["synthesis"]["area_um2"]["comparator_and_error_flop"])
+    M["DupCmpCells"] = n(du["synthesis"]["cells"]["comparator_and_error_flop"])
+    M["DupHour"] = energy(dh["per_hour_j"])
+    M["DupLeak"] = power(dh["leakage_w"])
+    M["DupPerDec"] = energy(dh["per_decision_1_per_s_gated_j"])
+    M["DupWindows"] = n(du["check"]["windows"])
+    assert cv["duplication"]["any_output"]["detected"] == fe["any_output"]
+    assert cv["duplication"]["alarm_only"]["detected"] == fe["alarm_only"]
+    cls37 = A["corners_no_wires"]["classifier"]["tt_37C_interpolated"]
+    M["ClsPerDec"] = energy(cls37["per_decision_1_per_s_gated_j"])
+    M["DupOverCls"] = f(du["synthesis"]["area_um2"]["total"] / ap["classifier_um2"], 2)
+    M["GdecOverCls"] = f(D["rom_gatedec"]["synthesis"]["area_um2"]["total"] / ap["classifier_um2"], 2)
+
+    # LBIST at gate level: generator curve (P35)
+    lc = D["lcurve"]
+    gg = lc["generators"]
+    M["LcTargets"] = n(lc["targets"])
+    M["LcGtwoAtFk"] = n(gg["G2"]["curve_detected"]["4096"])
+    M["LcGtwoMax"] = n(gg["G2"]["curve_detected"][str(lc["vectors"])])
+    M["LcGtworMax"] = n(gg["G2r"]["curve_detected"][str(lc["vectors"])])
+    M["LcGoneMax"] = n(gg["G1"]["curve_detected"][str(lc["vectors"])])
+    M["LcVectors"] = n(lc["vectors"])
+    M["LcValuesMax"] = n(gg["G2"]["distinct_values_per_feature_max"])
+    M["LcValuesMedian"] = n(gg["G2"]["distinct_values_per_feature_median"])
+
+    # FPGA protection, Yosys estimate (P34)
+    fp = D["fprot"]
+    M["FpClsLut"] = n(fp["classifier"]["lut"])
+    M["FpClsFF"] = n(fp["classifier"]["ff"])
+    M["FpDupLut"] = n(fp["duplicate"]["lut"])
+    M["FpDupFF"] = n(fp["duplicate"]["ff"])
+    M["FpStLut"] = n(fp["selftest255"]["lut"])
+    M["FpStFF"] = n(fp["selftest255"]["ff"])
+    M["FpStBram"] = n(sum(fp["selftest255"]["bram"].values()))
+    M["FpStWindows"] = n(fp["selftest_windows"])
+    M["NFeatBitsArt"] = n(sum(int(x["width_bits"]) for x in th["features"]) + 2)
     return M
 
 
@@ -271,85 +434,93 @@ def numbers_tex(M: dict[str, str]) -> str:
 
 # ---------------------------------------------------------------- tables
 def tab_faults(D: dict) -> str:
+    """Table II: single faults that act on the training data, truth-table level (FPGA) and gate level (SKY130)."""
     ft = D["fault_table"]
+    g = D["gate"]
+    td = g["training_data"]
+    fe = td["faults_by_effect"]
     rows = [("Truth-table bit flip", "truth-table bit flipped"),
             ("Comparator s-a-0/1", "comparator output stuck at 0/1"),
             ("LUT output s-a-0/1", "LUT output stuck at 0/1"),
             ("All", "all")]
-    body = []
+    body = ["\\multicolumn{6}{@{}l}{\\textit{Truth-table level (FPGA), " + n(ft["all"]["faults"]) + " faults}} \\\\"]
     for label, key in rows:
         r = ft[key]
-        line = (f"{label} & {n(r['faults'])} & {n(r['observable'])} & {n(r['decision_relevant'])} & "
-                f"{n(r['alarm_relevant'])} & {n(r['detected_consecutive'])} & {n(r['detected_random'])} & "
-                f"{n(r['detected_selected'])} \\\\")
-        body.append(("\\hline\n" if key == "all" else "") + line)
-    sep = "@{\\hspace{3pt}}"
-    return ("% Generated by scripts/paper/make_tvlsi.py (results/tables/fault_table.json).\n"
-            f"\\begin{{tabular}}{{@{{}}l{sep}r{sep}r{sep}r{sep}r{sep}r{sep}r{sep}r@{{}}}}\n\\hline\n"
-            " & & \\multicolumn{3}{c}{Change an} & \\multicolumn{3}{c}{Detected by} \\\\\n"
-            "Fault class & Faults & output & decision & alarm & Consec. & Rand. & Sel. \\\\\n"
-            " & & & & & 1{,}024 & 1{,}024 & 255 \\\\\n\\hline\n"
+        body.append(f"\\hspace{{4pt}}{label} & {n(r['faults'])} & {n(r['observable'])} & "
+                    f"{n(r['decision_relevant'])} & {n(r['alarm_relevant'])} & {n(r['faults'] - r['observable'])} \\\\")
+    body.append("\\hline")
+    body.append("\\multicolumn{6}{@{}l}{\\textit{Gate level (SKY130), stuck-at 0/1 on cell pins, " + n(g["faults_uncollapsed"])
+                + " faults}} \\\\")
+    body.append(f"\\hspace{{4pt}}After collapsing & {n(g['faults_collapsed'])} & {n(fe['any_output'])} & {n(fe['decision'])} & "
+                f"{n(fe['alarm'])} & {n(td['faults_without_effect'])}$^\\ast$ \\\\")
+    assert g["faults_collapsed"] == fe["any_output"] + td["faults_without_effect"]
+    return ("% Generated by scripts/paper/make_tvlsi.py (results/tables/fault_table.json, results/asic/gate_faults.json).\n"
+            "\\begin{tabular}{@{}lrrrrr@{}}\n\\hline\n"
+            " & & \\multicolumn{3}{c}{Change on the data, at least once} & No \\\\\n"
+            "Fault class & Faults & an output & a decision & an alarm & effect \\\\\n\\hline\n"
             + "\n".join(body) + "\n\\hline\n\\end{tabular}\n")
 
 
-def tab_designs(D: dict) -> str:
-    A, FS = D["asic"], D["faultsim"]
+def tab_protection(D: dict) -> str:
+    """Table III: area, test, energy at 37 C (tt), latency and gate-level coverage of every protection."""
+    A, g = D["asic"], D["gate"]
     ap, la, H = A["area_post_synthesis"], A["lbist_area_post_synthesis"], A["hourly_37C_tt"]
-    rom_area = ap["rom_design_total_um2"]
-    rows = [("ROM", "--", n(D["fault"]["selected_bist"]["vectors"]), "rom", rom_area, FS["designs"]["rom"])]
-    for key in LB:
-        c = A["lbist_configs"][CFG[key]]
-        label = {"lbist_g2_32768": "LBIST 32k", "lbist_g2_16384_topup": "LBIST 16k$^\\ast$",
-                 "lbist_g2_4096_topup": "LBIST 4k"}[key]
-        rows.append((label, n(c["generated"]), n(c["stored"]), key, la[CFG[key]]["total_um2"], FS["designs"][CFG[key]]))
-    body = []
-    for label, gen, sto, key, area, d in rows:
+    cv = g["training_data"]["coverage"]
+    fe = g["training_data"]["faults_by_effect"]
+    cls = ap["classifier_um2"]
+
+    def cov(c):
+        return f"{n(c['decision']['detected'])} & {n(c['any_output']['detected'])} & {n(c['alarm_only']['detected'])}"
+
+    def row(label, vec, cyc, area, leak, every, once, lat, c):
+        return (f"{label} & {vec} & {cyc} & {n(area)} & {f(area / cls, 2)} & {leak} & {every} & {once} & {lat} & "
+                f"{cov(c)} \\\\")
+
+    rows = []
+    h = H["classifier"]
+    rows.append(f"None (classifier only) & -- & -- & {n(cls)} & 1.00 & {power(h['leakage_w'])} & "
+                f"{energy(h['no_test_j'])} & {energy(h['no_test_j'])} & -- & 0 & 0 & 0 \\\\")
+    du = D["dup"]
+    dh = du["energy"]["hourly_37C_tt"]
+    rows.append(row("Duplication and comparison", "--", "--", du["synthesis"]["area_um2"]["total"], power(dh["leakage_w"]),
+                    energy(dh["per_hour_j"]) + "$^a$", "--", "0$^a$", cv["duplication"]))
+    at = g["atpg"]
+    rows.append(row("Full-scan ATPG$^b$", n(at["patterns"]), n(at["scan_cycles_one_chain"]),
+                    cls + at["scan_flop_area_um2"]["added_by_scan_flops"], "--", "--", "--", "--", cv["atpg_full_scan"]))
+    rows.append("\\hline")
+    rom = H["rom"]
+    rows.append(row("Stored, truth-table selected$^c$", n(D["fault"]["selected_bist"]["vectors"]),
+                    n(g["tests"]["rom"]["cycles_to_done"]), ap["rom_design_total_um2"], power(rom["leakage_w"]),
+                    energy(rom["per_hour_test_after_every_decision_j"]), energy(rom["per_hour_1_test_j"]),
+                    f(rom["fault_latency_after_every_decision_s"], 3), cv["rom"]))
+    for key, label in (("rom_gatedec", "Stored, gate-level selected"),
+                       ("rom_gate_p4", "Stored, gate level + alarm$^d$")):
+        v = D[key]
+        e = v["energy"]["tt_37C"]
+        rows.append(row(label, n(v["rom"]["windows"]), n(v["gate_level_faults"]["cycles_to_done"]),
+                        v["synthesis"]["area_um2"]["total"], power(e["leakage_w"]),
+                        energy(e["per_hour_test_after_every_decision_j"]), energy(e["per_hour_1_test_j"]),
+                        f(e["fault_latency_after_every_decision_s"], 3), v["gate_level_faults"]["coverage"]))
+    rows.append("\\hline")
+    for key, cfg, gk, label in (("lbist_g2_4096_topup", "g2_4096_topup", "lbist_4k", "Logic BIST 4k"),
+                                ("lbist_g2_16384_topup", "g2_16384_topup", "lbist_16k", "Logic BIST 16k"),
+                                ("lbist_g2_32768", "g2_32768", "lbist_32k", "Logic BIST 32k")):
+        c = A["lbist_configs"][cfg]
         h = H[key]
-        save = "--" if key == "rom" else f"$-${f(100 * (1 - area / rom_area), 0)}\\,\\%"
-        body.append(f"{label} & {gen} & {sto} & {f(h['self_test_duration_s'] * 1e3, 1)} & {n(area)} & {save} & "
-                    f"{power(h['leakage_w'])} & {energy(h['self_test_dynamic_j'])} & "
-                    f"{n(d['decision_relevant']['detected'])} & {n(d['change_an_output']['detected'])} & "
-                    f"{n(d['all']['detected'])} & {n(d['undetected']['reachable'])} \\\\")
-    cls = H["classifier"]
-    F = FS["faults"]
-    return ("% Generated by scripts/paper/make_tvlsi.py (results/asic/summary_sky130.json, fault_sim_rtl.json).\n"
+        vec = n(c["generated"]) + (f" + {n(c['stored'])}" if c["stored"] else "")
+        every = energy(h["per_hour_test_after_every_decision_j"]) if h["fits_between_decisions"] else "--$^e$"
+        lat = f(h["fault_latency_after_every_decision_s"], 3) if h["fits_between_decisions"] else "--"
+        rows.append(row(label, vec, n(g["tests"][gk]["cycles_to_done"]), la[cfg]["total_um2"], power(h["leakage_w"]),
+                        every, energy(h["per_hour_1_test_j"]), lat, cv[gk]))
+    return ("% Generated by scripts/paper/make_tvlsi.py (results/asic/summary_sky130.json, gate_faults.json, "
+            "dup_baseline.json, rom_gatedec.json, rom_gate_p4.json).\n"
             "\\begin{tabular}{@{}lrrrrrrrrrrr@{}}\n\\hline\n"
-            " & \\multicolumn{2}{c}{Test vectors} & Test & \\multicolumn{2}{c}{Area (\\textmu m$^2$)} & "
-            "\\multicolumn{2}{c}{37\\,\\textdegree C, tt} & \\multicolumn{4}{c}{Faults detected (RTL fault simulation)} "
-            "\\\\\n"
-            "Self-test & Generated & Stored & time & Total & vs.\\ ROM & Leakage & Test energy & Decision & Output & "
-            "All & Missed$^\\dagger$ \\\\\n"
-            f" & & & (ms) & & & & & ({n(F['change_a_decision_on_training_data'])}) & "
-            f"({n(F['change_an_output_on_training_data'])}) & ({n(F['all'])}) & \\\\\n\\hline\n"
-            f"None (classifier) & -- & -- & -- & {n(ap['classifier_um2'])} & -- & {power(cls['leakage_w'])} & -- & "
-            "-- & -- & -- & -- \\\\\n"
-            + "\n".join(body) + "\n\\hline\n\\end{tabular}\n")
-
-
-def tab_schedules(D: dict) -> str:
-    A = D["asic"]
-    H, X = A["hourly_37C_tt"], A["schedule_crossover_s"]
-    names = {"rom": "ROM", "lbist_g2_32768": "LBIST 32k", "lbist_g2_16384_topup": "LBIST 16k$^\\ast$",
-             "lbist_g2_4096_topup": "LBIST 4k"}
-    body = [f"No self-test & \\multicolumn{{4}}{{c}}{{{energy(H['classifier']['no_test_j'])} per hour; faults never "
-            "detected} & -- \\\\"]
-    for key in ("rom",) + LB:
-        h = H[key]
-        if h["fits_between_decisions"]:
-            every = energy(h["per_hour_test_after_every_decision_j"])
-            lat = f"{f(h['fault_latency_after_every_decision_s'], 3)}"
-        else:
-            every, lat = "--$^\\S$", "--"
-        brk = "--" if key == "rom" else f"{sig(X[key]['tt'], 2)} / {sig(X[key]['ss'], 2)} / {sig(X[key]['ff'], 2)}"
-        body.append(f"{names[key]} & {every} & {lat} & {energy(h['per_hour_1_test_j'])} & "
-                    f"{f(h['fault_latency_once_per_hour_s'], 3)} & {brk} \\\\")
-    sep = "@{\\hspace{4pt}}"
-    return ("% Generated by scripts/paper/make_tvlsi.py (results/asic/summary_sky130.json: hourly_37C_tt, "
-            "schedule_crossover_s).\n"
-            f"\\begin{{tabular}}{{@{{}}l{sep}r{sep}r{sep}r{sep}r{sep}c@{{}}}}\n\\hline\n"
-            " & \\multicolumn{2}{c}{Test every second} & \\multicolumn{2}{c}{Test every hour} & Break-even (s) \\\\\n"
-            "Design & Energy/h & Latency (s) & Energy/h & Latency (s) & tt / ss / ff \\\\\n\\hline\n"
-            + "\n".join(body) + "\n\\hline\n\\end{tabular}\n")
+            " & Test & Test & \\multicolumn{2}{c}{Area} & Leakage & \\multicolumn{2}{c}{Energy per hour} & Latency & "
+            "\\multicolumn{3}{c}{Faults detected (gate level)} \\\\\n"
+            "Protection & vectors & cycles & \\textmu m$^2$ & $\\times$ & 37\\,\\textdegree C & test each s & test each h & (s) & "
+            f"Decision & Output & Alarm \\\\\n"
+            f" & & & & & & & & & ({n(fe['decision'])}) & ({n(fe['any_output'])}) & only ({n(fe['alarm_only'])}) \\\\\n\\hline\n"
+            + "\n".join(rows) + "\n\\hline\n\\end{tabular}\n")
 
 
 def tab_fpga(D: dict) -> str:
@@ -360,7 +531,14 @@ def tab_fpga(D: dict) -> str:
             ("Whole design", bu["whole_design"], "100$^\\ast$")]
     body = [f"{lab} & {n(r['lut'])} & {n(r['ff'])} & {f(r['bram_tile'], 1) if r['bram_tile'] % 1 else n(r['bram_tile'])}"
             f" & {n(r['dsp'])} & {fm} \\\\" for lab, r, fm in rows]
-    return ("% Generated by scripts/paper/make_tvlsi.py (hw/kv260/measured/vivado_2026.1_kit_v6/build_results.json).\n"
+    fp = D["fprot"]
+    body.append("\\hline\n\\multicolumn{6}{@{}l}{\\textit{Out of context, Yosys estimate (not Vivado)}$^\\ddagger$} \\\\")
+    for lab, k in (("Classifier", "classifier"), ("Duplicate and comparator", "duplicate"),
+                   (f"Classifier, {fp['selftest_windows']} windows in BRAM", "selftest255")):
+        r = fp[k]
+        body.append(f"{lab} & {n(r['lut'])} & {n(r['ff'])} & {n(sum(r['bram'].values()))} & 0 & -- \\\\")
+    return ("% Generated by scripts/paper/make_tvlsi.py (hw/kv260/measured/vivado_2026.1_kit_v6/build_results.json, "
+            "results/fpga_protection_yosys.json).\n"
             "\\begin{tabular}{@{}lrrrrr@{}}\n\\hline\n"
             "Block & LUT & FF & BRAM & DSP & MHz \\\\\n\\hline\n" + "\n".join(body) + "\n\\hline\n\\end{tabular}\n")
 
@@ -381,6 +559,8 @@ def _style(plt):
 
 
 def fig_coverage(D: dict, path: Path):
+    """(a) truth-table level: decision-relevant faults detected by the first m stored or generated vectors;
+    (b) gate level: the logic-BIST generator against the same LFSR with values drawn inside the intervals (P35)."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -388,39 +568,55 @@ def fig_coverage(D: dict, path: Path):
     cur = D["curves"]["curves"]
     G = D["gens"]["generators"]
     total = D["gens"]["faults_decision_relevant"]
-    fig, ax = plt.subplots(figsize=(3.45, 2.75))
+    fig, (ax, bx) = plt.subplots(2, 1, figsize=(3.45, 4.55), gridspec_kw={"height_ratios": [1.0, 0.82],
+                                                                          "hspace": 0.95})
     series = [
         ("Stored: coverage-selected windows", cur["coverage-selected (ours)"], BLUE, "o", "-"),
         ("Stored: random training windows", cur["random training windows"], ORANGE, "s", "-"),
         ("Stored: consecutive windows", cur["consecutive windows of one recording"], AQUA, "^", "-"),
-        ("On chip: LFSR, level maps (G2)", [(int(k), 100 * v / total) for k, v in G["G2"]["curve_detected"].items()],
+        ("LFSR, level maps (G2)", [(int(k), 100 * v / total) for k, v in G["G2"]["curve_detected"].items()],
          MAGENTA, "D", "--"),
-        ("On chip: LFSR, uniform bits (G1)", [(int(k), 100 * v / total) for k, v in G["G1"]["curve_detected"].items()],
+        ("LFSR, uniform bits (G1)", [(int(k), 100 * v / total) for k, v in G["G1"]["curve_detected"].items()],
          YELLOW, "v", "--"),
     ]
     for label, pts, col, mk, ls in series:
-        x = [p[0] for p in pts]
-        y = [p[1] for p in pts]
-        # markers evenly spaced along the curve (display space), so the series differ in grey-scale print too
-        ax.plot(x, y, color=col, ls=ls, lw=1.4, label=label, zorder=3, marker=mk, ms=3.4, markevery=0.1,
-                markeredgecolor="white", markeredgewidth=0.4)
-    ax.set_xscale("log", base=2)
-    ax.set_xlim(1, 32768)
-    ax.set_ylim(0, 102)
-    ax.set_xticks([1, 4, 16, 64, 256, 1024, 4096, 16384])
-    ax.set_xticklabels(["1", "4", "16", "64", "256", "1k", "4k", "16k"])
-    ax.set_xlabel("Number of self-test vectors")
-    ax.set_ylabel(f"Decision-relevant faults\ndetected (\\% of {total:,})".replace("\\%", "%"))
-    ax.grid(True, color=GRID, lw=0.5, zorder=0)
+        ax.plot([p[0] for p in pts], [p[1] for p in pts], color=col, ls=ls, lw=1.4, label=label, zorder=3, marker=mk,
+                ms=3.4, markevery=0.1, markeredgecolor="white", markeredgewidth=0.4)
     ax.axvline(255, color=INK2, lw=0.6, ls=":", zorder=1)
     ax.text(255 * 1.08, 4, "255", color=INK2, fontsize=6.5)
-    ax.legend(loc="upper center", bbox_to_anchor=(0.45, -0.22), ncol=2, frameon=False, handlelength=2.2,
-              columnspacing=1.0, fontsize=6.5)
+    ax.set_ylabel(f"Detected (% of {total:,})")
+    ax.set_title(f"(a) Truth-table level: {total:,} decision-relevant faults", fontsize=7.5, loc="left")
+    ax.legend(loc="upper center", bbox_to_anchor=(0.45, -0.25), ncol=2, frameon=False, handlelength=2.2,
+              columnspacing=1.0, fontsize=6.3)
+    lc = D["lcurve"]
+    nt = lc["targets"]
+    for name, label, col, mk, ls in (("G2r", "Same LFSR and intervals, value drawn inside", BLUE, "o", "-"),
+                                     ("G1", "LFSR, uniform bits (G1)", YELLOW, "v", "--"),
+                                     ("G2", "LFSR, level maps (G2), as built", MAGENTA, "D", "--")):
+        c = lc["generators"][name]["curve_detected"]
+        x = [int(k) for k in c]
+        y = [100 * v / nt for v in c.values()]
+        bx.plot(x, y, color=col, ls=ls, lw=1.4, label=label, zorder=3, marker=mk, ms=3.4,
+                markeredgecolor="white", markeredgewidth=0.4)
+    bx.set_ylabel(f"Detected (% of {nt:,})")
+    bx.set_title(f"(b) Gate level: {nt:,} decision-relevant faults (comparators, LUTs)", fontsize=7.5, loc="left")
+    bx.legend(loc="lower right", frameon=False, handlelength=2.2, fontsize=6.3)
+    for z in (ax, bx):
+        z.set_xscale("log", base=2)
+        z.set_xlim(1 if z is ax else 64, 32768)
+        z.set_ylim(0 if z is ax else 40, 102)
+        ticks = [1, 4, 16, 64, 256, 1024, 4096, 16384] if z is ax else [64, 256, 1024, 4096, 16384]
+        z.set_xticks(ticks)
+        z.set_xticklabels([str(t) if t < 1024 else f"{t // 1024}k" for t in ticks])
+        z.set_xlabel("Number of self-test vectors")
+        z.grid(True, color=GRID, lw=0.5, zorder=0)
     fig.savefig(path)
     plt.close(fig)
 
 
 def fig_schedule(D: dict, path: Path):
+    """Energy per hour at 37 C (tt) against the interval between self-tests; duplication and the bare classifier
+    are flat (no test)."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -428,36 +624,36 @@ def fig_schedule(D: dict, path: Path):
     _style(plt)
     A = D["asic"]
     H, C = A["hourly_37C_tt"], A["corners_no_wires"]
-    fig, ax = plt.subplots(figsize=(3.45, 2.2))
+    fig, ax = plt.subplots(figsize=(3.45, 2.3))
     T = np.unique(np.round(np.logspace(0, math.log10(3600), 200)).astype(int))
-    names = {"rom": ("Stored windows (ROM)", BLUE, "-"), "lbist_g2_16384_topup": ("Logic BIST 16k + 3", ORANGE, "--"),
-             "lbist_g2_4096_topup": ("Logic BIST 4k + 22", AQUA, "-."),
-             "lbist_g2_32768": ("Logic BIST 32k", MAGENTA, ":")}
-    for key in ("rom", "lbist_g2_16384_topup", "lbist_g2_4096_topup"):
+
+    def curve(leak, dyn, test, every, once):
+        e = 3600 * leak + 3600 * dyn + (3600 / T) * test        # summarise_asic.hourly()
+        assert abs(e[-1] - once) / once < 1e-9 and abs(e[0] - every) / every < 1e-9
+        return e
+
+    lines = []
+    for key, label, col, ls in (("rom_gatedec", "Stored, gate-level selected", BLUE, "-"),
+                                ("rom_gate_p4", "Stored, gate level + alarm", AQUA, "-."),):
+        e = D[key]["energy"]["tt_37C"]
+        lines.append((label, col, ls, curve(e["leakage_w"], e["dynamic_energy_per_decision_j"], e["self_test_dynamic_j"],
+                                            e["per_hour_test_after_every_decision_j"], e["per_hour_1_test_j"])))
+    for key, label, col, ls in (("lbist_g2_16384_topup", "Logic BIST 16k", ORANGE, "--"),):
         h = H[key]
-        dyn = C[key]["tt_37C_interpolated"]["dynamic_energy_per_decision_j"]
-        # same formula as summarise_asic.hourly(): leakage once over the hour + 3,600 decisions + 3,600/T self-tests
-        base = 3600 * h["leakage_w"] + 3600 * dyn
-        assert h["fits_between_decisions"]
-        t = T
-        e = base + (3600 / t) * h["self_test_dynamic_j"]
-        lab, col, ls = names[key]
-        ax.plot(t, e * 1e6, color=col, ls=ls, lw=1.4, label=lab, zorder=3)
-        # check the end points against the summary
-        assert abs(e[-1] - h["per_hour_1_test_j"]) / h["per_hour_1_test_j"] < 1e-9
-        if h["fits_between_decisions"]:
-            assert abs(e[0] - h["per_hour_test_after_every_decision_j"]) / h["per_hour_test_after_every_decision_j"] < 1e-9
+        lines.append((label, col, ls, curve(h["leakage_w"], C[key]["tt_37C_interpolated"]["dynamic_energy_per_decision_j"],
+                                            h["self_test_dynamic_j"], h["per_hour_test_after_every_decision_j"],
+                                            h["per_hour_1_test_j"])))
+    for label, col, ls, e in lines:
+        ax.plot(T, e * 1e6, color=col, ls=ls, lw=1.4, label=label, zorder=3)
+    dup = D["dup"]["energy"]["hourly_37C_tt"]["per_hour_j"] * 1e6
+    ax.axhline(dup, color=MAGENTA, lw=1.4, zorder=3, label="Duplication (no test)")
     cls = H["classifier"]["no_test_j"] * 1e6
     ax.axhline(cls, color=INK2, lw=0.8, ls=(0, (1, 1)), zorder=2)
-    ax.text(1.1, cls * 0.80, "classifier, no self-test", color=INK2, fontsize=6.5, va="top")
-    for key in ("lbist_g2_16384_topup",):
-        x = A["schedule_crossover_s"][key]["tt"]
-        ax.axvline(x, color=INK2, lw=0.6, ls=":", zorder=1)
-        ax.text(x * 1.08, 2000, f"{x:.0f} s", color=INK2, fontsize=6.5)
+    ax.text(1.1, cls * 0.82, "classifier, unprotected", color=INK2, fontsize=6.5, va="top")
     ax.set_xscale("log")
     ax.set_yscale("log")
     ax.set_xlim(1, 3600)
-    ax.set_ylim(40, 4000)
+    ax.set_ylim(50, 2000)
     ax.set_xticks([1, 10, 60, 600, 3600])
     ax.set_xticklabels(["1 s", "10 s", "1 min", "10 min", "1 h"])
     ax.set_yticks([50, 100, 200, 500, 1000, 2000])
@@ -465,7 +661,7 @@ def fig_schedule(D: dict, path: Path):
     ax.set_xlabel("Interval between self-tests")
     ax.set_ylabel("Energy per hour (µJ), 37 °C, tt")
     ax.grid(True, which="major", color=GRID, lw=0.5, zorder=0)
-    ax.legend(loc="upper right", frameon=False, handlelength=2.4, borderaxespad=0.2)
+    ax.legend(loc="upper right", frameon=False, handlelength=2.4, borderaxespad=0.2, fontsize=6.3)
     fig.savefig(path)
     plt.close(fig)
 
@@ -498,9 +694,7 @@ def fig_arch(D: dict, path: Path):
     nf, nc, nl = len(th["features"]), len(th["input_bits"]), len(mp["layers"][0]["inputs"])
     k = len(mp["layers"][0]["inputs"][0])
     nsel = D["fault"]["selected_bist"]["vectors"]
-    H = D["asic"]["hourly_37C_tt"]
-    rom_ms = H["rom"]["self_test_duration_s"] * 1e3
-    mid_s = H["lbist_g2_16384_topup"]["self_test_duration_s"]
+    ngd = D["rom_gatedec"]["rom"]["windows"]
     # datapath (top row)
     box(0.5, 20, 11, 7.5, f"Integer\nfront end\n{nf} features/s")
     box(15, 20, 6, 7.5, "MUX")
@@ -511,18 +705,17 @@ def fig_arch(D: dict, path: Path):
     box(87.5, 20, 12, 7.5, "Response\ncheck", fill="#fdeee8")
     for x0, x1 in ((11.5, 15), (21, 24.5), (37.5, 40.5), (53.5, 56.5), (69.5, 72.5), (84.5, 87.5)):
         arrow(x0, 23.75, x1, 23.75)
-    ax.text(47, 28.9, "classifier under test (fault model: truth-table bits, comparator and LUT outputs)",
+    ax.text(47, 28.9, "classifier: truth-table faults on the FPGA, stuck-at faults on the standard cells",
             ha="center", fontsize=6.5, color=INK2)
-    # self-test (a): stored windows
-    box(0.5, 9.5, 28, 7.5, f"(a) Stored windows (ROM): {nsel}\ncoverage-selected training windows\n"
-        "+ expected score, decision, alarm", fill="#fdeee8", size=6.5)
-    # self-test (b): logic BIST
-    box(32, 9.5, 36, 7.5, f"(b) Logic BIST: {G['lfsr']['bits']}-bit LFSR $\\rightarrow$ phase shifter $\\rightarrow$\nlevel maps "
-        "(3 bits per feature, valid thermometer\ncodes) + a few stored top-up windows", fill="#fdeee8", size=6.6)
-    box(71.5, 9.5, 28, 7.5, f"(a) compare every vector, count errors\n(b) {G['misr']['bits']}-bit MISR, one golden signature\n"
-        "$\\rightarrow$ pass / fail after each test", fill="#fdeee8", size=6.5)
+    # (a) stored windows, (b) logic BIST, (c) duplication
+    box(0.5, 9.5, 30, 7.5, f"(a) Stored training windows: {nsel} (FPGA),\n{ngd} (standard cells); compare score,\n"
+        "decision and alarm of every window", fill="#fdeee8", size=6.4)
+    box(34, 9.5, 31, 7.5, f"(b) Logic BIST: {G['lfsr']['bits']}-bit LFSR, phase shifter,\none value per threshold interval, "
+        f"\na few stored windows; {G['misr']['bits']}-bit MISR", fill="#fdeee8", size=6.4)
+    box(68.5, 9.5, 31, 7.5, "(c) Duplication: a second classifier\non the same inputs; comparator raises\n"
+        "an error in the next cycle", fill="#fdeee8", size=6.4)
     arrow(14, 17.0, 16.5, 20)
-    arrow(50, 17.0, 20.5, 20)
+    arrow(49.5, 17.0, 20.5, 20)
     arrow(93.5, 20, 88, 17.0)
     fig.savefig(path)
     plt.close(fig)
@@ -536,8 +729,7 @@ def main() -> int:
     files = {
         GEN / "numbers.tex": numbers_tex(numbers(D)),
         GEN / "tab_faults.tex": tab_faults(D),
-        GEN / "tab_designs.tex": tab_designs(D),
-        GEN / "tab_schedules.tex": tab_schedules(D),
+        GEN / "tab_protection.tex": tab_protection(D),
         GEN / "tab_fpga.tex": tab_fpga(D),
     }
     if a.check:

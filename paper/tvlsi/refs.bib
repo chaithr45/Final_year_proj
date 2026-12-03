@@ -193,3 +193,77 @@
   title  = {{LibreLane}: An infrastructure library for {ASIC} physical implementation flows},
   howpublished = {\url{https://github.com/librelane/librelane}}
 }
+% ---- added 3 Dec 2026 (decision P36): FPGA BIST, weighted random patterns, in-field stored patterns, concurrent
+% error detection, fault tolerance of weightless and LUT networks, standards. Checked against Crossref / arXiv records;
+% search terms in docs/RELATED_WORK.md, section 3.
+@article{Abramovici2001,
+  author  = {Abramovici, Miron and Stroud, Charles E.},
+  title   = {{BIST}-based test and diagnosis of {FPGA} logic blocks},
+  journal = {IEEE Trans. Very Large Scale Integr. (VLSI) Syst.}, year = {2001}, volume = {9}, number = {1},
+  pages   = {159--172}, doi = {10.1109/92.920830}
+}
+@article{Abramovici2004,
+  author  = {Abramovici, Miron and Stroud, Charles E. and Emmert, John M.},
+  title   = {Online {BIST} and {BIST}-based diagnosis of {FPGA} logic blocks},
+  journal = {IEEE Trans. Very Large Scale Integr. (VLSI) Syst.}, year = {2004}, volume = {12}, number = {12},
+  pages   = {1284--1294}, doi = {10.1109/TVLSI.2004.837989}
+}
+@inproceedings{Stroud1996,
+  author    = {Stroud, Charles and Konala, Srinivasa and Chen, Ping and Abramovici, Miron},
+  title     = {Built-in self-test of logic blocks in {FPGAs} ({Finally}, a free lunch: {BIST} without overhead!)},
+  booktitle = {Proc. 14th IEEE VLSI Test Symp. (VTS)}, year = {1996}, doi = {10.1109/VTEST.1996.510883}
+}
+@inproceedings{Wunderlich1987,
+  author    = {Wunderlich, Hans-Joachim},
+  title     = {On computing optimized input probabilities for random tests},
+  booktitle = {Proc. 24th ACM/IEEE Design Automation Conf. (DAC)}, year = {1987}, pages = {392--398},
+  doi       = {10.1145/37888.37947}
+}
+@inproceedings{Wunderlich1988,
+  author    = {Wunderlich, Hans-Joachim},
+  title     = {Multiple distributions for biased random test patterns},
+  booktitle = {Proc. Int. Test Conf. (ITC)}, year = {1988}, pages = {236--244}, doi = {10.1109/TEST.1988.207808}
+}
+@inproceedings{Kochte2009,
+  author    = {Kochte, Michael A. and Zoellin, Christian G. and Wunderlich, Hans-Joachim},
+  title     = {Concurrent self-test with partially specified patterns for low test latency and overhead},
+  booktitle = {Proc. 14th IEEE European Test Symp. (ETS)}, year = {2009}, pages = {53--58}, doi = {10.1109/ETS.2009.26}
+}
+@inproceedings{Li2008CASP,
+  author    = {Li, Yanjing and Makar, Samy and Mitra, Subhasish},
+  title     = {{CASP}: Concurrent autonomous chip self-test using stored test patterns},
+  booktitle = {Proc. Design, Automation and Test in Europe (DATE)}, year = {2008}, pages = {885--890},
+  doi       = {10.1109/DATE.2008.4484786}
+}
+@inproceedings{Mitra2000,
+  author    = {Mitra, Subhasish and McCluskey, Edward J.},
+  title     = {Which concurrent error detection scheme to choose?},
+  booktitle = {Proc. Int. Test Conf. (ITC)}, year = {2000}, pages = {985--994}, doi = {10.1109/TEST.2000.894311}
+}
+@article{Psarakis2010,
+  author  = {Psarakis, Mihalis and Gizopoulos, Dimitris and Sanchez, Ernesto and Sonza Reorda, Matteo},
+  title   = {Microprocessor software-based self-testing},
+  journal = {IEEE Des. Test Comput.}, year = {2010}, volume = {27}, number = {3}, pages = {4--19},
+  doi     = {10.1109/MDT.2010.5}
+}
+@inproceedings{John2023,
+  author    = {John, Lizy K. and Fran{\c{c}}a, Felipe M. G. and Mitra, Subhasish and Susskind, Zachary and Lima, Priscila M. V. and Miranda, Igor D. S. and John, Eugene B. and Dutra, Diego L. C. and Breternitz, Mauricio},
+  title     = {Dendrite-inspired computing to improve resilience of neural networks to faults in emerging memory technologies},
+  booktitle = {Proc. IEEE Int. Conf. Rebooting Computing (ICRC)}, year = {2023}, pages = {1--5},
+  doi       = {10.1109/ICRC60800.2023.10386729}
+}
+@misc{Bacellar2026,
+  author       = {Bacellar, Alan T. L. and Chemudupati, Sathvik and Nag, Shashank and Seigler, Allison and Lima, Priscila M. V. and Fran{\c{c}}a, Felipe M. G. and John, Lizy K.},
+  title        = {From arithmetic to logic: The resilience of logic and lookup-based neural networks under parameter bit-flips},
+  howpublished = {arXiv:2603.22770 [cs.LG]}, year = {2026}, note = {Preprint}
+}
+@misc{IEC60601,
+  author       = {{International Electrotechnical Commission}},
+  title        = {Medical electrical equipment -- {Part} 1: General requirements for basic safety and essential performance},
+  howpublished = {IEC 60601-1:2005+AMD1:2012+AMD2:2020}, year = {2020}
+}
+@misc{ISO26262,
+  author       = {{International Organization for Standardization}},
+  title        = {Road vehicles -- Functional safety -- {Part} 1: Vocabulary},
+  howpublished = {ISO 26262-1:2018}, year = {2018}
+}

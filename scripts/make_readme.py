@@ -24,6 +24,12 @@ SRC = {
     "gen": "results/asic/bist_generators.json",
     "faults": "results/tables/fault_analysis.json",
     "faultsim": "results/asic/fault_sim_rtl.json",
+    "gate": "results/asic/gate_faults.json",
+    "dup": "results/asic/dup_baseline.json",
+    "rom_gatedec": "results/asic/rom_gatedec.json",
+    "rom_gate_p4": "results/asic/rom_gate_p4.json",
+    "m6": "results/runs/20261108-194022_n4_distill_final_s0/final_metrics.json",
+    "export": "export/n4_distill_s0/manifest.json",
 }
 
 
@@ -52,11 +58,16 @@ def rows():
     out = []
     test = {r["name"]: r for r in load("test")}
     m, g = test["n4_distill"], test["lgbm"]
+    seed = str(load("export")["seed"])
+    hw = load("m6")["seeds"][seed]["best_f1"]["szcore_mean_over_subjects"]
     out.append(("Seizure detection, 29 held-out patients (5 seeds, scored once)",
                 f"event-F1 {m['f1']['mean']:.3f} ± {m['f1']['std']:.3f}; sensitivity {100 * m['sens']['mean']:.1f} %; "
                 f"{m['fp']['mean']:.1f} false alarms per 24 h (SzCORE event scoring); "
-                f"dataset-paper scoring: sensitivity {100 * m['paper_sens']:.1f} % at {m['paper_fa_h']:.2f} false alarms per hour",
-                "measured (software model, bit-exact with the hardware)", link("test", "final_test")))
+                f"dataset-paper scoring: sensitivity {100 * m['paper_sens']:.1f} % at {m['paper_fa_h']:.2f} false alarms per hour. "
+                f"The hardware implements seed {seed}: event-F1 {hw['f1']:.3f}, sensitivity {100 * hw['sensitivity']:.1f} %, "
+                f"{hw['fp_per_24h']:.1f} false alarms per 24 h",
+                "measured (software); the hardware model is the seed-0 export", link("test", "final_test") + ", "
+                + link("m6", "final_metrics (seed 0)")))
     out.append(("Reference without the hardware constraint: LightGBM on the same features",
                 f"event-F1 {g['f1']['mean']:.3f} ± {g['f1']['std']:.3f} (paired Wilcoxon over patients against the "
                 f"final model: p = {m['vs_lgbm']['p']:.3f}); an estimated {g['luts']:,.0f} LUTs as a tree circuit",
@@ -93,7 +104,8 @@ def rows():
                 f"{d9['detected']:,} of the {d9['faults']:,} ({d9['detected_pct']:.0f} %) and all "
                 f"{fc['detected_observable']['faults']:,} faults that change any output; hardware and fault simulation "
                 f"disagreed on {fc['hw_sw_mismatches']} faults. The {sel['vectors']} selected windows alone detect "
-                f"{sel['detects_observable_pct']:.0f} % in simulation; the SKY130 designs store only these",
+                f"{sel['detects_observable_pct']:.0f} % in simulation (truth-table faults; for the gate-level faults of the "
+                f"SKY130 netlist see below)",
                 "measured (board fault-injection campaign); simulated", link("board", "kv260_results_full") + ", "
                 + link("faults", "fault_analysis")))
     a = load("asic")
@@ -105,62 +117,80 @@ def rows():
                 f"second, clock gated: {eng(t37['per_decision_1_per_s_gated_j'], 'J')} at 37 °C",
                 "estimated (synthesis and gate-level simulation)", link("asic", "summary_sky130")))
 
-    fs = (load("faultsim") or {}).get("designs", {})
-    hr = a.get("hourly_37C_tt", {})
+    # gate level (decisions P30-P36): every collapsed stuck-at fault on every training window; each protection's
+    # coverage measured on its own synthesised design. Post-synthesis estimates, no wires; place and route pending.
+    g = load("gate")
+    td = g["training_data"]
+    fe, cv = td["faults_by_effect"], td["coverage"]
+    out.append(("Gate-level faults of the SKY130 classifier (single stuck-at on every cell pin except clocks)",
+                f"{g['faults_uncollapsed']:,} faults, {g['faults_collapsed']:,} after collapsing ({g['redundant_full_scan']} "
+                f"proven redundant). Simulated on all {td['windows']:,} training windows ({td['recordings']:,} recordings): "
+                f"{fe['any_output']:,} change an output, {fe['decision']:,} a decision, {fe['alarm_only']} only the alarm; "
+                f"{td['faults_without_effect']:,} never act on the data",
+                "simulated (gate level; checked against Icarus Verilog with the PDK cell models)", link("gate", "gate_faults")))
+    hr = a["hourly_37C_tt"]
 
-    def coverage(name):
-        """Measured coverage (RTL fault simulation) or None; only results whose cross-checks agree are used."""
-        r = fs.get(name)
-        if not r or not (r["fault_free_run"]["ok"] and r["cross_check_python_model"]["disagree"] == 0
-                         and r["cross_check_plain_rtl_iverilog"]["agree"] == r["cross_check_plain_rtl_iverilog"]["faults"]):
-            return None
-        d, al = r["decision_relevant"], r["all"]
-        return f"detects {d['detected']:,} of {d['of']:,} decision-relevant faults and {al['detected']:,} of {al['of']:,} in all,"
+    def cov(c):
+        return (f"detects {c['decision']['detected']:,} of {fe['decision']:,} decision-relevant and "
+                f"{c['any_output']['detected']:,} of {fe['any_output']:,} output-relevant faults "
+                f"({c['alarm_only']['detected']} of {fe['alarm_only']} alarm-only)")
 
-    def selftest_row(label, key, cov_key, area_um2, stored_note, cov_note):
-        cov = coverage(cov_key)
-        h = hr.get(key)
-        txt = f"{area_um2:,.0f} µm²{stored_note}; " + (cov + cov_note if cov else "coverage not measured yet")
-        if h:
-            every = h["per_hour_test_after_every_decision_j"]
-            txt += (f"; leakage {eng(h['leakage_w'], 'W')} at 37 °C; one self-test {dur(h['self_test_duration_s'])}, "
-                    f"{eng(h['self_test_dynamic_j'], 'J')}; energy per hour at 37 °C with one decision per second: "
-                    + (f"{eng(every, 'J')} with a self-test after every decision (worst-case fault latency "
-                       f"{h['fault_latency_after_every_decision_s']:.3f} s)" if every is not None else
-                       "a self-test after every decision does not fit in the second")
-                    + f", {eng(h['per_hour_1_test_j'], 'J')} with one self-test per hour (fault latency up to one hour)")
-        out.append((label, txt, "estimated" + ("; coverage from RTL fault simulation, not the board" if cov else ""),
-                    link("asic", "summary_sky130") + (", " + link("faultsim", "fault_sim_rtl") if cov else "")))
+    def energy(every, once, lat):
+        return (f"energy per hour at 37 °C, one decision per second: "
+                + (f"{eng(every, 'J')} with a self-test after every decision (worst-case fault latency {lat:.3f} s), "
+                   if every is not None else "a self-test after every decision does not fit in the second, ")
+                + f"{eng(once, 'J')} with one self-test per hour")
 
-    s8 = load("board")["steps"]["8_fault_campaign"]
-    selftest_row("SKY130, classifier with the 255-window stored self-test (ROM): the headline design", "rom", "rom",
-                 ar["rom_design_total_um2"],
-                 f" (the stored windows are {100 * ar['rom_vectors_um2'] / ar['rom_design_total_um2']:.0f} %)",
-                 f" in RTL fault simulation (the same stored-window self-test, with {s8['bist_vectors']:,} windows, "
-                 f"detected {s8['detected_decision_9']['detected']:,} of {s8['detected_decision_9']['faults']:,} on the board)")
-    lb = load("lbist")
-    if lb:
-        for name, r in sorted(lb["configs"].items(), key=lambda kv: -kv[1]["info"]["generated_vectors"]):
-            i = r["info"]
-            stored = f" + {i['stored_windows']} stored windows" if i["stored_windows"] else ""
-            role = ": the second contribution, placed and routed" if f"lbist_{name}" == a.get("headline", {}).get("second") else ""
-            selftest_row(f"SKY130, classifier with logic BIST ({i['generated_vectors']:,} LFSR vectors{stored}){role}",
-                         f"lbist_{name}", name, r["area"]["total_um2"], "",
-                         " in RTL fault simulation (not on the board; faults inside the self-test logic are not simulated)")
-    hd, xo = a.get("headline"), a.get("schedule_crossover_s", {})
-    if hd and hd["design"] in hr and hd["second"] in hr:
-        h, sc = hr[hd["design"]], hr[hd["second"]]
-        lbs = sorted(xo, key=lambda k: xo[k]["tt"])
-        out.append(("SKY130 self-test schedule (decision P26; 37 °C, typical corner, one decision per second)",
-                    f"headline: the ROM design with a self-test after every decision, worst-case fault latency "
-                    f"{h['fault_latency_after_every_decision_s']:.3f} s, {eng(h['per_hour_test_after_every_decision_j'], 'J')} "
-                    f"per hour. Second: logic BIST `{hd['second'].removeprefix('lbist_')}`, the same decision-relevant "
-                    f"coverage with {100 * hd['second_area_saving']:.0f} % less area and "
-                    f"{eng(sc['per_hour_1_test_j'], 'J')} per hour with one self-test per hour (ROM design "
-                    f"{eng(h['per_hour_1_test_j'], 'J')}; fault latency up to one hour). Logic BIST uses less energy than "
-                    "the ROM design when the self-test runs less often than once every "
-                    + ", ".join(f"{xo[k]['tt']:.2g} s (`{k.removeprefix('lbist_')}`)" for k in lbs),
-                    "estimated", link("asic", "summary_sky130")))
+    st = "estimated (post-synthesis, no wires); coverage from gate-level fault simulation"
+    du = load("dup")
+    dh = du["energy"]["hourly_37C_tt"]
+    out.append(("SKY130, duplication and comparison (two classifiers, comparator on output-valid, score, decision, alarm)",
+                f"{du['synthesis']['area_um2']['total']:,.0f} µm²; {cov(cv['duplication'])}, concurrently; leakage "
+                f"{eng(dh['leakage_w'], 'W')} at 37 °C; {eng(dh['per_hour_j'], 'J')} per hour (no test)",
+                st, link("dup", "dup_baseline") + ", " + link("gate", "gate_faults")))
+    for key, label in (("rom_gatedec", "stored self-test, windows selected at gate level"),
+                       ("rom_gate_p4", "stored self-test, gate-level and alarm windows, one window per 4 cycles")):
+        v = load(key)
+        e = v["energy"]["tt_37C"]
+        out.append((f"SKY130, {label} ({v['rom']['windows']} windows)",
+                    f"{v['synthesis']['area_um2']['total']:,.0f} µm²; {cov(v['gate_level_faults']['coverage'])}; "
+                    f"one self-test {v['gate_level_faults']['cycles_to_done']} cycles, {dur(e['self_test_duration_s'])}; "
+                    + energy(e["per_hour_test_after_every_decision_j"], e["per_hour_1_test_j"],
+                             e["fault_latency_after_every_decision_s"]),
+                    st, link(key) + ", " + link("gate", "gate_faults")))
+    h = hr["rom"]
+    out.append(("SKY130, stored self-test with the 255 truth-table windows of the board",
+                f"{ar['rom_design_total_um2']:,.0f} µm²; {cov(cv['rom'])}; "
+                + energy(h["per_hour_test_after_every_decision_j"], h["per_hour_1_test_j"],
+                         h["fault_latency_after_every_decision_s"]),
+                st, link("asic", "summary_sky130") + ", " + link("gate", "gate_faults")))
+    for cfg, gk in (("g2_4096_topup", "lbist_4k"), ("g2_16384_topup", "lbist_16k"), ("g2_32768", "lbist_32k")):
+        c, h = a["lbist_configs"][cfg], hr[f"lbist_{cfg}"]
+        stored = f" + {c['stored']} stored windows" if c["stored"] else ""
+        every = h["per_hour_test_after_every_decision_j"] if h["fits_between_decisions"] else None
+        out.append((f"SKY130, logic BIST ({c['generated']:,} LFSR vectors{stored})",
+                    f"{a['lbist_area_post_synthesis'][cfg]['total_um2']:,.0f} µm²; at truth-table level detects "
+                    f"{c['decision_relevant']['pct']:.0f} % of the decision-relevant faults, at gate level "
+                    f"{cv[gk]['decision']['pct']:.1f} %; " + energy(every, h["per_hour_1_test_j"],
+                                                                     h["fault_latency_after_every_decision_s"]),
+                    st, link("asic", "summary_sky130") + ", " + link("gate", "gate_faults")))
+    at = g["atpg"]
+    out.append(("SKY130, full-scan ATPG (manufacturing test, for reference)",
+                f"{at['patterns']} patterns, {at['scan_cycles_one_chain']:,} cycles with one scan chain, scan flip-flops "
+                f"+{at['scan_flop_area_um2']['added_by_scan_flops']:,.0f} µm²; detects all {at['faults_detected']:,} "
+                f"testable faults",
+                "simulated (own SAT-based ATPG)", link("gate", "gate_faults")))
+    gd = load("rom_gatedec")
+    ge = gd["energy"]["tt_37C"]
+    assert dh["per_hour_j"] < ge["per_hour_test_after_every_decision_j"]
+    assert du["synthesis"]["area_um2"]["total"] < gd["synthesis"]["area_um2"]["total"]
+    out.append(("Which protection in standard cells (decision P36; 37 °C, typical corner)",
+                f"duplication beats the self-test after every decision on area "
+                f"({du['synthesis']['area_um2']['total']:,.0f} against {gd['synthesis']['area_um2']['total']:,.0f} µm²), "
+                f"energy ({eng(dh['per_hour_j'], 'J')} against {eng(ge['per_hour_test_after_every_decision_j'], 'J')} per "
+                f"hour), latency (no decision reported unflagged) and coverage. On the FPGA the choice is open until the "
+                f"Vivado out-of-context runs of `hw/kv260/ooc/` exist",
+                "estimated", link("dup", "dup_baseline") + ", " + link("rom_gatedec")))
     return out
 
 

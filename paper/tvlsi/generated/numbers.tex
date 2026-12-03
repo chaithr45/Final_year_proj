@@ -19,6 +19,12 @@
 \newcommand{\AreaSTLbig}{10{,}405}
 \newcommand{\AreaSTLmid}{11{,}047}
 \newcommand{\AreaSTLsmall}{20{,}234}
+\newcommand{\AtpgCycles}{176{,}927}
+\newcommand{\AtpgDetected}{8{,}229}
+\newcommand{\AtpgPatterns}{387}
+\newcommand{\AtpgRandom}{4{,}096}
+\newcommand{\AtpgScanArea}{2{,}846}
+\newcommand{\AtpgTestS}{5.4}
 \newcommand{\BreakFFLbig}{1.1}
 \newcommand{\BreakFFLmid}{0.56}
 \newcommand{\BreakFFLsmall}{0.21}
@@ -44,6 +50,7 @@
 \newcommand{\ClsDynDec}{80.1\,pJ}
 \newcommand{\ClsHour}{73.1\,\textmu J}
 \newcommand{\ClsLeak}{20.2\,nW}
+\newcommand{\ClsPerDec}{20.3\,nJ}
 \newcommand{\ConsecAlarmPct}{58.9}
 \newcommand{\ConsecPct}{50.7}
 \newcommand{\ConsecTTPct}{43.6}
@@ -60,6 +67,15 @@
 \newcommand{\CyclesLsmall}{4{,}124}
 \newcommand{\DecThr}{9}
 \newcommand{\Detectable}{3{,}156}
+\newcommand{\DupArea}{39{,}952}
+\newcommand{\DupAreaMm}{0.040}
+\newcommand{\DupCmpArea}{131}
+\newcommand{\DupCmpCells}{17}
+\newcommand{\DupHour}{147\,\textmu J}
+\newcommand{\DupLeak}{40.6\,nW}
+\newcommand{\DupOverCls}{2.01}
+\newcommand{\DupPerDec}{40.8\,nJ}
+\newcommand{\DupWindows}{3{,}822}
 \newcommand{\FaultsAlarm}{2{,}063}
 \newcommand{\FaultsAll}{3{,}592}
 \newcommand{\FaultsComp}{292}
@@ -68,19 +84,123 @@
 \newcommand{\FaultsLut}{100}
 \newcommand{\FaultsObs}{3{,}142}
 \newcommand{\FaultsTT}{3{,}200}
+\newcommand{\FpClsFF}{454}
+\newcommand{\FpClsLut}{405}
+\newcommand{\FpDupFF}{909}
+\newcommand{\FpDupLut}{810}
+\newcommand{\FpStBram}{5}
+\newcommand{\FpStFF}{502}
+\newcommand{\FpStLut}{794}
+\newcommand{\FpStWindows}{255}
 \newcommand{\FpgaCycles}{1{,}028}
 \newcommand{\FpgaLatency}{3}
 \newcommand{\FpgaMHz}{100}
 \newcommand{\FpgaTestUs}{10.3}
 \newcommand{\FpgaVectors}{1{,}024}
+\newcommand{\GAlarm}{6{,}716}
+\newcommand{\GAlarmOnly}{112}
+\newcommand{\GAll}{14{,}928}
+\newcommand{\GColl}{8{,}427}
+\newcommand{\GDec}{7{,}089}
+\newcommand{\GFlops}{455}
+\newcommand{\GGates}{1{,}788}
+\newcommand{\GNoEffect}{1{,}018}
+\newcommand{\GNoEffectTestable}{820}
+\newcommand{\GObs}{7{,}409}
+\newcommand{\GRecordings}{2{,}072}
+\newcommand{\GRedundant}{198}
+\newcommand{\GScore}{7{,}268}
+\newcommand{\GTestable}{8{,}229}
+\newcommand{\GValid}{15}
+\newcommand{\GallAlarmOnly}{88}
+\newcommand{\GallArea}{67{,}605}
+\newcommand{\GallAreaMm}{0.068}
+\newcommand{\GallCycles}{236}
+\newcommand{\GallDec}{7{,}089}
+\newcommand{\GallHourEvery}{291\,\textmu J}
+\newcommand{\GallHourOnce}{229\,\textmu J}
+\newcommand{\GallLatency}{1.007}
+\newcommand{\GallLeak}{63.5\,nW}
+\newcommand{\GallObs}{7{,}385}
+\newcommand{\GallPerDec}{80.7\,nJ}
+\newcommand{\GallRomArea}{40{,}705}
+\newcommand{\GallTestE}{17.0\,nJ}
+\newcommand{\GallTestMs}{7.1}
+\newcommand{\GallWindows}{225}
 \newcommand{\GateRecordings}{2}
 \newcommand{\GateWindows}{3{,}822}
+\newcommand{\GdecAlarmOnly}{8}
+\newcommand{\GdecArea}{53{,}598}
+\newcommand{\GdecAreaMm}{0.054}
+\newcommand{\GdecCycles}{137}
+\newcommand{\GdecDec}{7{,}089}
+\newcommand{\GdecHourEvery}{227\,\textmu J}
+\newcommand{\GdecHourOnce}{194\,\textmu J}
+\newcommand{\GdecLatency}{1.004}
+\newcommand{\GdecLeak}{53.8\,nW}
+\newcommand{\GdecObs}{7{,}244}
+\newcommand{\GdecOverCls}{2.69}
+\newcommand{\GdecPerDec}{63.1\,nJ}
+\newcommand{\GdecRomArea}{26{,}802}
+\newcommand{\GdecTestE}{9.16\,nJ}
+\newcommand{\GdecTestMs}{4.1}
+\newcommand{\GdecWindows}{126}
 \newcommand{\GenLbig}{32{,}768}
 \newcommand{\GenLmid}{16{,}384}
 \newcommand{\GenLsmall}{4{,}096}
+\newcommand{\GpaceAlarmOnly}{112}
+\newcommand{\GpaceArea}{66{,}526}
+\newcommand{\GpaceAreaMm}{0.067}
+\newcommand{\GpaceCycles}{908}
+\newcommand{\GpaceCyclesPerWindow}{4}
+\newcommand{\GpaceDec}{7{,}089}
+\newcommand{\GpaceHourEvery}{378\,\textmu J}
+\newcommand{\GpaceHourOnce}{233\,\textmu J}
+\newcommand{\GpaceLatency}{1.028}
+\newcommand{\GpaceLeak}{64.4\,nW}
+\newcommand{\GpaceObs}{7{,}409}
+\newcommand{\GpacePerDec}{105\,nJ}
+\newcommand{\GpaceRomArea}{39{,}513}
+\newcommand{\GpaceTestE}{40.5\,nJ}
+\newcommand{\GpaceTestMs}{27.6}
+\newcommand{\GpaceWindows}{225}
+\newcommand{\GselAlarmTargets}{112}
+\newcommand{\GselMaxCand}{4{,}096}
+\newcommand{\GselOutside}{10}
+\newcommand{\GselPool}{1{,}412{,}340}
+\newcommand{\GselPoolM}{1.41}
+\newcommand{\GselSegWindows}{62}
+\newcommand{\GselSegments}{2}
+\newcommand{\GselStageA}{6{,}122}
+\newcommand{\GselStageB}{967}
+\newcommand{\GselWinA}{122}
+\newcommand{\GselWinB}{4}
+\newcommand{\GselWinOther}{37}
+\newcommand{\HwFAday}{1.4}
+\newcommand{\HwFone}{0.237}
+\newcommand{\HwSeed}{0}
+\newcommand{\HwSens}{32.8}
+\newcommand{\LbigGateAlarmOnly}{4}
+\newcommand{\LbigGateCycles}{32{,}778}
+\newcommand{\LbigGateDec}{5{,}938}
+\newcommand{\LbigGateDecPct}{83.8}
+\newcommand{\LbigGateObs}{6{,}062}
 \newcommand{\LbigHourOnce}{118\,\textmu J}
 \newcommand{\LbigTestS}{1.0002}
+\newcommand{\LcGoneMax}{6{,}114}
+\newcommand{\LcGtwoAtFk}{4{,}964}
+\newcommand{\LcGtwoMax}{4{,}972}
+\newcommand{\LcGtworMax}{6{,}117}
+\newcommand{\LcTargets}{6{,}122}
+\newcommand{\LcValuesMax}{8}
+\newcommand{\LcValuesMedian}{5}
+\newcommand{\LcVectors}{32{,}768}
 \newcommand{\LfsrBits}{64}
+\newcommand{\LmidGateAlarmOnly}{4}
+\newcommand{\LmidGateCycles}{16{,}397}
+\newcommand{\LmidGateDec}{6{,}114}
+\newcommand{\LmidGateDecPct}{86.2}
+\newcommand{\LmidGateObs}{6{,}238}
 \newcommand{\LmidHourEvery}{2.80\,mJ}
 \newcommand{\LmidHourOnce}{120\,\textmu J}
 \newcommand{\LmidLatencyEvery}{1.500}
@@ -88,6 +208,11 @@
 \newcommand{\LmidLeak}{33.1\,nW}
 \newcommand{\LmidTestE}{745\,nJ}
 \newcommand{\LmidTestMs}{500}
+\newcommand{\LsmallGateAlarmOnly}{4}
+\newcommand{\LsmallGateCycles}{4{,}128}
+\newcommand{\LsmallGateDec}{6{,}471}
+\newcommand{\LsmallGateDecPct}{91.3}
+\newcommand{\LsmallGateObs}{6{,}595}
 \newcommand{\LsmallHourEvery}{976\,\textmu J}
 \newcommand{\LutK}{6}
 \newcommand{\MaxThr}{7}
@@ -97,8 +222,10 @@
 \newcommand{\NComp}{146}
 \newcommand{\NFeat}{38}
 \newcommand{\NFeatBits}{387}
+\newcommand{\NFeatBitsArt}{389}
 \newcommand{\NLut}{50}
 \newcommand{\NLutHalf}{25}
+\newcommand{\NSeeds}{5}
 \newcommand{\NandCls}{5{,}304}
 \newcommand{\NeverAddr}{450}
 \newcommand{\NeverAddrPct}{14}
@@ -109,6 +236,23 @@
 \newcommand{\OocFF}{454}
 \newcommand{\OocFmax}{468}
 \newcommand{\OocLut}{398}
+\newcommand{\RalarmAlarmOnly}{88}
+\newcommand{\RalarmArea}{76{,}990}
+\newcommand{\RalarmAreaMm}{0.077}
+\newcommand{\RalarmCycles}{328}
+\newcommand{\RalarmDec}{6{,}954}
+\newcommand{\RalarmExpAlarms}{15}
+\newcommand{\RalarmHourEvery}{361\,\textmu J}
+\newcommand{\RalarmHourOnce}{269\,\textmu J}
+\newcommand{\RalarmLatency}{1.010}
+\newcommand{\RalarmLeak}{74.4\,nW}
+\newcommand{\RalarmLongestRun}{20}
+\newcommand{\RalarmObs}{7{,}190}
+\newcommand{\RalarmPerDec}{100\,nJ}
+\newcommand{\RalarmRomArea}{49{,}925}
+\newcommand{\RalarmTestE}{25.7\,nJ}
+\newcommand{\RalarmTestMs}{9.9}
+\newcommand{\RalarmWindows}{317}
 \newcommand{\RandomPct}{82.2}
 \newcommand{\RareEntries}{31}
 \newcommand{\ReachNeverAddr}{14}
@@ -116,6 +260,14 @@
 \newcommand{\ReplayWindows}{431{,}960}
 \newcommand{\RomCycles}{262}
 \newcommand{\RomDynDec}{143\,pJ}
+\newcommand{\RomGateAlarmOnly}{4}
+\newcommand{\RomGateCycles}{266}
+\newcommand{\RomGateDec}{6{,}942}
+\newcommand{\RomGateDecPct}{97.9}
+\newcommand{\RomGateMissed}{147}
+\newcommand{\RomGateMissedMax}{6{,}714}
+\newcommand{\RomGateMissedMedian}{104}
+\newcommand{\RomGateObs}{7{,}093}
 \newcommand{\RomHourEvery}{324\,\textmu J}
 \newcommand{\RomHourOnce}{250\,\textmu J}
 \newcommand{\RomLatency}{1.008}
@@ -128,6 +280,21 @@
 \newcommand{\RomTestCyclesMinPeriod}{26.2}
 \newcommand{\RomTestE}{20.6\,nJ}
 \newcommand{\RomTestMs}{8.0}
+\newcommand{\RpaceAlarmOnly}{112}
+\newcommand{\RpaceArea}{77{,}274}
+\newcommand{\RpaceAreaMm}{0.077}
+\newcommand{\RpaceCycles}{1{,}276}
+\newcommand{\RpaceDec}{6{,}954}
+\newcommand{\RpaceHourEvery}{482\,\textmu J}
+\newcommand{\RpaceHourOnce}{269\,\textmu J}
+\newcommand{\RpaceLatency}{1.039}
+\newcommand{\RpaceLeak}{74.6\,nW}
+\newcommand{\RpaceObs}{7{,}214}
+\newcommand{\RpacePerDec}{134\,nJ}
+\newcommand{\RpaceRomArea}{50{,}082}
+\newcommand{\RpaceTestE}{59.1\,nJ}
+\newcommand{\RpaceTestMs}{38.8}
+\newcommand{\RpaceWindows}{317}
 \newcommand{\SaveLbig}{57}
 \newcommand{\SaveLmid}{56}
 \newcommand{\SaveLsmall}{43}
@@ -143,6 +310,10 @@
 \newcommand{\TestSens}{30.3}
 \newcommand{\TrainHours}{8{,}714}
 \newcommand{\TrainWindowsM}{31.4}
+\newcommand{\TtLbigDecPct}{100}
+\newcommand{\TtLmidDecPct}{100}
+\newcommand{\TtLsmallDecPct}{100}
+\newcommand{\TtRomDecPct}{100}
 \newcommand{\Unreach}{436}
 \newcommand{\WholeDsp}{0}
 \newcommand{\WholeLut}{3{,}796}
@@ -152,6 +323,10 @@
 \newcommand{\WorstSAPct}{0.69}
 \newcommand{\WorstSASensPct}{16.3}
 \newcommand{\WorstTTPct}{0.12}
+\newcommand{\XGateLbist}{24}
+\newcommand{\XGateLbistAgree}{24}
+\newcommand{\XGateRom}{120}
+\newcommand{\XGateRomAgree}{120}
 \newcommand{\XcheckDyn}{0.996}
 \newcommand{\XcheckLeak}{1.002}
 \newcommand{\XcheckSample}{4}

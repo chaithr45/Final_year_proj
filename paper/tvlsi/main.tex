@@ -1,4 +1,4 @@
-% SeizeLUT, IEEE Transactions on VLSI Systems, regular paper (decisions P19, P26, P28).
+% SeizeLUT, IEEE Transactions on VLSI Systems, regular paper (decisions P19, P28, P30-P36).
 % Template: official TVLSI LaTeX regular template (TVLSI_latex_regular_template_2026nov), IEEEtran.cls v1.8b unmodified.
 % The preamble below is the template's own; no package is added (P28).
 % Every number of our own comes from generated/numbers.tex or generated/tab_*.tex, written by
@@ -22,42 +22,42 @@
 
 \begin{document}
 
-\title{SeizeLUT: Exhaustive Fault Analysis and Built-In Self-Test of a Lookup-Table Classifier for Wearable Seizure
-Detection}
+\title{SeizeLUT: Exhaustive Fault Analysis of a Lookup-Table Seizure Classifier, from FPGA Truth Tables to Standard
+Cells}
 
 \author{Aravapalli Sai Chaithr Choudary%
 \thanks{The author is with the Department of Electronics and Communication Engineering, National Institute of
 Technology Warangal, Warangal 506004, India.}}% e-mail (as in ScholarOne): kept out of the public repository; added at submission
 
 \markboth{IEEE Transactions on Very Large Scale Integration (VLSI) Systems}%
-{Aravapalli: Exhaustive Fault Analysis and Built-In Self-Test of a Lookup-Table Seizure Classifier}
+{Aravapalli: Exhaustive Fault Analysis of a Lookup-Table Seizure Classifier}
 
 \IEEEpubid{0000--0000~\copyright~2026 IEEE}
 
 \maketitle
 
 \begin{abstract}
-Wearable seizure detectors must run for days on a small battery and, as medical devices, must not fail silently. We
-study a classifier whose faults can all be enumerated: a differentiable weightless network of \NLut{} six-input
-lookup tables (LUTs) fed by \NComp{} thermometer comparators on \NFeat{} integer features. Of its \FaultsAll{} single
-faults (truth-table bits flipped, comparator and LUT outputs stuck at 0 or 1), applied to \TrainWindowsM{} million
-windows (\TrainHours{}\,h) of training recordings, \FaultsDec{} change at least one decision. \SelVectors{} training
-windows selected for coverage detect all of them, whereas \FpgaVectors{} consecutive windows detect \ConsecPct\,\%
-and \FpgaVectors{} random windows \RandomPct\,\%. On a Kria KV260 the self-test takes \FpgaTestUs\,\textmu s, and
-injecting all \CampaignFaults{} faults gave no mismatch between the hardware and the fault model. In SKY130 standard
-cells (post-synthesis estimates), the classifier with the stored windows tests itself after every one-second decision,
-which bounds the fault latency to \RomLatency\,s at \RomHourEvery{} per hour at 37\,\textdegree C. As a second design,
-a logic built-in self-test (BIST) with a \LfsrBits-bit linear-feedback shift register, level maps that generate only
-valid thermometer codes and \StoredLmid{} stored top-up windows detects the same \FaultsDec{} faults in RTL fault
-simulation with \SaveLmid\,\% less area. It needs less energy than the stored windows whenever the self-test runs less
-often than every \BreakTTLmid\,s (\LmidHourOnce{} against \RomHourOnce{} per hour with hourly tests). On \mbox{29}
-held-out patients the classifier reaches an event-F1 of \TestFone{} at \TestFAday{} false alarms per day; detection
-accuracy remains its main limitation.
+A hardware fault in a wearable seizure detector must be flagged before it causes missed seizures or false alarms. For
+a classifier built from lookup tables (LUTs), we show that the relevance
+of every single fault can be computed exactly instead of sampled. The classifier is a differentiable weightless network
+of \NLut{} six-input LUTs fed by \NComp{} thermometer comparators. We apply every fault to all \TrainWindowsM{} million
+windows (\TrainHours{}\,h) of training recordings at two levels: the \FaultsAll{} truth-table faults of the FPGA
+implementation, of which \FaultsDec{} change a decision, and the \GAll{} stuck-at faults of its SKY130 netlist
+(\GColl{} after collapsing), of which \GDec{} change a decision and \GNoEffect{} never act on the data. A rarest-first
+selection turns these relevance sets into functional test windows from the recordings. \SelVectors{} windows
+detect every decision-relevant truth-table fault, and injecting all \FaultsAll{} faults on a Kria KV260 matched the
+fault model. \GdecWindows{} windows detect all \GDec{} gate-level ones in \GdecCycles{} cycles, whereas full-scan ATPG
+needs \AtpgPatterns{} patterns and \AtpgCycles{} scan cycles. Truth-table models overstate gate-level coverage: a logic
+built-in self-test that detects \TtLmidDecPct\,\% of the decision-relevant truth-table faults detects \LmidGateDecPct\,\%
+of the gate-level ones, and longer pseudo-random sequences do not raise it. Post-synthesis estimates at 37\,\textdegree C
+show that in standard cells, duplication with comparison (\DupArea\,\textmu m$^2$, \DupHour{} per hour) protects the
+classifier at lower area and energy than a self-test after every decision (\GdecArea\,\textmu m$^2$, \GdecHourEvery{}).
+The analysis applies to any LUT network with thermometer-coded inputs.
 \end{abstract}
 
 \begin{IEEEkeywords}
-Built-in self-test (BIST), fault analysis, logic BIST, lookup-table (LUT) neural network, seizure detection, SKY130,
-wearable devices.
+Built-in self-test (BIST), duplication, fault simulation, functional test, lookup-table (LUT) neural network, seizure
+detection, SKY130.
 \end{IEEEkeywords}
 
 \section{Introduction}
@@ -66,71 +66,78 @@ wearable devices.
 \cite{Beniczky2021}. A wearable detector has to run continuously from a small battery, which has driven dedicated
 seizure-detection chips down to nanojoules per classification
 \cite{Verma2010,Yoo2013,Chen2014,BinAltaf2015,Shoaran2018,OLeary2018,Huang2020,Chua2022,Shin2022}. It is also a
-medical device: a hardware fault that changes its decisions turns into missed seizures or false alarms, and nothing in
-the output tells the patient that the device no longer computes what was validated.
+medical device. IEC 60601-1 requires medical electrical equipment to remain safe in single fault condition, in which a
+single means of reducing a risk is defective \cite{IEC60601}, and the functional-safety standard ISO 26262 calls the time
+between executions of an online diagnostic test the diagnostic test interval \cite{ISO26262}.
+% TODO(author): check both definitions in the standards themselves (docs/RELATED_WORK.md, section 3).
+For a detector that decides once per second, this raises two questions: which single faults change a decision, and how many decisions can such a fault
+corrupt before it is flagged?
 
-For neural-network hardware the reliability question is usually answered statistically. Faults are injected into a
-sample of sites and their effect is judged by the change in accuracy \cite{Li2017,Reagen2018,Ahmadilivani2024}; the
-literature covers permanent faults in systolic arrays \cite{Zhang2018,Zhang2019,Hanif2020}, functional safety and
-in-field test of accelerators \cite{Kundu2021,Kundu2022,He2021,Uezono2022} and selective hardening on FPGAs
-\cite{Libano2019,Gambardella2019}, and is surveyed in
-\cite{TorresHuitzil2017,Mittal2020,Ibrahim2020}. With thousands of multipliers, the single-fault space of a weighted
-network is too large to enumerate, and the effect of each fault on every decision of a long recording is not known.
+For neural-network hardware the first question is usually answered statistically. Faults are injected into a sample
+of sites and judged by the change in accuracy \cite{Li2017,Reagen2018,Ahmadilivani2024}; the literature covers
+permanent faults in systolic arrays \cite{Zhang2018,Zhang2019,Hanif2020}, functional safety and in-field test of
+accelerators \cite{Kundu2021,Kundu2022,He2021,Uezono2022} and selective hardening on FPGAs
+\cite{Libano2019,Gambardella2019}, and is surveyed in \cite{TorresHuitzil2017,Mittal2020,Ibrahim2020}. With thousands
+of multipliers, the single-fault space of a weighted network is too large to apply to every input of a long recording.
 
 \IEEEpubidadjcol
-LUT-native networks remove that obstacle. A differentiable weightless network (DWN) \cite{Bacellar2024}, like
-LogicNets \cite{Umuroglu2020}, logic-gate networks \cite{Petersen2022} and related models
+LUT-native networks remove that obstacle. A differentiable weightless network (DWN) \cite{Bacellar2024}, like LogicNets
+\cite{Umuroglu2020}, logic-gate networks \cite{Petersen2022} and related models
 \cite{Wang2019,Andronic2023,Andronic2024,Khataei2025}, computes with small Boolean functions that map one-to-one onto
-LUTs. Its faults are few enough to list, and because each fault changes the output only on inputs that address the
-faulty entry, the effect of every fault on every window of a large data set can be computed exactly. This paper uses
-that property to design and verify the self-test of a seizure classifier, from the FPGA to a standard-cell
-implementation. Its contributions are:
+LUTs. At truth-table level a fault changes the output only on inputs that address the faulty entry, so its effect on
+every window of a large data set follows from one pass over the data. In standard cells the same network becomes a
+netlist of a few thousand gates whose stuck-at faults can be simulated on every window as well. This paper uses both
+levels to analyse, test and protect a seizure classifier. Its contributions are:
 \begin{enumerate}
-\item An exhaustive single-fault analysis of a deployed LUT-network classifier: all \FaultsAll{} faults, applied to
-\TrainHours{}\,h of training recordings, of which \FaultsDec{} change a decision and \Unreach{} can never be observed
-because the thermometer code makes their address unreachable (Section~\ref{sec:faults}).
-\item A coverage-driven stored-vector self-test: \SelVectors{} windows detect every decision-relevant fault, checked on
-a Kria KV260 by injecting all \CampaignFaults{} faults with no hardware--software mismatch
-(Sections~\ref{sec:faults}--\ref{sec:impl}).
-\item A SKY130 implementation that tests itself after every decision, with a worst-case fault latency of
-\RomLatency\,s at \RomHourEvery{} per hour at body temperature (Section~\ref{sec:results}).
-\item A logic BIST whose level maps generate only valid thermometer codes, with a few stored top-up windows; it detects
-the same \FaultsDec{} faults in RTL fault simulation with \SaveLmid\,\% less area, and the energy, latency and
-break-even intervals of both schemes are given for every test schedule (Sections~\ref{sec:bist} and
-\ref{sec:results}).
+\item \emph{Exact fault relevance at two levels.} All \FaultsAll{} truth-table faults of the FPGA classifier and all
+\GAll{} stuck-at faults of its SKY130 netlist (\GColl{} after collapsing) are applied to every window of \TrainHours{}\,h
+of recordings; \GDec{} gate-level faults change a decision and \GNoEffect{} never act on the data
+(Section~\ref{sec:relevance}).
+\item \emph{Data-driven functional test windows.} A rarest-first selection picks test windows from the recordings:
+\SelVectors{} for the truth-table faults, verified on a Kria KV260 by injecting all \FaultsAll{} faults, and
+\GdecWindows{} for all \GDec{} gate-level decision-relevant faults, compared in coverage, cycles and area with full-scan
+ATPG (Sections~\ref{sec:windows} and \ref{sec:impl}).
+\item \emph{The cost of protection.} Stored windows, logic built-in self-test (BIST), scan test and duplication are
+compared on the same netlist, fault list, flow and corners at body temperature, with guidance on which suits which
+target (Section~\ref{sec:cost}).
+\item \emph{Truth-table models overstate gate-level coverage.} A logic BIST that detects \TtLmidDecPct\,\% of the
+decision-relevant faults at truth-table level detects \LmidGateDecPct\,\% at gate level, and longer pseudo-random
+sequences do not raise it (Section~\ref{sec:lbist}).
 \end{enumerate}
-All SKY130 numbers are pre-layout estimates from an open flow; detection accuracy is reported in
-Section~\ref{sec:system} and discussed as a limitation in Section~\ref{sec:discussion}.
+We consider permanent single faults. All SKY130 numbers are post-synthesis estimates from an open flow.
 
 \section{Related Work}\label{sec:related}
 \textit{Reliability of neural-network hardware.} Error-propagation and resilience studies inject faults into
 accelerators and software models and measure the loss of accuracy \cite{Li2017,Reagen2018}; surveys cover fault and
 error tolerance \cite{TorresHuitzil2017}, reliability modelling \cite{Mittal2020}, soft errors \cite{Ibrahim2020} and
 assessment methods \cite{Ahmadilivani2024}. Permanent faults in systolic arrays can be bypassed or remapped
-\cite{Zhang2018,Zhang2019,Hanif2020}. Kundu \textit{et al.} study functional safety and in-field testing of
-systolic-array accelerators \cite{Kundu2021,Kundu2022}, and He \textit{et al.} and Uezono \textit{et al.} build
-functional in-field self-tests for deep-learning accelerators that reach automotive targets
-\cite{He2021,Uezono2022}. On FPGAs, configuration upsets are mitigated by selective hardening \cite{Libano2019},
-error-tolerant designs \cite{Gambardella2019} or generic scrubbing \cite{AMD2025SEM}, which repairs the memory but does
-not say whether a fault mattered. These works estimate coverage on large networks; here the network is small enough
-that coverage and relevance are computed exactly.
+\cite{Zhang2018,Zhang2019,Hanif2020}; functional in-field self-tests of deep-learning accelerators reach automotive
+targets \cite{Kundu2021,Kundu2022,He2021,Uezono2022}. On FPGAs, configuration upsets are mitigated by selective
+hardening \cite{Libano2019}, error-tolerant designs \cite{Gambardella2019} or scrubbing \cite{AMD2025SEM}, which repairs
+the memory but does not say whether a fault mattered.
 
-\textit{LUT-based networks.} LUTNet \cite{Wang2019}, LogicNets \cite{Umuroglu2020}, PolyLUT \cite{Andronic2023},
-NeuraLUT \cite{Andronic2024}, logic-gate networks \cite{Petersen2022}, DWNs \cite{Bacellar2024} and TreeLUT
-\cite{Khataei2025} trade multiply--accumulate operations for truth tables and target FPGA throughput and latency. We
-are not aware of work that analyses or tests their faults.
+\textit{Faults in LUT and weightless networks.} LUT-based networks \cite{Wang2019,Umuroglu2020,Andronic2023,
+Andronic2024,Petersen2022,Bacellar2024,Khataei2025} target FPGA throughput and latency. John \textit{et al.} inject
+faults into weightless neural networks and study the resilience of their accuracy \cite{John2023}, and a recent
+preprint measures the accuracy of logic and LUT networks under random parameter bit flips \cite{Bacellar2026}. Both
+measure accuracy under random faults; we compute the effect of each single fault on each decision and test the hardware
+for it.
+
+\textit{Test and self-test.} FPGA BIST reconfigures the fabric into pattern generators and response analysers to test
+its logic blocks, offline \cite{Stroud1996,Abramovici2001} or online \cite{Abramovici2004}; it tests the fabric, not the
+function of one design. Logic BIST draws patterns from linear-feedback shift registers (LFSRs) with phase shifters
+\cite{Agrawal1993,Rajski2000,Alfke1996}; random-pattern-resistant faults are reached with weighted patterns
+\cite{Wunderlich1987,Wunderlich1988}, bit-fixing \cite{Touba2001}, reseeding \cite{Hellebrand1995} or stored top-up
+patterns \cite{Hellebrand1996}. In-field tests apply stored patterns \cite{Li2008CASP}, run concurrently with low test
+latency \cite{Kochte2009} or use functional stimuli at the application level \cite{Psarakis2010}, and concurrent error
+detection by duplication is the usual reference \cite{Mitra2000}. Our test windows are functional stimuli, chosen from
+recorded field data by exact fault simulation.
 
 \textit{Seizure-detection hardware.} Table~\ref{tab:chips} lists published seizure-detection chips. They report area
 and energy per classification for patient-specific classifiers on EEG or intracranial signals; their abstracts do not
 report a self-test of the classifier.
 % TODO(author): full papers requested through the NITW library. Until each one is checked, write "does not report a
 % self-test", never "has no self-test"; drop "their abstracts" only for the papers that have been read in full.
-
-\textit{Logic BIST.} Pseudo-random test patterns come from linear-feedback shift registers (LFSRs) with phase shifters
-\cite{Agrawal1993,Rajski2000,Alfke1996}; deterministic patterns are embedded by bit-fixing \cite{Touba2001} or
-reseeding \cite{Hellebrand1995}, or added as stored top-up patterns in mixed-mode BIST \cite{Hellebrand1996}. Our level
-maps are a fixed mapping of LFSR bits to the input space that the classifier can reach, and the top-up windows are
-stored training windows.
 
 \begin{table}[!t]
 \caption{Published Seizure-Detection Chips and This Work\label{tab:chips}}
@@ -148,24 +155,26 @@ O'Leary \textit{et al.} \cite{OLeary2018} & 130\,nm & -- & 169\,\textmu J \\
 Chua \textit{et al.} \cite{Chua2022} & 28\,nm & 0.1\,mm$^2$ & 1.5\,nJ \\
 Shin \textit{et al.} \cite{Shin2022} & 65\,nm & 0.014\,mm$^2$/ch. & 0.227\,\textmu J \\
 \hline
-This work, ROM self-test & 130\,nm$^b$ & \AreaRomMm\,mm$^2$$^c$ & \RomDynDec{}$^d$ \\
-This work, logic BIST & 130\,nm$^b$ & \AreaLmidMm\,mm$^2$$^c$ & -- \\
+This work, classifier & 130\,nm$^b$ & \AreaClsMm\,mm$^2$$^c$ & \ClsPerDec$^d$ \\
+\quad + duplication & 130\,nm$^b$ & \DupAreaMm\,mm$^2$$^c$ & \DupPerDec$^d$ \\
+\quad + \GdecWindows{} stored windows & 130\,nm$^b$ & \GdecAreaMm\,mm$^2$$^c$ & \GdecPerDec$^d$ \\
 \hline
 \multicolumn{4}{@{}p{0.96\columnwidth}@{}}{\footnotesize Values from the abstracts of fabricated, measured chips;
 definitions of energy differ (some include the analog front end and feature extraction). $^a$Per feature vector,
-classifier off chip. $^b$SKY130, post-synthesis estimate, not silicon. $^c$Standard-cell area, classifier and self-test
-only. $^d$Dynamic energy per decision at 37\,\textdegree C (tt); with one decision per second and 1\,s of leakage,
-\RomPerDec{} per decision. Features are computed outside this design.}
+classifier off chip. $^b$SKY130, post-synthesis estimate, not silicon. $^c$Standard-cell area. $^d$Per decision at
+37\,\textdegree C (tt), one decision per second: dynamic energy plus 1\,s of leakage; with the stored windows, a
+self-test after every decision. Features are computed outside this design.}
 \end{tabular}
 \end{table}
 
 \section{Classifier and System}\label{sec:system}
 \textit{Data and protocol.} The classifier was trained on SeizeIT2 \cite{Bhagubai2025}, 125 patients with focal
 epilepsy recorded with behind-the-ear EEG, ECG, EMG and motion sensors, using the official split: every design choice
-was made by cross-validation inside the 96 training patients, and the frozen model was scored once on the 29 test
-patients with SzCORE event scoring \cite{Dan2024}. There it reaches an event-F1 of $\TestFone \pm \TestFoneSd$ at
-\TestFAday{} false alarms per day and detects \TestSens\,\% of a patient's seizures on average. Everything in this
-paper (fault relevance, vector selection, activity for power) uses training patients only.
+was made by cross-validation inside the 96 training patients, and the frozen configuration was trained with \NSeeds{}
+seeds and scored once on the 29 test patients with SzCORE event scoring \cite{Dan2024}, reaching an event-F1 of
+$\TestFone \pm \TestFoneSd$ over the seeds. The hardware implements the model of seed \HwSeed, whose event-F1 is
+\HwFone{}; it detects \HwSens\,\% of a patient's seizures on average at \HwFAday{} false alarms per day. Everything in
+this paper (fault relevance, test selection, switching activity for power) uses training patients only.
 
 \textit{Front end.} An integer, multiplier-free front end computes \NFeat{} features (\NFeatBits{} bits in total) from
 2-s windows every second: EEG band magnitudes and line lengths, heart rate and RR variability from the ECG, which adds
@@ -184,311 +193,356 @@ The score is the popcount of the seizure group minus that of the background grou
 \begin{equation}
 s = \sum_{j \in \mathcal{S}} y_j - \sum_{j \in \mathcal{B}} y_j, \qquad d = [\,s \geq \DecThr\,],
 \end{equation}
-and an alarm is raised when \AlarmK{} of the last \AlarmN{} decisions are positive. Fig.~\ref{fig:arch} shows the
-datapath and the two self-test schemes. In hardware the classifier has a latency of \FpgaLatency{} cycles and needs no
-multiplier, block RAM or DSP slice.
+and an alarm is raised when \AlarmK{} of the last \AlarmN{} decisions are positive. In SKY130 the classifier is
+\GGates{} gates and \GFlops{} flip-flops (\AreaCls\,\textmu m$^2$); it takes one decision in four clock cycles and holds
+its state, with the clock gated, until the next. Fig.~\ref{fig:arch} shows the datapath and the three protections
+compared in Section~\ref{sec:cost}.
 
 \begin{figure*}[!t]
 \centering
 \includegraphics[width=\textwidth]{figures/architecture}
-\caption{Classifier datapath (blue) and the two self-test schemes (orange). (a) Stored-window self-test: a multiplexer
+\caption{Classifier datapath (blue) and the three protections (orange). (a) Stored-window self-test: a multiplexer
 feeds stored training windows, and every response is compared with the stored golden score, decision and alarm. (b)
 Logic BIST: an LFSR, a phase shifter and per-feature level maps generate the vectors on chip, a few stored windows top
-them up, and a multiple-input signature register (MISR) compacts the responses into one signature.}
+them up, and a multiple-input signature register (MISR) compacts the responses. (c) Duplication: a second classifier on
+the same inputs and a comparator that raises an error in the cycle after the outputs differ.}
 \label{fig:arch}
 \end{figure*}
 
-\section{Fault Model and Exhaustive Analysis}\label{sec:faults}
-\subsection{Fault model}
-We enumerate every single fault in the part of the circuit that the network adds: each of the $\NLut \times 64 =
-\FaultsTT$ truth-table bits flipped, which models an upset of an FPGA configuration bit or a defect in a stored entry;
-each comparator output stuck at 0 or 1 (\FaultsComp{} faults); and each LUT output stuck at 0 or 1 (\FaultsLut{}
-faults). The popcount adder tree, the alarm counter, the registers, the comparator constants and the self-test logic
-are outside the model, and multiple faults are not analysed.
+\section{Exact Fault Relevance at Two Levels}\label{sec:relevance}
+\subsection{Fault models}
+Both models are permanent single faults. At \emph{truth-table level}, the model of the FPGA implementation, we flip
+each of the $\NLut \times 64 = \FaultsTT$ truth-table bits (a defective entry or a configuration bit that stays flipped)
+and force each comparator output (\FaultsComp{} faults) and each LUT output (\FaultsLut{} faults) to 0 and to 1:
+\FaultsAll{} faults. The popcount, the alarm logic and the registers are outside this model. At \emph{gate level}, the
+model of the standard-cell implementation, we place stuck-at-0 and stuck-at-1 faults on every cell pin except the clock
+pins of the synthesised classifier, popcount, threshold, alarm history and registers included: \GAll{} faults, \GColl{}
+after collapsing by equivalence. A SAT solver on the full-scan view proves \GRedundant{} of them redundant, which leaves
+\GTestable{} testable faults.
 
-\subsection{Exact relevance on the training data}
-A fault matters only if it changes what the device reports. We apply each fault to all \TrainWindowsM{} million
-windows (\TrainHours{}\,h) of the 96 training patients and count the windows whose decision changes at the frozen
-threshold, and the windows whose alarm changes. A truth-table flip at $(j,a)$ changes $y_j$, and hence the score by
-exactly $\pm 1$, on the windows with $a_j = a$ and on no other, so one pass that histograms the addresses gives the
-effect of all \FaultsTT{} flips; stuck-at faults are recomputed window by window. A fault is
-\emph{decision-relevant} if it changes at least one decision and \emph{alarm-relevant} if it changes at least one
-alarm.
+\subsection{Relevance on \TrainHours{}\,h of recordings}
+A fault matters only if it changes what the device reports. We call a fault \emph{decision-relevant} if it changes at
+least one decision on the \TrainWindowsM{} million one-second windows of the 96 training patients, and likewise
+alarm-relevant and output-relevant (score, decision, alarm or output-valid flag). Relevance is computed exactly, not
+sampled.
 
-Table~\ref{tab:faults} summarises the result. \FaultsObs{} faults change at least one score, \FaultsDec{} change a
-decision and \FaultsAlarm{} an alarm. \NeverAddr{} truth-table entries (\NeverAddrPct\,\%) are never addressed in
-\TrainHours{}\,h. Of these, \Unreach{} cannot be addressed by any input: when a neuron reads two bits of the same
-feature, the thermometer code excludes the address in which the higher threshold is exceeded but the lower is not. The
-other \ReachNeverAddr{} are reachable but were never visited. Single faults are mild but not negligible: the worst
-truth-table flip changes \WorstTTPct\,\% of all decisions and the worst stuck-at fault \WorstSAPct\,\%, while the
-median decision-relevant flip changes \MedianTTDec{} decisions in \TrainHours{}\,h. Faults of this size are unlikely to
-be noticed from the device's output alone.
+At truth-table level, a flip at $(j,a)$ changes $y_j$, and hence the score by exactly $\pm 1$, on the windows with
+$a_j = a$ and on no other, so one pass that histograms the addresses gives the effect of all \FaultsTT{} flips;
+stuck-at faults are recomputed window by window. At gate level, every collapsed fault is simulated on all
+\GRecordings{} training recordings in field operation: one decision per four clock cycles, features held between
+decisions, a reset at the start of each recording. Faults in the input register, comparators and LUTs (stage A) are
+simulated pattern-parallel with exact propagation of the score change through threshold and alarm; faults in the
+popcount, threshold, alarm history and output registers (stage B) are simulated cycle by cycle. Both stages were
+checked against full simulation.
+
+Table~\ref{tab:faults} gives the result. At truth-table level, \FaultsDec{} faults change a decision. \NeverAddr{}
+truth-table entries (\NeverAddrPct\,\%) are never addressed in \TrainHours{}\,h; \Unreach{} of them cannot be addressed
+by any input, because when a neuron reads two bits of the same feature the thermometer code excludes the address in
+which the higher threshold is exceeded but the lower is not. At gate level, \GDec{} of the \GColl{} collapsed faults
+change a decision (\GselStageA{} in stage A and \GselStageB{} in stage B), and \GAlarmOnly{} change the alarm and no
+other output; these are in the alarm logic. \GNoEffect{} faults never act on the data: \GRedundant{} are
+redundant and \GNoEffectTestable{} are testable but never sensitised in \TrainHours{}\,h. Single faults are mild but not
+negligible: the worst truth-table flip changes \WorstTTPct\,\% of all decisions and the worst truth-table-level stuck-at
+fault \WorstSAPct\,\%, while the median decision-relevant flip changes \MedianTTDec{} decisions in \TrainHours{}\,h.
+Faults of this size are unlikely to be noticed from the device's output alone.
 
 \begin{table}[!t]
-\caption{Single Faults of the Classifier on \TrainHours{}\,h of Training Recordings, and Faults Detected by
-Three Sets of Stored Self-Test Windows\label{tab:faults}}
+\caption{Single Faults of the Classifier That Act on \TrainHours{}\,h of Training Recordings, at Truth-Table and Gate
+Level\label{tab:faults}}
 \centering
-\input{generated/tab_faults}
+\setlength{\tabcolsep}{3.5pt}
+\input{generated/tab_faults}\\[2pt]
+\parbox{0.96\columnwidth}{\footnotesize Output: score, decision, alarm or output-valid flag. $^\ast$Includes the
+\GRedundant{} faults proven redundant; the other \GNoEffectTestable{} are testable but never act on the data.}
 \end{table}
 
-\subsection{Coverage-driven selection of test windows}
-A test vector detects a fault when the faulty score differs from the golden score. For a truth-table flip this happens
-exactly when the vector addresses the faulty entry, so the truth-table coverage of a vector set is the set of entries
-it addresses. Since each vector addresses one entry per LUT and some LUTs use all 64 entries, at least
-\SelLowerBound{} vectors are needed. Algorithm~\ref{alg:select} selects vectors from \Candidates{} candidate training
-windows (one per addressed entry and recording, plus 64 random windows per recording): it takes the entries in order of
-increasing visit count and, for each one not yet covered, picks the window that addresses it and covers the most
-uncovered entries. Stuck-at faults still undetected afterwards would be covered greedily; none were left.
+\section{Data-Driven Functional Test Windows}\label{sec:windows}
+\subsection{Rarest-first selection}
+A stored self-test resets the classifier, streams test windows into it through the input multiplexer and compares
+score, decision and alarm of every window with stored golden values. A window \emph{detects} a fault when this
+comparison fails. Given the target faults $F$ and, for each candidate window $w$, the set $D(w) \subseteq F$ of targets
+it detects, Algorithm~\ref{alg:select} picks a small covering set. It visits the targets in increasing order of the
+number $r(\phi)$ of training windows on which they change the score, so that the hardest target is covered first, and
+for each target not yet covered takes the candidate that detects it and the most uncovered targets. Targets whose
+detection depends on the order of the windows (stage B) are then checked by simulating the chosen sequence cycle by
+cycle, and windows are added for those still undetected.
+
+The candidates are training windows: per recording, the first window that addresses each entry of each LUT, plus 64
+random windows. At truth-table level, $D(w)$ is the set of entries $\{(k,a_k(w))\}_k$ that $w$ addresses plus the
+stuck-at faults it exposes, and $r$ is the visit count of an entry; at gate level, $D(w)$ comes from pattern-parallel
+fault simulation, and each step considers at most \GselMaxCand{} candidates drawn at random.
 
 \begin{algorithm}[!t]
-\caption{Coverage-Driven Selection of Self-Test Windows}\label{alg:select}
+\caption{Rarest-First Selection of Functional Test Windows}\label{alg:select}
 \begin{algorithmic}
-\STATE \textbf{Input:} candidate windows $W$; observed entries $E = \{(j,a)\}$ with visit counts $h_{j,a}$
+\STATE \textbf{Input:} candidate windows $W$; targets $F$; detection sets $D(w) \subseteq F$; rarity $r(\phi)$
 \STATE $C \gets \emptyset$; $V \gets \emptyset$
-\FOR{$(j,a) \in E$ in increasing order of $h_{j,a}$}
-\IF{$(j,a) \notin C$}
-\STATE $w^\ast \gets \arg\max_{w \in W: a_j(w) = a} \left|\{(k, a_k(w))\}_{k} \setminus C\right|$
-\STATE $V \gets V \cup \{w^\ast\}$; $C \gets C \cup \{(k, a_k(w^\ast))\}_k$
+\FOR{$\phi \in F$ in increasing order of $r(\phi)$}
+\IF{$\phi \notin C$}
+\STATE $w^\ast \gets \arg\max_{w \in W:\, \phi \in D(w)} \left|D(w) \setminus C\right|$
+\STATE $V \gets V \cup \{w^\ast\}$; $C \gets C \cup D(w^\ast)$
 \ENDIF
 \ENDFOR
-\STATE add windows greedily for stuck-at faults not yet detected by $V$
+\STATE simulate $V$ as a sequence; add windows greedily for targets still undetected
 \STATE \textbf{return} $V$
 \end{algorithmic}
 \end{algorithm}
 
-The algorithm returns \SelVectors{} windows that detect all \FaultsObs{} faults that change an output, and therefore all
-\FaultsDec{} decision-relevant ones (Table~\ref{tab:faults}). The natural alternative, a stretch of \FpgaVectors{}
-consecutive windows of one recording around a seizure, detects \ConsecPct\,\% of the decision-relevant faults and only
-\ConsecTTPct\,\% of the decision-relevant truth-table flips, because consecutive windows revisit the same entries;
-\FpgaVectors{} random training windows detect \RandomPct\,\%. Fig.~\ref{fig:coverage} shows the coverage as a function
-of the number of vectors.
+\subsection{Truth-table level: the FPGA test}
+From \Candidates{} candidates, Algorithm~\ref{alg:select} returns \SelVectors{} windows that detect all \FaultsObs{}
+truth-table faults that change an output, and therefore all \FaultsDec{} decision-relevant ones; at least
+\SelLowerBound{} windows are needed, since each window addresses one entry per LUT and some LUTs use all 64 entries. The
+natural alternatives detect fewer (Fig.~\ref{fig:coverage}a): \FpgaVectors{} consecutive windows of one recording
+around a seizure detect \ConsecPct\,\% of the decision-relevant faults, because consecutive windows revisit the same
+entries, and \FpgaVectors{} random training windows \RandomPct\,\%. On the KV260 these \SelVectors{} windows lead the
+board's self-test (Section~\ref{sec:impl}).
 
 \begin{figure}[!t]
 \centering
 \includegraphics[width=\columnwidth]{figures/coverage}
-\caption{Decision-relevant faults detected by the first $m$ self-test vectors. Stored windows: coverage-selected
-(Algorithm~\ref{alg:select}), random training windows, and consecutive windows of one recording. On-chip generators:
-LFSR with level maps (G2) and LFSR with uniform feature bits (G1), detection computed through the MISR signature,
-aliasing included.}
+\caption{Decision-relevant faults detected by the first $m$ self-test vectors. (a) Truth-table level: stored windows
+(selected by Algorithm~\ref{alg:select}, random, consecutive) and on-chip generators (LFSR with level maps, G2, and with
+uniform bits, G1; detection through the MISR signature, aliasing included). (b) Gate level, faults in the input
+register, comparators and LUTs (score change, no MISR): G2 as built, the same LFSR and interval choice with the value
+drawn inside the interval, and G1.}
 \label{fig:coverage}
 \end{figure}
 
-\section{Self-Test Architectures and Schedules}\label{sec:bist}
-\subsection{Stored windows (ROM)}
-The stored self-test resets the classifier, streams the windows into it through the input multiplexer at one per
-clock, and compares the score, decision and alarm of every window with the stored golden values; it reports pass or
-fail, the number of errors and the first failing window. On the FPGA the \FpgaVectors{} windows sit in block RAM, the
-\SelVectors{} selected ones first, and fault-injection registers can flip any truth-table entry or force any comparator
-or LUT output, so that every modelled fault can be injected on the device. The SKY130 design stores the \SelVectors{}
-selected windows and their golden outputs in a case-statement ROM synthesised as logic.
+\subsection{Gate level: the standard-cell test}
+\begin{table*}[!t]
+\caption{Protections of the SKY130 Classifier: Test Length, Area After Synthesis (tt, 25\,\textdegree C), Leakage and
+Energy per Hour at 37\,\textdegree C (tt) With a Self-Test After Every Decision or Once per Hour, Worst-Case Fault
+Latency With a Self-Test After Every Decision, and Gate-Level Faults Detected Among Those That Act on the Training
+Data\label{tab:protection}}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.2pt}
+\input{generated/tab_protection}\\[2pt]
+\parbox{0.98\textwidth}{\footnotesize Area $\times$: relative to the classifier. $^a$Concurrent: no test runs; the
+comparator flags a fault in the cycle after the first output it changes, so no changed decision is reported unflagged.
+$^b$Classifier with one scan chain; area of the scan flip-flops only; patterns from a tester, not a field test.
+$^c$The \SelVectors{} windows of the FPGA test (Section~\ref{sec:windows}-B). $^d$One window every
+\GpaceCyclesPerWindow{} cycles, as in field use. $^e$The test does not fit between two decisions. Estimates, not
+silicon.}
+\end{table*}
 
-\subsection{Logic BIST with level maps and top-up windows}
-The logic BIST replaces most stored windows by vectors generated on chip. A \LfsrBits-bit Fibonacci LFSR (taps 64, 63,
-61, 60 \cite{Alfke1996}) drives a phase shifter in which each output is the XOR of three LFSR state bits
-\cite{Rajski2000}. A uniform generator (G1) fills the \NFeatBits{} feature bits directly. The level-map generator (G2)
-takes three bits per feature, selects one of the feature's threshold intervals (index modulo the number of intervals)
-and sets the feature to a fixed value inside that interval. Every comparator pattern G2 produces is therefore a valid
-thermometer code, and every level of a feature is visited with similar probability. A \MisrBits-bit MISR
-($x^{16}+x^{14}+x^{13}+x^{11}+1$) absorbs the alarm, decision and score of every vector, and one stored golden
-signature replaces the per-vector golden values. Detection is computed exactly, aliasing included: a fault counts as
-detected only if its final signature differs from the golden one.
+Windows selected for truth-table faults do not suffice in standard cells. Built in SKY130, the \SelVectors{} windows
+detect \RomGateDec{} of the \GDec{} gate-level decision-relevant faults (\RomGateDecPct\,\%), and the input-register,
+comparator and LUT faults they miss change a median of \RomGateMissedMedian{} and up to \RomGateMissedMax{} decisions in
+\TrainHours{}\,h. We therefore reran Algorithm~\ref{alg:select} with the gate-level faults as targets, on the same
+candidate rule with a reproducible seed for the random part (\GselPool{} windows, including the first training window
+that detects each of \GselOutside{} targets without a pool window). \GselWinA{} windows cover the stage-A targets and
+\GselWinB{} more the stage-B ones: \GdecWindows{} windows detect all \GDec{} decision-relevant faults, measured on the
+synthesised design's own self-test (Table~\ref{tab:protection}).
 
-Faults left undetected after $N$ generated vectors are covered greedily by windows taken from the \SelVectors{} selected
-ones, which are stored in a small ROM and applied after the generated vectors (mixed-mode BIST \cite{Hellebrand1996}).
-With few vectors G1 detects more faults than G2 (\CovGOneSmall{} against \CovGTwoSmall{} of \FaultsDec{} after 64
-vectors), but after \GenLbig{} vectors G1 still misses \MissedGOne{} truth-table faults, while G2 detects all \FaultsDec{}
-(Fig.~\ref{fig:coverage}). We therefore build three G2 configurations: \GenLbig{} generated vectors without stored
-windows (``32k''), \GenLmid{} vectors plus \StoredLmid{} stored windows (``16k''), and \GenLsmall{} vectors plus
-\StoredLsmall{} stored windows (``4k''). The 16k configuration is the one carried to place and route: its test fits
-between two decisions, whereas the 32k test lasts \LbigTestS\,s.
+These windows detect only \GdecAlarmOnly{} of the \GAlarmOnly{} alarm-only faults, and the \SelVectors{} truth-table
+windows \RomGateAlarmOnly{}: neither set holds a run of \AlarmK{} positive decisions, so neither self-test ever expects an
+alarm, and an alarm output stuck at 0 escapes both. We added alarm segments from the training data, the 30 windows
+before an alarm onset and the onset window, placed first after the reset: \GselSegments{} segments
+(\GselSegWindows{} windows) hold a run of \RalarmLongestRun{} positive decisions and \RalarmExpAlarms{} expected
+alarms. Fed back to back, these segments with \GdecWindows{} decision windows and \GselWinOther{} windows for the other
+output-relevant faults (\GpaceWindows{} windows) detect \GallObs{} of the \GObs{} output-relevant faults but only
+\GallAlarmOnly{} alarm-only faults. The others lie in the hold path of the alarm-history register: they act only in
+the cycles in which the classifier holds its state between two decisions, and a back-to-back test has none. Fed one
+window every \GpaceCyclesPerWindow{} cycles, as in field use, the same \GpaceWindows{} windows detect all \GObs{}
+output-relevant faults, alarm-only included. A functional test must reproduce the timing of field use, not only its
+data.
 
-\subsection{Test schedules, fault latency and energy}
-The detector takes one decision per second; between decisions the clock is gated. A self-test runs after every decision
-or every $T$ seconds. A fault that appears just after a self-test is caught at the end of the next one, so the
-worst-case fault latency is
-\begin{equation}
-L(T) = T + t_{\mathrm{test}},
-\end{equation}
-and up to $\lfloor L \rfloor$ decisions may be taken on faulty hardware before the fault is flagged. With leakage power
-$P$, dynamic energy per decision $E_{\mathrm{d}}$ and dynamic energy per self-test $E_{\mathrm{t}}$, the energy per hour
-at one decision per second is
-\begin{equation}
-E_{\mathrm{h}}(T) = 3600\,\mathrm{s} \cdot \left(P + E_{\mathrm{d}} \cdot 1\,\mathrm{s}^{-1}\right) +
-\frac{3600\,\mathrm{s}}{T}\,E_{\mathrm{t}}. \label{eq:eh}
-\end{equation}
-Leakage is counted once over the hour; the test time is already part of it. Comparing a design R (ROM) with a design L
-(logic BIST), L uses less energy when $T$ exceeds the break-even interval
-\begin{equation}
-T^\ast = \frac{E_{\mathrm{t}}^{\mathrm{L}} - E_{\mathrm{t}}^{\mathrm{R}}}
-{\left(P^{\mathrm{R}} - P^{\mathrm{L}}\right) + \left(E_{\mathrm{d}}^{\mathrm{R}} - E_{\mathrm{d}}^{\mathrm{L}}\right)
-\cdot 1\,\mathrm{s}^{-1}}. \label{eq:tstar}
-\end{equation}
+\subsection{Against full-scan ATPG}
+For reference, our SAT-based ATPG on the full-scan view (random patterns, then SAT for the rest, fault dropping,
+reverse-order compaction and a set cover, without dynamic compaction, so its count bounds that of a commercial tool
+from above) detects all \GTestable{} testable faults with \AtpgPatterns{} patterns. With the \GFlops{} flip-flops in
+one scan chain this takes \AtpgCycles{} cycles, \AtpgTestS\,s at \ClockKHz\,kHz, and the scan flip-flops add
+\AtpgScanArea\,\textmu m$^2$. Full scan also detects the \GNoEffectTestable{} faults that never act on the data, which
+a functional test need not detect, but it needs scan access and patterns from a tester or an on-chip store. The
+\GdecWindows{} functional windows run through the normal datapath in \GdecCycles{} cycles; their cost is storage, a
+ROM of \GdecRomArea\,\textmu m$^2$ as synthesised logic.
 
 \section{Implementation and Verification}\label{sec:impl}
 \subsection{Kria KV260}
 The classifier RTL is generated from the frozen model and implemented with Vivado 2026.1 on the Zynq UltraScale+ XCK26
 of a Kria KV260 (Table~\ref{tab:fpga}). Out of context it needs \OocLut{} LUTs and \OocFF{} flip-flops and runs at
-\OocFmax\,MHz. In the board design the classifier with fault-injection ports needs \CidLut{} LUTs; the core that also
-contains the feature engine, the self-test, its block-RAM vectors and the AXI4-Lite interface needs \CoreLut{} LUTs and
-\CoreBram{} block RAMs, and the whole design \WholeLut{} LUTs (\WholeLutPct\,\% of the device) and no DSP slice, with
-\Wns\,ns of setup slack at \FpgaMHz\,MHz.
+\OocFmax\,MHz. The board design, with the feature engine, the classifier with fault-injection registers, the self-test
+with its vectors in block RAM and an AXI4-Lite interface, needs \WholeLut{} LUTs (\WholeLutPct\,\% of the device) and no
+DSP slice, with \Wns\,ns of setup slack at \FpgaMHz\,MHz.
 
 \begin{table}[!t]
-\caption{KV260 Implementation (Vivado 2026.1, XCK26)\label{tab:fpga}}
+\caption{KV260 Implementation (Vivado 2026.1, XCK26) and Out-of-Context Estimates of the Protections\label{tab:fpga}}
 \centering
+\setlength{\tabcolsep}{4pt}
 \input{generated/tab_fpga}\\[2pt]
 \parbox{0.96\columnwidth}{\footnotesize $^\ast$Clock of the design; timing met with \Wns\,ns of setup slack.
-$^\dagger$Feature engine, classifier with fault injection, self-test with its block-RAM vectors, AXI4-Lite interface.}
+$^\dagger$Feature engine, classifier with fault injection, self-test with its block-RAM vectors, AXI4-Lite interface.
+$^\ddagger$Yosys \texttt{synth\_xilinx} for the same device family, not Vivado; no timing.}
 \end{table}
 
-On the board the self-test runs \FpgaVectors{} vectors in \FpgaCycles{} cycles, \FpgaTestUs\,\textmu s at
-\FpgaMHz\,MHz, and the classifier reproduced score, decision and alarm of all \ReplayWindows{} windows of
-\ReplayRecordings{} recordings replayed through its registers at two operating points (these recordings belong to test
-patients and were replayed after the final evaluation, for bit-exactness only). In the fault campaign the processor
-injected all \CampaignFaults{} faults one at a time through the fault-injection registers and ran the self-test after
-each, \CampaignMsPerFault\,ms per fault. The hardware result equalled the software fault model for every fault
-(\CampaignMismatch{} mismatches); the self-test detected all \CampaignDec{} decision-relevant faults at the frozen
-threshold, all decision-relevant faults at the two programmable thresholds (\CampaignDecTwo{} and \CampaignDecSens{}),
-all \CampaignAlarm{} alarm-relevant faults, and all \CampaignObs{} faults that change an output.
+On the board the self-test streams \FpgaVectors{} stored windows, the \SelVectors{} selected ones first, in
+\FpgaCycles{} cycles (\FpgaTestUs\,\textmu s at \FpgaMHz\,MHz). The classifier reproduced score, decision and alarm of
+all \ReplayWindows{} windows of \ReplayRecordings{} recordings replayed through its registers (these recordings belong
+to test patients and were replayed after the final evaluation, for bit-exactness only). In the fault campaign the
+processor injected all \CampaignFaults{} truth-table-level faults one at a time and ran the self-test after each,
+\CampaignMsPerFault\,ms per fault. The hardware outcome equalled the software fault model for every fault
+(\CampaignMismatch{} mismatches); the self-test detected all \CampaignDec{} decision-relevant faults, all
+decision-relevant faults at two other programmable thresholds (\CampaignDecTwo{} and \CampaignDecSens{}), all
+\CampaignAlarm{} alarm-relevant faults and all \CampaignObs{} faults that change an output. That the \SelVectors{}
+selected windows alone detect them follows from the same fault model.
 
 \subsection{SKY130 flow}
 The SKY130 designs reuse the classifier RTL unchanged. Yosys \YosysVer{} \cite{Yosys} synthesises them to the
-\texttt{sky130\_fd\_sc\_hd} library \cite{SKY130} at the tt corner (25\,\textdegree C, 1.80\,V), without the
-platform's do-not-use cells. Icarus Verilog \cite{Icarus} simulates each netlist with the PDK cell models: the ROM
-design reproduces score, decision and alarm of all \GateWindows{} training windows of \GateRecordings{} recordings, and every design's
-self-test passes with its golden outputs or signature. OpenSTA \cite{OpenSTA} computes power from the gate-level
-activity of \WindowsPower{} training windows with the liberty file of each of six corners (tt 25/100\,\textdegree C at 1.80\,V,
-ss $-$40/100\,\textdegree C at 1.60\,V, ff $-$40/100\,\textdegree C at 1.95\,V). The clock is \ClockKHz\,kHz and a decision
-takes four cycles; since OpenSTA takes clock activity from the clock definition, the dynamic energy of a decision, of
-an idle cycle and of a self-test are separated by simulating each case and subtracting. No library is characterised at
-body temperature, so the 37\,\textdegree C values interpolate leakage log-linearly and dynamic energy linearly between
-two corners of the same process and voltage: 25 and 100\,\textdegree C for tt, and $-$40 and 100\,\textdegree C for ss
-and ff, which makes the ss and ff values rough. Cell models generated from the liberty file and the PDK's own models
-agree within 0.4\,\% (leakage ratio \XcheckLeak, dynamic ratio \XcheckDyn). These are post-synthesis numbers without
-wires or clock tree; the place-and-route flow (LibreLane \cite{LibreLane}) is prepared but its results are not yet
-included.
-% TODO(author): replace with post-layout numbers when the laptop run returns (hw/asic/pnr/).
+\texttt{sky130\_fd\_sc\_hd} library \cite{SKY130} at the tt corner (25\,\textdegree C, 1.80\,V). Icarus Verilog
+\cite{Icarus} simulates each netlist with the PDK cell models: the stored-window design reproduces score, decision and
+alarm of all \GateWindows{} training windows of \GateRecordings{} recordings, every self-test passes fault-free, and the
+duplicate matches on \DupWindows{} windows without raising an error. The duplicate uses two instances of the classifier
+netlist and a registered comparator on output-valid, score, decision and alarm (\DupCmpCells{} cells,
+\DupCmpArea\,\textmu m$^2$). OpenSTA \cite{OpenSTA} computes power from the gate-level activity of \WindowsPower{}
+training windows at six corners (tt 25/100\,\textdegree C at 1.80\,V, ss $-$40/100\,\textdegree C at 1.60\,V, ff
+$-$40/100\,\textdegree C at 1.95\,V) and a \ClockKHz-kHz clock; the dynamic energy of a decision, of an idle cycle and of a
+self-test are separated by simulating each case and subtracting. No library is characterised at body temperature, so
+the 37\,\textdegree C values interpolate leakage log-linearly and dynamic energy linearly between 25 and
+100\,\textdegree C at tt. Cell models generated from the liberty file and the PDK's own models agree within 0.4\,\%
+(leakage ratio \XcheckLeak, dynamic ratio \XcheckDyn). These are post-synthesis numbers without wires or clock tree; the
+place-and-route flow (LibreLane \cite{LibreLane}) is prepared, but its results are not yet included.
+% TODO(author): replace with post-layout numbers when the laptop run returns (hw/asic/pnr/); pages 8-9 keep room.
 
-\subsection{RTL fault simulation}
-The coverage of each SKY130 design is measured, not inferred from the model. A copy of the classifier RTL receives
-fault-select ports (fault class, index, address and value) at the three fault sites. For each of the \FaultsAll{}
-faults, Verilator \cite{Verilator} runs the design's own self-test to completion, and the fault counts as detected only
-when that self-test fails: a mismatch for the ROM design, a signature different from the golden one for the logic BIST.
-Every outcome was compared with the software model, with no disagreement for any fault or design, and a sample of
-\XcheckSample{} faults per design was rerun on the uninstrumented RTL with the fault written into the source (Icarus
-Verilog), with the same outcomes. The gate-level simulations check only the fault-free designs.
+\subsection{Fault simulation of the self-tests}
+Each self-test is simulated cycle by cycle on the whole design's netlist with the fault in the classifier, and a fault
+counts as detected when the design does not report done-and-pass in the cycle in which the fault-free design does. All
+designs see one fault list (the logic-BIST designs were also run with their own classifier netlists as a check). The
+simulator was checked against Icarus Verilog with the PDK cell models by writing sampled faults into the netlist text:
+\XGateRomAgree{} of \XGateRom{} faults in the stored-window design and \XGateLbistAgree{} of \XGateLbist{} in a
+logic-BIST design gave the same outcome. The truth-table-level coverage of the same designs comes from RTL fault
+simulation with Verilator \cite{Verilator}, which agreed with the software model for every fault. Faults inside the
+self-test logic and in the duplicate's comparator are not simulated.
 
-\section{Results}\label{sec:results}
-\subsection{Coverage and area}
-Table~\ref{tab:designs} gives the vectors, test time, area, leakage, test energy and coverage of the four self-test
-designs. All of them
-detect all \FaultsDec{} decision-relevant faults. The 32k logic BIST detects all \Detectable{} faults that any input can
-expose (\FaultsAll{} minus the \Unreach{} unreachable entries); the ROM design misses the \ReachNeverAddr{} reachable
-entries that the training data never address, which change no output on these data. The classifier alone needs
-\AreaCls\,\textmu m$^2$ (\CellsCls{} cells, \NandCls{} NAND2 equivalents). In the ROM design the stored windows take
-\AreaRomVec\,\textmu m$^2$, \AreaRomVecPct\,\% of \AreaRom\,\textmu m$^2$; the logic-BIST designs need \SaveLbig\,\%,
-\SaveLmid\,\% and \SaveLsmall\,\% less area.
+\section{Cost of Protection}\label{sec:cost}
+Table~\ref{tab:protection} compares, on the same classifier netlist, flow and corners, duplication, full-scan ATPG,
+three stored-window designs and three logic-BIST designs. Coverage counts the gate-level faults that act on the data.
 
-\begin{table*}[!t]
-\caption{SKY130 Self-Test Designs: Test Vectors, Test Time at \ClockKHz\,kHz, Area After Synthesis (tt, 25\,\textdegree
-C), Leakage and Dynamic Test Energy at 37\,\textdegree C (tt), and Faults Detected in RTL Fault
-Simulation\label{tab:designs}}
-\centering
-\input{generated/tab_designs}\\[2pt]
-\parbox{0.96\textwidth}{\footnotesize $^\ast$Configuration carried to place and route. $^\dagger$Faults that some input
-can expose but the self-test does not detect; the other \Unreach{} undetected faults are unreachable truth-table
-entries. Estimates, not silicon; coverage from RTL fault simulation, not from the board.}
-\end{table*}
-
-\subsection{Test schedules}
-Table~\ref{tab:schedules} and Fig.~\ref{fig:schedule} apply (\ref{eq:eh}) at 37\,\textdegree C. With a self-test after
-every decision the ROM design needs the least energy: its \RomTestMs-ms test adds \RomTestE{} per second, and the
-design needs \RomHourEvery{} per hour with a worst-case fault latency of \RomLatency\,s, so at most one decision is
-taken on faulty hardware before the fault is flagged. The 4k and 16k logic BIST fit the same schedule but need
-\LsmallHourEvery{} and \LmidHourEvery{} per hour, because each of their tests costs far more energy (Table~\ref{tab:designs}). Most of the ROM design's energy is leakage: \RomLeak{} at the tt
-corner, \RomLeakVecPct\,\% of it in the stored windows. With one self-test per hour the logic BIST is the better design:
-\LmidHourOnce{} for the 16k configuration against \RomHourOnce{} for the ROM design, with a fault latency of up to
-\LmidLatencyOnce\,s. By (\ref{eq:tstar}) the break-even intervals are \BreakTTLsmall, \BreakTTLmid{} and
-\BreakTTLbig\,s for the 4k, 16k and 32k configurations. At the ss and ff corners, whose leakage at 37\,\textdegree C is
-higher and only roughly known, they shrink to \BreakSSLsmall--\BreakSSLbig\,s and \BreakFFLsmall--\BreakFFLbig\,s; at
-the ff corner the 4k and 16k logic BIST would use less energy than the ROM design at every schedule in which their test
-fits between decisions.
-
-\begin{table}[!t]
-\caption{Energy per Hour and Worst-Case Fault Latency at 37\,\textdegree C (tt) for Two Test Schedules, and
-Break-Even Intervals\label{tab:schedules}}
-\centering
-\input{generated/tab_schedules}\\[2pt]
-\parbox{0.96\columnwidth}{\footnotesize Latency: worst case, from the fault to the end of the self-test that detects it.
-Break-even: with tests less often than this, the logic BIST needs less energy than the ROM design; ss and ff values
-rough. $^\ast$Placed and routed. $^\S$The \LbigTestS-s test is longer than the interval between decisions.}
-\end{table}
+\subsection{Schedules, fault latency and energy}
+The detector takes one decision per second; between decisions the clock is gated. A self-test runs after every
+decision or every $T$ seconds. A fault that appears just after a self-test is caught at the end of the next one, so the
+worst-case fault latency is
+\begin{equation}
+L(T) = T + t_{\mathrm{test}},
+\end{equation}
+and up to $\lfloor L \rfloor$ decisions may be reported before the fault is flagged. With leakage power $P$, dynamic
+energy per decision $E_{\mathrm{d}}$ and dynamic energy per self-test $E_{\mathrm{t}}$, the energy per hour is
+\begin{equation}
+E_{\mathrm{h}}(T) = 3600\,\mathrm{s} \cdot \left(P + E_{\mathrm{d}} \cdot 1\,\mathrm{s}^{-1}\right) +
+\frac{3600\,\mathrm{s}}{T}\,E_{\mathrm{t}}, \label{eq:eh}
+\end{equation}
+with leakage counted once over the hour. Duplication runs no test; its energy is that of two classifiers and a
+comparator. At one decision per second leakage dominates: the classifier alone leaks \ClsLeak{} and needs \ClsHour{} per
+hour. Fig.~\ref{fig:schedule} applies (\ref{eq:eh}) to the designs of Table~\ref{tab:protection}.
 
 \begin{figure}[!t]
 \centering
 \includegraphics[width=\columnwidth]{figures/schedule}
-\caption{Energy per hour at 37\,\textdegree C (tt) against the interval between self-tests, from (\ref{eq:eh}). The 32k
-configuration is not shown because its test does not fit between two decisions. Dotted vertical line: break-even of the
-16k logic BIST with the ROM design.}
+\caption{Energy per hour at 37\,\textdegree C (tt) against the interval between self-tests, from (\ref{eq:eh}).
+Duplication and the unprotected classifier run no test. The 32k logic BIST is not shown because its test does not fit
+between two decisions.}
 \label{fig:schedule}
 \end{figure}
 
-\subsection{Which design for which use}
-We take the ROM design with a self-test after every decision as the main result. It bounds the fault latency to
-\RomLatency\,s, and it uses the stored-window scheme that was verified on the board by injecting every fault. Its cost
-is \RomHourEvery{} per hour, against \ClsHour{} for the classifier without a self-test. The 16k logic BIST is the second design: the same coverage of the decision-relevant faults, \SaveLmid\,\% less area
-and less energy whenever the self-test can run less often than every \BreakTTLmid\,s, at the price of a longer fault
-latency and of coverage that rests on RTL fault simulation alone.
+\subsection{Logic BIST: a negative result}\label{sec:lbist}
+The logic BIST replaces most stored windows by vectors generated on chip. A \LfsrBits-bit Fibonacci LFSR (taps 64, 63,
+61, 60 \cite{Alfke1996}) drives a phase shifter in which each output is the XOR of three LFSR state bits
+\cite{Rajski2000}. Its level-map generator (G2) takes three bits per feature, selects one of the feature's threshold
+intervals and sets the feature to a fixed value inside it, so every comparator pattern is a valid thermometer code. A
+\MisrBits-bit MISR absorbs the responses, and stored windows taken from the \SelVectors{} top up the faults the
+generated vectors miss \cite{Hellebrand1996}. At truth-table level G2 reaches every decision-relevant fault, whereas uniform LFSR bits (G1)
+still miss \MissedGOne{} after \GenLbig{} vectors (Fig.~\ref{fig:coverage}a), and all three configurations, \GenLsmall{}
+vectors with \StoredLsmall{} stored windows (4k), \GenLmid{} with \StoredLmid{} (16k) and \GenLbig{} without (32k),
+detect \TtLmidDecPct\,\% of the decision-relevant faults in RTL fault simulation.
+
+At gate level they detect \LsmallGateDecPct\,\%, \LmidGateDecPct\,\% and \LbigGateDecPct\,\% (Table~\ref{tab:protection}):
+coverage follows the number of stored windows, not the length of the LFSR sequence. The comparators are logic on the
+feature bits, and a stuck-at fault inside a comparator is exposed only by feature values whose bits sensitise it. G2
+gives each feature one value per threshold interval, at most \LcValuesMax{} values per feature (median
+\LcValuesMedian), however long it runs. On the \LcTargets{} decision-relevant faults of the input register, comparators
+and LUTs (Fig.~\ref{fig:coverage}b), G2 detects \LcGtwoAtFk{} after 4,096 vectors and \LcGtwoMax{} after \LcVectors;
+the same LFSR and interval choice with the value drawn inside the interval, which yields identical thermometer codes,
+detects \LcGtworMax, and G1 \LcGoneMax. A truth-table model sees only the thermometer code and cannot tell these
+generators apart; this is how it overstated the coverage of the logic BIST from \TtLmidDecPct\,\% to
+\LmidGateDecPct\,\%. We did not rebuild the logic BIST with the varied-value generator. As built, the 16k and 32k logic BIST are the
+cheapest designs with hourly tests (\LmidHourOnce{} and \LbigHourOnce{} per hour), at \LmidGateDecPct{} and
+\LbigGateDecPct\,\% coverage and a fault latency of up to an hour; after every decision the \LmidTestMs-ms test of the
+16k design costs \LmidHourEvery{} per hour.
+
+\subsection{Which protection suits which target}
+\textit{Standard cells.} Duplication beats the self-test after every decision on every count in
+Table~\ref{tab:protection}. Against the \GdecWindows{} gate-level windows it needs less area (\DupArea{} against
+\GdecArea\,\textmu m$^2$) and less energy (\DupHour{} against \GdecHourEvery{} per hour), reports no changed decision
+unflagged where the self-test may report one ($L = \GdecLatency$\,s), and detects all \GObs{} output-relevant faults,
+alarm-only included, where the windows detect \GdecObs. The paced \GpaceWindows{} windows reach the same coverage as
+duplication at \GpaceArea\,\textmu m$^2$ and \GpaceHourEvery{} per hour. Even with one self-test per hour, the stored
+windows (\GdecHourOnce) need more energy than duplication; only the 16k and 32k logic BIST with hourly tests need less,
+at \LmidGateDecPct{} and \LbigGateDecPct\,\% coverage. The reason is size: the store of \GdecWindows{} windows (\GdecRomArea\,\textmu m$^2$) is
+larger than a second classifier (\AreaCls\,\textmu m$^2$), and at one decision per second energy follows leakage, which
+follows area. The store grows with the number of windows and the duplicate with the classifier, so the comparison can
+turn for a larger network. Full-scan ATPG adds the least area and detects every testable fault, but as a manufacturing
+test it does not bound the fault latency in the field.
+
+\textit{FPGA.} On the KV260 the stored windows are the protection verified on the board against every truth-table
+fault, and the self-test takes \FpgaTestUs\,\textmu s, so it can run after every decision. Out of context, the Yosys
+estimate (Table~\ref{tab:fpga}) puts the duplicate at \FpDupLut{} LUTs and \FpDupFF{} flip-flops and the classifier
+with its \FpStWindows{} windows in block RAM at \FpStLut{} LUTs, \FpStFF{} flip-flops and \FpStBram{} block RAMs; most of
+the added LUTs form the \NFeatBitsArt-bit input multiplexer. The two cost about the same LUTs, and the self-test trades
+flip-flops for block RAM, which the classifier itself does not use; the choice therefore rests on which resource the
+rest of the design leaves free.
+% TODO(author): replace the Yosys estimate by the Vivado out-of-context run (hw/kv260/ooc/ooc_protection.tcl,
+% results/fpga_protection_vivado/) and revisit the FPGA guidance on those numbers.
 
 \section{Discussion and Limitations}\label{sec:discussion}
-\textit{Why exhaustive analysis is possible.} The fault list grows with the number of truth-table entries and
-comparators, not with the number of multiplications, and the effect of a truth-table flip is a shift of $\pm 1$ in the
-score on the windows that address it. Any LUT network with thermometer-coded inputs shares both properties, so the same
-analysis and vector selection apply. The \Unreach{} unreachable entries are also don't-cares for logic synthesis; we
-did not exploit this.
+\textit{Why exhaustive analysis is possible.} The fault list grows with the number of truth-table entries and gates,
+not with the number of multiplications, and the effect of a truth-table flip is a shift of $\pm 1$ in the score on the
+windows that address it. Any LUT network with thermometer-coded inputs shares both properties. The \Unreach{}
+unreachable entries are also don't-cares for logic synthesis; we did not exploit this.
 
-\textit{Detection accuracy.} The classifier detects \TestSens\,\% of a patient's seizures on average at
-\TestFAday{} false alarms per day (event-F1 \TestFone) on the 29 test patients; in cross-validation, the same network before distillation found
-most focal-to-bilateral tonic-clonic seizures but few focal aware or impaired-awareness seizures. The self-test guarantees that the hardware computes the validated classifier, not
-that the classifier is accurate enough for clinical use.
+\textit{Relevance is defined by the data.} The functional windows target the faults that act on \TrainHours{}\,h of
+training recordings. A fault that acts only on inputs absent from these data, such as the \GNoEffectTestable{} testable
+faults that never act on them, escapes the windows; duplication and full-scan ATPG do not depend on the data in this
+way.
+
+\textit{Scope of the fault models.} Only permanent single faults are modelled: stuck-at faults in cells and
+truth-table bits that stay flipped. Transient, delay, bridging and multiple faults are not, nor are faults in the front
+end, in the self-test logic or in the duplicate's comparator. Only the FPGA test was measured on hardware; every
+SKY130 coverage number comes from fault simulation.
 
 \textit{Estimates, not silicon.} All SKY130 numbers are post-synthesis estimates without wires or clock tree, so
-dynamic energy is underestimated; the body-temperature values are interpolated between corners, roughly for ss and ff;
-and the stored windows are synthesised as logic, where a ROM macro would be smaller.
+dynamic energy is underestimated; the body-temperature values are interpolated between corners; and the stored windows
+are synthesised as logic.
 
-\textit{Scope of the fault analysis and source of each coverage number.} The analysis covers single faults in the
-comparator outputs, truth tables and LUT outputs; not the adder tree, the alarm logic, the registers, the comparator
-constants or the front end. Relevance is measured on training data. Only the FPGA's stored-window self-test
-(\FpgaVectors{} windows, including the \SelVectors{} selected ones) was measured on the board, by injecting all
-\CampaignFaults{} faults. The coverage of the SKY130 ROM design and of every logic-BIST configuration comes from RTL
-fault simulation; gate-level simulation checks only the fault-free designs; and faults inside the self-test logic itself
-(LFSR, phase shifter, MISR, stored windows and controller) are not simulated for any design.
+\textit{Detection accuracy.} The model in hardware reaches an event-F1 of \HwFone{} on the 29 test patients. A self-test
+or a duplicate ensures that the hardware computes the validated classifier, not that the classifier is accurate enough
+for clinical use.
 
 \section{Conclusion}
-Because a LUT network computes with explicit truth tables, all \FaultsAll{} single faults of a seizure classifier could
-be enumerated and their effect on \TrainHours{}\,h of recordings computed exactly. \SelVectors{} selected training
-windows detect every fault that changes a decision, as fault injection on a Kria KV260 confirmed for all faults. In
-SKY130 the classifier can test itself after every decision with a worst-case fault latency of \RomLatency\,s at
-\RomHourEvery{} per hour, and a logic BIST with level maps and \StoredLmid{} stored windows reaches the same
-decision-relevant coverage with \SaveLmid\,\% less area and less energy whenever the test runs less often than every
-\BreakTTLmid\,s. Place and route of both designs and a measurement of the detector's energy on the board are the next
-steps.
+Because the classifier computes with lookup tables, every single fault could be applied to every window of
+\TrainHours{}\,h of recordings, as truth-table faults on the FPGA and as stuck-at faults on its standard-cell netlist.
+A rarest-first selection turns the resulting relevance sets into functional test windows: \SelVectors{} for the
+truth-table faults, verified on a Kria KV260 by injecting every fault, \GdecWindows{} for all \GDec{} gate-level
+decision-relevant faults, and \GpaceWindows{} at field timing for every output-relevant fault, the alarm included. The
+gate level changed two conclusions that the truth-table level supported: a logic BIST complete at truth-table level
+detects \LmidGateDecPct\,\% at gate level, and in standard cells duplication protects this classifier at lower area and
+energy than any self-test after every decision. Place and route of the protections and their out-of-context cost in
+Vivado are the next steps.
 
 \section*{Acknowledgments}
 The author thanks Prof. V. Rama, Department of Electronics and Communication Engineering, National Institute of
-Technology Warangal, for her guidance and support. Claude (Anthropic) was used to write analysis and
+Technology Warangal, for guidance and support. Claude (Anthropic), an AI assistant, was used to write analysis and
 hardware-generation code and to draft and edit all sections of this article; the author checked every result and
 reference and is responsible for the content.
-% TODO(author): system name approved as "Claude (Anthropic)". The clause "the author checked every result and
-% reference" is confirmed by the author only after reading the full draft.
+% TODO(author): the clause "the author checked every result and reference" is confirmed by the author only after
+% reading the full draft.
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs}
 
 \begin{IEEEbiographynophoto}{Aravapalli Sai Chaithr Choudary}
 is pursuing the B.Tech. degree in electronics and communication engineering at the National Institute of Technology
-Warangal, India, expected in 2027. His research interests include analog and mixed signal integrated circuits, low
-power biomedical hardware, and dependable hardware for machine learning.
+Warangal, India, expected in 2027. Research interests include analog and mixed signal integrated circuits, low power
+biomedical hardware, and dependable hardware for machine learning.
 \end{IEEEbiographynophoto}
 
 \end{document}
