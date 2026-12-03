@@ -493,6 +493,42 @@ void pp_faults(int W, int n, int nf, const int *po, const int *prog, const int *
     free(chg); free(dn);
 }
 
+/* Per-window detection of stage-A faults (same programs as pp_faults): out[f * W + w] has bit b set when fault f
+   changes the score of window 64 w + b (the sum of coef over the LUT-output register bits it flips is not zero). */
+void pp_detect(int W, int n, int nf, const int *po, const int *prog, const int *eo, const int *ends,
+               const int *h0net, const int *coef, u64 *out) {
+    static u64 L[65536]; u64 a[8];
+    u64 lastmask = (n % 64) ? (((u64)1 << (n % 64)) - 1) : ALL;
+    for (int f = 0; f < nf; f++) {
+        int ne = (eo[f + 1] - eo[f]) / 2; const int *E = ends + eo[f];
+        for (int w = 0; w < W; w++) {
+            for (int q = po[f]; q < po[f + 1];) {
+                int t = prog[q], o = prog[q + 1], nin = prog[q + 2];
+                const int *r = prog + q + 3;
+                u64 v;
+                if (t >= 0) { for (int k = 0; k < nin; k++) a[k] = ref_val(r[k], L, w); v = cell(t, a); }
+                else if (t == -1) v = ref_val(r[0], L, w);
+                else v = (t == -3) ? ALL : 0;
+                L[o] = v;
+                q += 3 + nin;
+            }
+            u64 diff = 0, fv[64], gv[64], m = 0;
+            for (int e = 0; e < ne; e++) {
+                fv[e] = ref_val(E[2 * e + 1], L, w); gv[e] = GVAL(h0net[E[2 * e]], w); diff |= fv[e] ^ gv[e];
+            }
+            if (w == W - 1) diff &= lastmask;
+            while (diff) {
+                int b = __builtin_ctzll(diff); diff &= diff - 1;
+                int delta = 0;
+                for (int e = 0; e < ne; e++)
+                    delta += coef[E[2 * e]] * ((int)((fv[e] >> b) & 1) - (int)((gv[e] >> b) & 1));
+                if (delta) m |= (u64)1 << b;
+            }
+            out[(long)f * W + w] = m;
+        }
+    }
+}
+
 /* One evaluation with explicit words on the inputs and on the flop outputs (full-scan view): pi words, q words
    (state, one word per flop), then out[k] = value of obs net k and nxt[f] = value captured by flop f. */
 void comb_eval(int npi, const int *pi, const u64 *piw, const u64 *qw, int nobs, const int *obs, u64 *out, u64 *nxt) {

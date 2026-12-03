@@ -1,0 +1,60 @@
+{
+ "what": "self-test windows chosen for the gate-level faults (P33); estimates from the field-mode simulators, the coverage of each ROM design comes from rom_variants.py",
+ "pool": {
+  "windows": 1412340,
+  "alarm_segments": 871,
+  "rule": "per training recording: first window addressing each entry of each LUT, plus 64 random windows (CRC-32 seed); alarm segments: 30 windows before each alarm onset and the onset"
+ },
+ "targets": {
+  "decision_relevant_stage_A": 6122,
+  "decision_relevant_stage_B": 967,
+  "other_output_relevant_stage_A": 150,
+  "alarm_only": 112,
+  "other_output_relevant_stage_B": 58
+ },
+ "windows_for_decision_relevant": {
+  "stage_A": 122,
+  "stage_B_added": 4,
+  "total": 126,
+  "no_pool_window": 0,
+  "stage_B_undetected": 0
+ },
+ "windows_for_output_relevant": {
+  "stage_A_added": 36,
+  "stage_B_added": 1,
+  "alarm_segment_windows": 62,
+  "alarm_segments": 2,
+  "alarm_only_detected": 112,
+  "total": 225,
+  "no_pool_window": 0
+ },
+ "alarm_segments": [
+  [
+   "sub-021_run-01",
+   12622,
+   12653
+  ],
+  [
+   "sub-073_run-15",
+   6130,
+   6161
+  ]
+ ],
+ "variants": {
+  "alarm": {
+   "windows": 317,
+   "what": "62 alarm-segment windows, then the 255 board-verified windows"
+  },
+  "gate": {
+   "windows": 225,
+   "what": "62 alarm-segment windows, then 163 windows chosen at gate level"
+  },
+  "gatedec": {
+   "windows": 126,
+   "what": "the 126 windows chosen at gate level for the decision-relevant faults"
+  }
+ },
+ "targets_found_outside_the_pool": 10,
+ "max_candidates_per_step": 4096,
+ "seed": 2026
+}

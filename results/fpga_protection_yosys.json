@@ -1,0 +1,91 @@
+{
+ "what": "Yosys estimate (synth_xilinx -family xcup -abc9), not Vivado; the Vivado out-of-context numbers come from hw/kv260/ooc/ooc_protection.tcl (decision P34)",
+ "tool": "Yosys 0.70 (git sha1 28ba3cb92, Release, Clang /workspace/YoWASP/yosys/wasi-sdk-33.0-x86_64-linux/share/cmake/../..//bin/clang++ 22.1.0)",
+ "classifier": {
+  "lut": 405,
+  "ff": 454,
+  "bram": {},
+  "carry": 3,
+  "cells_by_type": {
+   "BUFG": 1,
+   "CARRY4": 3,
+   "FDRE": 454,
+   "IBUF": 392,
+   "INV": 1,
+   "LUT2": 40,
+   "LUT3": 68,
+   "LUT4": 68,
+   "LUT5": 133,
+   "LUT6": 96,
+   "MUXF7": 2,
+   "MUXF8": 1,
+   "OBUF": 9
+  }
+ },
+ "duplicate": {
+  "lut": 810,
+  "ff": 909,
+  "bram": {},
+  "carry": 6,
+  "cells_by_type": {
+   "BUFG": 1,
+   "CARRY4": 6,
+   "FDRE": 909,
+   "IBUF": 392,
+   "INV": 2,
+   "LUT2": 92,
+   "LUT3": 126,
+   "LUT4": 136,
+   "LUT5": 245,
+   "LUT6": 211,
+   "MUXF7": 4,
+   "MUXF8": 2,
+   "OBUF": 10,
+   "lutnet_classifier_plain": 2
+  }
+ },
+ "selftest255": {
+  "lut": 794,
+  "ff": 502,
+  "bram": {
+   "RAMB36E2": 5
+  },
+  "carry": 18,
+  "cells_by_type": {
+   "$scopeinfo": 2,
+   "BUFG": 1,
+   "CARRY4": 18,
+   "FDRE": 494,
+   "FDSE": 8,
+   "IBUF": 393,
+   "INV": 4,
+   "LUT2": 51,
+   "LUT3": 59,
+   "LUT4": 87,
+   "LUT5": 505,
+   "LUT6": 92,
+   "MUXF7": 2,
+   "MUXF8": 1,
+   "OBUF": 29,
+   "RAMB36E2": 5,
+   "SRL16E": 7
+  }
+ },
+ "selftest_windows": 255,
+ "vivado_classifier_ooc_kit_v6": {
+  "lut": 398,
+  "lut_available": 117120,
+  "lut_as_logic": 398,
+  "lut_as_logic_available": 117120,
+  "lut_as_memory": 0,
+  "lut_as_memory_available": 57600,
+  "ff": 454,
+  "ff_available": 234240,
+  "carry8": 0,
+  "carry8_available": 14640,
+  "bram_tile": 0,
+  "bram_tile_available": 144,
+  "dsp": 0,
+  "dsp_available": 1248
+ }
+}

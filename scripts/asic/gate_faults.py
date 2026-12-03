@@ -851,11 +851,15 @@ def main() -> int:
         fl, cnt, good, nrec, stA = realdata_classes(reps)
         score, dec, alarm, valid = fl.T
         anyr = fl.any(1)
-        dup = score | dec | valid                   # what the comparator sees (out_valid, score, decision)
+        dup = score | dec | alarm | valid           # what the comparator sees (out_valid, score, decision, alarm; P32)
         classes = {"any_output": anyr, "score": score, "decision": dec, "alarm": alarm, "out_valid": valid,
-                   "alarm_only": alarm & ~dup}
+                   "alarm_only": alarm & ~(score | dec | valid)}
         tests = dict(det)
         tests["duplication"] = dup
+        if red is not None:
+            assert not (redm & anyr).any(), "a fault proven redundant changes an output on the training data"
+            if res.get("atpg", {}).get("faults_detected") == res["testable_full_scan"]:
+                tests["atpg_full_scan"] = ~redm     # the ATPG patterns detect every testable fault
         cov = {}
         for t, d in tests.items():
             cov[t] = {c: {"faults": int(m.sum()), "detected": int((d & m).sum()),

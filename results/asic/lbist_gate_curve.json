@@ -1,0 +1,55 @@
+{
+ "what": "gate-level decision-relevant stage-A faults of the SKY130 classifier whose score some of the first n vectors changes (no MISR); P35",
+ "targets": 6122,
+ "vectors": 32768,
+ "generators": {
+  "G2": {
+   "curve_detected": {
+    "64": 3137,
+    "128": 3968,
+    "256": 4454,
+    "512": 4786,
+    "1024": 4908,
+    "2048": 4949,
+    "4096": 4964,
+    "8192": 4968,
+    "16384": 4972,
+    "32768": 4972
+   },
+   "distinct_values_per_feature_max": 8,
+   "distinct_values_per_feature_median": 5.0
+  },
+  "G2r": {
+   "curve_detected": {
+    "64": 3197,
+    "128": 4339,
+    "256": 5065,
+    "512": 5559,
+    "1024": 5789,
+    "2048": 5919,
+    "4096": 6000,
+    "8192": 6090,
+    "16384": 6109,
+    "32768": 6117
+   },
+   "distinct_values_per_feature_max": 2048,
+   "distinct_values_per_feature_median": 1024.0
+  },
+  "G1": {
+   "curve_detected": {
+    "64": 3443,
+    "128": 4283,
+    "256": 4892,
+    "512": 5314,
+    "1024": 5620,
+    "2048": 5833,
+    "4096": 5979,
+    "8192": 6066,
+    "16384": 6096,
+    "32768": 6114
+   },
+   "distinct_values_per_feature_max": 2048,
+   "distinct_values_per_feature_median": 1024.0
+  }
+ }
+}

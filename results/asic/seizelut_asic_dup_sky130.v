@@ -43,93 +43,93 @@ module seizelut_asic_dup_top(clk, rst, valid_in, features, artefact, score, deci
   wire out_valid_b;
   wire signed [5:0] score_b;
   sky130_fd_sc_hd__clkinv_1 _16_ (
-    .A(score[1]),
+    .A(score[3]),
     .Y(_01_)
   );
   sky130_fd_sc_hd__clkinv_1 _17_ (
-    .A(score[2]),
+    .A(score[4]),
     .Y(_02_)
   );
-  sky130_fd_sc_hd__xor2_1 _18_ (
-    .A(score[5]),
-    .B(score_b[5]),
-    .X(_11_)
+  sky130_fd_sc_hd__a2111oi_0 _18_ (
+    .A1(score_b[5]),
+    .A2(_03_),
+    .B1(_06_),
+    .C1(_09_),
+    .D1(_10_),
+    .Y(_11_)
   );
-  sky130_fd_sc_hd__a2111oi_0 _19_ (
-    .A1(_04_),
-    .A2(decision_b),
-    .B1(_09_),
-    .C1(_10_),
-    .D1(_11_),
+  sky130_fd_sc_hd__o221ai_1 _19_ (
+    .A1(_01_),
+    .A2(score_b[3]),
+    .B1(score_b[4]),
+    .B2(_02_),
+    .C1(_08_),
     .Y(_12_)
   );
   sky130_fd_sc_hd__xor2_1 _20_ (
-    .A(score[3]),
-    .B(score_b[3]),
+    .A(alarm),
+    .B(alarm_b),
     .X(_13_)
   );
-  sky130_fd_sc_hd__a211o_1 _21_ (
-    .A1(score[0]),
-    .A2(_03_),
-    .B1(_07_),
+  sky130_fd_sc_hd__a221o_1 _21_ (
+    .A1(_01_),
+    .A2(score_b[3]),
+    .B1(score_b[4]),
+    .B2(_02_),
     .C1(_13_),
     .X(_14_)
   );
-  sky130_fd_sc_hd__a2111oi_0 _22_ (
-    .A1(_01_),
-    .A2(score_b[1]),
-    .B1(_06_),
-    .C1(_08_),
-    .D1(_14_),
+  sky130_fd_sc_hd__nor4_1 _22_ (
+    .A(_05_),
+    .B(_07_),
+    .C(_12_),
+    .D(_14_),
     .Y(_15_)
   );
-  sky130_fd_sc_hd__a211oi_1 _23_ (
-    .A1(_12_),
+  sky130_fd_sc_hd__a21oi_1 _23_ (
+    .A1(_11_),
     .A2(_15_),
-    .B1(rst),
-    .C1(_05_),
+    .B1(_04_),
     .Y(_00_)
   );
   sky130_fd_sc_hd__clkinv_1 _24_ (
-    .A(score_b[0]),
+    .A(score[5]),
     .Y(_03_)
   );
-  sky130_fd_sc_hd__clkinv_1 _25_ (
-    .A(decision),
+  sky130_fd_sc_hd__o21bai_1 _25_ (
+    .A1(out_valid),
+    .A2(out_valid_b),
+    .B1_N(rst),
     .Y(_04_)
   );
-  sky130_fd_sc_hd__nor2_1 _26_ (
-    .A(out_valid),
-    .B(out_valid_b),
-    .Y(_05_)
+  sky130_fd_sc_hd__xor2_1 _26_ (
+    .A(score_b[0]),
+    .B(score[0]),
+    .X(_05_)
   );
-  sky130_fd_sc_hd__nor2b_1 _27_ (
-    .A(score[2]),
-    .B_N(score_b[2]),
-    .Y(_06_)
+  sky130_fd_sc_hd__xor2_1 _27_ (
+    .A(decision),
+    .B(decision_b),
+    .X(_06_)
   );
-  sky130_fd_sc_hd__nand2_1 _28_ (
-    .A(out_valid),
-    .B(out_valid_b),
-    .Y(_07_)
+  sky130_fd_sc_hd__xor2_1 _28_ (
+    .A(score_b[1]),
+    .B(score[1]),
+    .X(_07_)
   );
-  sky130_fd_sc_hd__o22ai_1 _29_ (
-    .A1(_01_),
-    .A2(score_b[1]),
-    .B1(_04_),
-    .B2(decision_b),
+  sky130_fd_sc_hd__nand2b_1 _29_ (
+    .A_N(score_b[5]),
+    .B(score[5]),
     .Y(_08_)
   );
-  sky130_fd_sc_hd__o22ai_1 _30_ (
-    .A1(_02_),
-    .A2(score_b[2]),
-    .B1(score[0]),
-    .B2(_03_),
+  sky130_fd_sc_hd__nand2_1 _30_ (
+    .A(out_valid),
+    .B(out_valid_b),
     .Y(_09_)
   );
   sky130_fd_sc_hd__xor2_1 _31_ (
-    .A(score_b[4]),
-    .B(score[4]),
+    .A(score[2]),
+    .B(score_b[2]),
     .X(_10_)
   );
   sky130_fd_sc_hd__dfxtp_1 _32_ (

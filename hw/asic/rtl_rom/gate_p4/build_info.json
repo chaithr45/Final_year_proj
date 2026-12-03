@@ -1,0 +1,22 @@
+{
+ "variant": "gate_p4",
+ "windows": 225,
+ "what": "62 alarm-segment windows, then 163 windows chosen at gate level",
+ "cycles_per_window": 4,
+ "positive_decisions": 62,
+ "expected_alarms": 15,
+ "longest_positive_run": 20,
+ "rom_word_bits": 397,
+ "alarm_segments": [
+  [
+   "sub-021_run-01",
+   12622,
+   12653
+  ],
+  [
+   "sub-073_run-15",
+   6130,
+   6161
+  ]
+ ]
+}

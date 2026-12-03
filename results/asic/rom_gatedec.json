@@ -1,0 +1,230 @@
+{
+ "what": "SKY130 ROM design with the self-test windows of hw/asic/vectors/rom_gatedec.npz (P32, P33); post-synthesis, same flow as the committed ROM design",
+ "rom": {
+  "variant": "gatedec",
+  "windows": 126,
+  "what": "the 126 windows chosen at gate level for the decision-relevant faults",
+  "cycles_per_window": 1,
+  "positive_decisions": 8,
+  "expected_alarms": 0,
+  "longest_positive_run": 2,
+  "rom_word_bits": 397,
+  "alarm_segments": []
+ },
+ "synthesis": {
+  "netlist": "results/asic/rom_gatedec_sky130.v",
+  "cells": 7779,
+  "area_um2": {
+   "total": 53597.6544,
+   "classifier": 20064.2432,
+   "rom": 26801.9552,
+   "controller": 6731.456000000002
+  }
+ },
+ "gate_level_faults": {
+  "cycles_to_done": 137,
+  "detected": 7244,
+  "of_collapsed_pct": 85.96,
+  "of_testable_pct": 88.03,
+  "coverage": {
+   "any_output": {
+    "faults": 7409,
+    "detected": 7244,
+    "pct": 97.77
+   },
+   "decision": {
+    "faults": 7089,
+    "detected": 7089,
+    "pct": 100.0
+   },
+   "alarm_only": {
+    "faults": 112,
+    "detected": 8,
+    "pct": 7.14
+   },
+   "out_valid": {
+    "faults": 15,
+    "detected": 14,
+    "pct": 93.33
+   },
+   "score": {
+    "faults": 7268,
+    "detected": 7208,
+    "pct": 99.17
+   },
+   "alarm": {
+    "faults": 6716,
+    "detected": 6611,
+    "pct": 98.44
+   }
+  },
+  "missed_decision_relevant": 0,
+  "alarm_flop_stuck_at_0_detected": false
+ },
+ "energy": {
+  "check": true,
+  "self_test_pass": {
+   "pass": 1,
+   "cycles": 133,
+   "errors": 0,
+   "first_error": 127
+  },
+  "corners": {
+   "tt_025C_1v80": {
+    "leakage_w": 2.147626e-08,
+    "dynamic_energy_per_decision_j": 1.4299789306640626e-10,
+    "per_decision_1_per_s_gated_j": 2.1619257893066408e-08,
+    "idle_clock_energy_per_cycle_j": 3.403853424072266e-11,
+    "min_clock_period_ns": 26.20902500000011,
+    "self_test_energy_j": 9.188225548302529e-09,
+    "self_test_duration_s": 0.004089355452,
+    "self_test_leakage_part_j": 8.835473657657557e-11,
+    "leakage_by_block_w": {
+     "u_cls": 8.113608452e-09,
+     "u_rom": 9.251626132e-09,
+     "top": 4.111108043718699e-09
+    }
+   },
+   "tt_100C_1v80": {
+    "leakage_w": 6.710499e-06,
+    "dynamic_energy_per_decision_j": 1.4494348144531253e-10,
+    "per_decision_1_per_s_gated_j": 6.7106439434814455e-06,
+    "idle_clock_energy_per_cycle_j": 3.438592529296875e-11,
+    "min_clock_period_ns": 26.439425000000483,
+    "self_test_energy_j": 3.733559036221014e-08,
+    "self_test_duration_s": 0.004089355452,
+    "self_test_leakage_part_j": 2.7880599800351848e-08,
+    "leakage_by_block_w": {
+     "u_rom": 2.945438155e-06,
+     "u_cls": 2.520989028e-06,
+     "top": 1.2439004437113026e-06
+    }
+   },
+   "ss_n40C_1v60": {
+    "leakage_w": 4.163295e-09,
+    "dynamic_energy_per_decision_j": 1.1285116027832031e-10,
+    "per_decision_1_per_s_gated_j": 4.2761461602783204e-09,
+    "idle_clock_energy_per_cycle_j": 2.6951355865478514e-11,
+    "min_clock_period_ns": 53.50002500000119,
+    "self_test_energy_j": 6.9734142780775204e-09,
+    "self_test_duration_s": 0.004089355452,
+    "self_test_leakage_part_j": 1.7927145434382912e-11,
+    "leakage_by_block_w": {
+     "u_cls": 1.400453309e-09,
+     "u_rom": 2.213308203e-09,
+     "top": 5.495711692970812e-10
+    }
+   },
+   "ss_100C_1v60": {
+    "leakage_w": 2.976157e-05,
+    "dynamic_energy_per_decision_j": 1.1500244140624988e-10,
+    "per_decision_1_per_s_gated_j": 2.976168500244141e-05,
+    "idle_clock_energy_per_cycle_j": 2.7413330078124994e-11,
+    "min_clock_period_ns": 45.0195249999997,
+    "self_test_energy_j": 1.314780939438876e-07,
+    "self_test_duration_s": 0.004089355452,
+    "self_test_leakage_part_j": 1.2424120249403774e-07,
+    "leakage_by_block_w": {
+     "u_rom": 1.277542015e-05,
+     "u_cls": 1.225388132e-05,
+     "top": 4.732738899045305e-06
+    }
+   },
+   "ff_n40C_1v95": {
+    "leakage_w": 4.020187e-08,
+    "dynamic_energy_per_decision_j": 1.6560450805664062e-10,
+    "per_decision_1_per_s_gated_j": 4.036747450805664e-08,
+    "idle_clock_energy_per_cycle_j": 3.9366911010742184e-11,
+    "min_clock_period_ns": 17.740225000001374,
+    "self_test_energy_j": 1.0791187455799297e-08,
+    "self_test_duration_s": 0.004089355452,
+    "self_test_leakage_part_j": 1.667653057134137e-10,
+    "leakage_by_block_w": {
+     "u_cls": 1.421743079e-08,
+     "u_rom": 1.962918006e-08,
+     "top": 6.354961026983334e-09
+    }
+   },
+   "ff_100C_1v95": {
+    "leakage_w": 5.655531e-05,
+    "dynamic_energy_per_decision_j": 1.7152099609375056e-10,
+    "per_decision_1_per_s_gated_j": 5.6555481520996094e-05,
+    "idle_clock_energy_per_cycle_j": 4.027587890624993e-11,
+    "min_clock_period_ns": 17.808625000001484,
+    "self_test_energy_j": 2.475242281121173e-07,
+    "self_test_duration_s": 0.004089355452,
+    "self_test_leakage_part_j": 2.3553959498249545e-07,
+    "leakage_by_block_w": {
+     "u_rom": 2.424707782e-05,
+     "u_cls": 2.316890641e-05,
+     "top": 9.139102863972963e-06
+    }
+   },
+   "tt_37C_interpolated": {
+    "leakage_w": 5.384260195920781e-08,
+    "dynamic_energy_per_decision_j": 1.4330918720703126e-10,
+    "per_decision_1_per_s_gated_j": 5.3985911146414845e-08,
+    "interpolated_between": [
+     "tt_025C_1v80",
+     "tt_100C_1v80"
+    ],
+    "rough": false,
+    "self_test_dynamic_j": 9.156689971747128e-09,
+    "self_test_energy_j": 9.378551193674722e-09,
+    "self_test_duration_s": 0.004089355452,
+    "leakage_by_block_w": {
+     "u_cls": 2.0323156018340913e-08,
+     "u_rom": 2.3264148834362238e-08,
+     "top": 1.025394934641309e-08
+    }
+   },
+   "ss_37C_interpolated": {
+    "leakage_w": 5.486020724701648e-07,
+    "dynamic_energy_per_decision_j": 1.1403436489868157e-10,
+    "per_decision_1_per_s_gated_j": 5.487161068350635e-07,
+    "interpolated_between": [
+     "ss_n40C_1v60",
+     "ss_100C_1v60"
+    ],
+    "rough": true,
+    "self_test_dynamic_j": 7.110259507106833e-09,
+    "self_test_energy_j": 9.432601200221838e-09,
+    "self_test_duration_s": 0.004089355452,
+    "leakage_by_block_w": {
+     "u_cls": 2.0623928944246528e-07,
+     "u_rom": 2.59283695315694e-07,
+     "top": 8.022739183220145e-08
+    }
+   },
+   "ff_37C_interpolated": {
+    "leakage_w": 2.166562279510105e-06,
+    "dynamic_energy_per_decision_j": 1.688585764770511e-10,
+    "per_decision_1_per_s_gated_j": 2.166731138086582e-06,
+    "interpolated_between": [
+     "ff_n40C_1v95",
+     "ff_100C_1v95"
+    ],
+    "rough": true,
+    "self_test_dynamic_j": 1.1372538188830681e-08,
+    "self_test_energy_j": 2.0379591327398457e-08,
+    "self_test_duration_s": 0.004089355452,
+    "leakage_by_block_w": {
+     "u_cls": 8.307446433856418e-07,
+     "u_rom": 9.848467247907855e-07,
+     "top": 3.46655234310559e-07
+    }
+   }
+  },
+  "tt_37C": {
+   "leakage_w": 5.384260195920781e-08,
+   "dynamic_energy_per_decision_j": 1.4330918720703126e-10,
+   "self_test_dynamic_j": 9.156689971747128e-09,
+   "self_test_duration_s": 0.004089355452,
+   "per_decision_with_test_j": 6.314260111816198e-08,
+   "per_hour_test_after_every_decision_j": 0.00022731336402538312,
+   "per_hour_1_test_j": 0.00019435843681706518,
+   "fault_latency_after_every_decision_s": 1.004089355452,
+   "fault_latency_once_per_hour_s": 3600.004089355452
+  }
+ }
+}

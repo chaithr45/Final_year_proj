@@ -1,10 +1,10 @@
 {
- "what": "duplication baseline: two classifier copies + comparator on out_valid, score, decision; post-synthesis, SKY130 HD, same flow as the other designs (decision P31)",
+ "what": "duplication baseline: two classifier copies + comparator on out_valid, score, decision, alarm; post-synthesis, SKY130 HD, same flow as the other designs (decisions P31, P32)",
  "synthesis": {
   "area_um2": {
-   "total": 39942.0576,
+   "total": 39952.0672,
    "classifier_copy": 19910.3456,
-   "comparator_and_error_flop": 121.36639999999898
+   "comparator_and_error_flop": 131.37599999999657
   },
   "cells": {
    "total": 4503,
@@ -26,110 +26,110 @@
   "bit_exact_pdk_models": true,
   "corners": {
    "tt_025C_1v80": {
-    "leakage_w": 1.618059e-08,
-    "dynamic_energy_per_decision_j": 1.6014726684570312e-10,
-    "per_decision_1_per_s_gated_j": 1.6340737266845702e-08,
-    "idle_clock_energy_per_cycle_j": 3.709235656738281e-11,
+    "leakage_w": 1.620263e-08,
+    "dynamic_energy_per_decision_j": 1.6010661254882812e-10,
+    "per_decision_1_per_s_gated_j": 1.6362736612548827e-08,
+    "idle_clock_energy_per_cycle_j": 3.7092351074218746e-11,
     "min_clock_period_ns": 4.328125,
     "leakage_by_block_w": {
-     "top": 1.6180585262531993e-08
+     "top": 1.6202618237858902e-08
     }
    },
    "tt_100C_1v80": {
-    "leakage_w": 5.063171e-06,
-    "dynamic_energy_per_decision_j": 1.6210046386718752e-10,
-    "per_decision_1_per_s_gated_j": 5.063333100463867e-06,
-    "idle_clock_energy_per_cycle_j": 3.7470672607421886e-11,
+    "leakage_w": 5.068589e-06,
+    "dynamic_energy_per_decision_j": 1.6205969238281248e-10,
+    "per_decision_1_per_s_gated_j": 5.068751059692383e-06,
+    "idle_clock_energy_per_cycle_j": 3.747070312500002e-11,
     "min_clock_period_ns": 4.291024999998626,
     "leakage_by_block_w": {
-     "top": 5.063173413362921e-06
+     "top": 5.068591340314498e-06
     }
    },
    "ss_n40C_1v60": {
-    "leakage_w": 2.719445e-09,
-    "dynamic_energy_per_decision_j": 1.2633161071777344e-10,
-    "per_decision_1_per_s_gated_j": 2.8457766107177732e-09,
-    "idle_clock_energy_per_cycle_j": 2.936921145629883e-11,
+    "leakage_w": 2.722563e-09,
+    "dynamic_energy_per_decision_j": 1.2630059045410156e-10,
+    "per_decision_1_per_s_gated_j": 2.8488635904541016e-09,
+    "idle_clock_energy_per_cycle_j": 2.936921124267578e-11,
     "min_clock_period_ns": 10.162124999998923,
     "leakage_by_block_w": {
-     "top": 2.71944700665422e-09
+     "top": 2.72256476779711e-09
     }
    },
    "ss_100C_1v60": {
-    "leakage_w": 2.454389e-05,
-    "dynamic_energy_per_decision_j": 1.2885131835937505e-10,
-    "per_decision_1_per_s_gated_j": 2.4544018851318358e-05,
+    "leakage_w": 2.457036e-05,
+    "dynamic_energy_per_decision_j": 1.2881713867187514e-10,
+    "per_decision_1_per_s_gated_j": 2.457048881713867e-05,
     "idle_clock_energy_per_cycle_j": 2.987274169921874e-11,
     "min_clock_period_ns": 8.693325000000186,
     "leakage_by_block_w": {
-     "top": 2.45438347629176e-05
+     "top": 2.4570303002516395e-05
     }
    },
    "ff_n40C_1v95": {
-    "leakage_w": 2.809253e-08,
-    "dynamic_energy_per_decision_j": 1.8509722534179688e-10,
-    "per_decision_1_per_s_gated_j": 2.8277627225341797e-08,
-    "idle_clock_energy_per_cycle_j": 4.2898724060058594e-11,
+    "leakage_w": 2.810495e-08,
+    "dynamic_energy_per_decision_j": 1.8505457153320314e-10,
+    "per_decision_1_per_s_gated_j": 2.8290004571533203e-08,
+    "idle_clock_energy_per_cycle_j": 4.2898702697753907e-11,
     "min_clock_period_ns": 2.5703250000005937,
     "leakage_by_block_w": {
-     "top": 2.8092715236932053e-08
+     "top": 2.81051259867374e-08
     }
    },
    "ff_100C_1v95": {
-    "leakage_w": 4.642243e-05,
-    "dynamic_energy_per_decision_j": 1.9031616210937516e-10,
-    "per_decision_1_per_s_gated_j": 4.642262031616211e-05,
+    "leakage_w": 4.647381e-05,
+    "dynamic_energy_per_decision_j": 1.902685546874993e-10,
+    "per_decision_1_per_s_gated_j": 4.647400026855469e-05,
     "idle_clock_energy_per_cycle_j": 4.3889160156249994e-11,
     "min_clock_period_ns": 2.582024999999703,
     "leakage_by_block_w": {
-     "top": 4.642228990489291e-05
+     "top": 4.647366196333e-05
     }
    },
    "tt_37C_interpolated": {
-    "leakage_w": 4.057540581504028e-08,
-    "dynamic_energy_per_decision_j": 1.6045977836914061e-10,
-    "per_decision_1_per_s_gated_j": 4.073586559340942e-08,
+    "leakage_w": 4.062877841399965e-08,
+    "dynamic_energy_per_decision_j": 1.604191053222656e-10,
+    "per_decision_1_per_s_gated_j": 4.078919751932192e-08,
     "interpolated_between": [
      "tt_025C_1v80",
      "tt_100C_1v80"
     ],
     "rough": false,
     "leakage_by_block_w": {
-     "top": 4.057539893032206e-08
+     "top": 4.0628756640498675e-08
     }
    },
    "ss_37C_interpolated": {
-    "leakage_w": 4.073662016441445e-07,
-    "dynamic_energy_per_decision_j": 1.2771744992065432e-10,
-    "per_decision_1_per_s_gated_j": 4.0749391909406516e-07,
+    "leakage_w": 4.0781801645793927e-07,
+    "dynamic_energy_per_decision_j": 1.2768469197387703e-10,
+    "per_decision_1_per_s_gated_j": 4.0794570114991315e-07,
     "interpolated_between": [
      "ss_n40C_1v60",
      "ss_100C_1v60"
     ],
     "rough": true,
     "leakage_by_block_w": {
-     "top": 4.073658326726859e-07
+     "top": 4.07817615295009e-07
     }
    },
    "ff_37C_interpolated": {
-    "leakage_w": 1.6541169521110437e-06,
-    "dynamic_energy_per_decision_j": 1.8796764056396492e-10,
-    "per_decision_1_per_s_gated_j": 1.6543049197516076e-06,
+    "leakage_w": 1.6554528681733455e-06,
+    "dynamic_energy_per_decision_j": 1.8792226226806603e-10,
+    "per_decision_1_per_s_gated_j": 1.6556407904356136e-06,
     "interpolated_between": [
      "ff_n40C_1v95",
      "ff_100C_1v95"
     ],
     "rough": true,
     "leakage_by_block_w": {
-     "top": 1.654119114699169e-06
+     "top": 1.6554546326003971e-06
     }
    }
   },
   "hourly_37C_tt": {
-   "leakage_w": 4.057540581504028e-08,
-   "dynamic_energy_per_decision_j": 1.6045977836914061e-10,
-   "per_decision_1_per_s_gated_j": 4.073586559340942e-08,
-   "per_hour_j": 0.0001466491161362739,
+   "leakage_w": 4.062877841399965e-08,
+   "dynamic_energy_per_decision_j": 1.604191053222656e-10,
+   "per_decision_1_per_s_gated_j": 4.078919751932192e-08,
+   "per_hour_j": 0.0001468411110695589,
    "fault_latency_decisions": 0
   }
  }

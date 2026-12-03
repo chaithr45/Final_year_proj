@@ -222,8 +222,8 @@
    "duplication": {
     "any_output": {
      "faults": 7409,
-     "detected": 7297,
-     "pct": 98.49
+     "detected": 7409,
+     "pct": 100.0
     },
     "score": {
      "faults": 7268,
@@ -237,8 +237,8 @@
     },
     "alarm": {
      "faults": 6716,
-     "detected": 6604,
-     "pct": 98.33
+     "detected": 6716,
+     "pct": 100.0
     },
     "out_valid": {
      "faults": 15,
@@ -247,8 +247,40 @@
     },
     "alarm_only": {
      "faults": 112,
-     "detected": 0,
-     "pct": 0.0
+     "detected": 112,
+     "pct": 100.0
+    }
+   },
+   "atpg_full_scan": {
+    "any_output": {
+     "faults": 7409,
+     "detected": 7409,
+     "pct": 100.0
+    },
+    "score": {
+     "faults": 7268,
+     "detected": 7268,
+     "pct": 100.0
+    },
+    "decision": {
+     "faults": 7089,
+     "detected": 7089,
+     "pct": 100.0
+    },
+    "alarm": {
+     "faults": 6716,
+     "detected": 6716,
+     "pct": 100.0
+    },
+    "out_valid": {
+     "faults": 15,
+     "detected": 15,
+     "pct": 100.0
+    },
+    "alarm_only": {
+     "faults": 112,
+     "detected": 112,
+     "pct": 100.0
     }
    }
   },

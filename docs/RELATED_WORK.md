@@ -66,3 +66,70 @@ How to read it, and what the paper must say:
   self-test" (and, while only the abstract has been read, that its abstract does not), never that it has none.
 * Zhu, Shin and Shoaran review closed-loop neural prostheses with on-chip classifiers and propose an energy-area
   figure of merit [Zhu2021]; use it if the paper needs one combined metric.
+
+## 3. Search of 3 December 2026 for the TVLSI rewrite (decision P36)
+
+Asked by the author: FPGA BIST (Stroud, Abramovici), fault tolerance of WiSARD-type weightless networks, Wunderlich's
+work on test patterns, and recent work on faults in LUT networks; also a published SKY130 ROM density and the
+safety-standard terms. Tools: a web search engine, then the Crossref REST API (`api.crossref.org/works`) for every DOI
+and the arXiv API for the preprint. Every entry below was matched on title, authors, venue and pages against its
+Crossref (or arXiv) record; BibTeX in `paper/tvlsi/refs.bib`. Only abstracts and indexed metadata were read, so the
+paper cites these works for what their titles and abstracts state, nothing more.
+
+Search terms, in the order used:
+
+1. `Abramovici Stroud BIST-based test and diagnosis of FPGA logic blocks IEEE Transactions VLSI`
+2. `WiSARD weightless neural network fault tolerance hardware faults`
+3. `fault injection LUT-based neural network FPGA LogicNets reliability soft errors 2024`
+4. `Wunderlich self test using unequiprobable random patterns weighted random pattern testing`
+5. `arxiv 2603.22770 Boolean lookups accuracy resilience hardware fault tolerance weightless LUT networks`
+6. `OpenRAM ROM compiler sky130 area density bit`
+7. `"diagnostic test interval" ISO 26262 definition "single fault condition" IEC 60601-1 definition`
+8. `differentiable weightless neural network fault tolerance bit flips LUT FPGA DWN robustness`
+9. `IEC 60601-1 "single fault condition" definition medical electrical equipment`
+10. `Ankhdjet open-source compiler mask-programmed ternary compute-in-ROM open PDK sky130 bit density`
+11. `Stroud Konala Chen Abramovici built-in self-test of logic blocks in FPGAs finally a free lunch VLSI Test Symposium 1996`
+12. Crossref bibliographic queries: `BIST-based test and diagnosis of FPGA logic blocks`, `Built-in self-test of logic
+    blocks in FPGAs Stroud Konala Chen Abramovici 1996`, `Self test using unequiprobable random patterns`, `On computing
+    optimized input probabilities for random tests Wunderlich`, `Dendrite-inspired computing to improve resilience of
+    neural networks to faults in emerging memory technologies`, `Which concurrent error detection scheme to choose
+    Mitra McCluskey`, `Microprocessor software-based self-testing Psarakis Gizopoulos`.
+
+What was found and is cited:
+
+| Key | Work | Why it is cited |
+|---|---|---|
+| Stroud1996 | Stroud, Konala, Chen, Abramovici, VTS 1996, doi 10.1109/VTEST.1996.510883 | BIST of FPGA logic blocks by reconfiguring the fabric into pattern generators and response analysers |
+| Abramovici2001 | Abramovici, Stroud, IEEE TVLSI 9(1):159-172, 2001, doi 10.1109/92.920830 | BIST-based test and diagnosis of FPGA logic blocks |
+| Abramovici2004 | Abramovici, Stroud, Emmert, IEEE TVLSI 12(12):1284-1294, 2004, doi 10.1109/TVLSI.2004.837989 | online (roving) BIST of FPGA logic blocks |
+| Wunderlich1987 | Wunderlich, DAC 1987, pp. 392-398, doi 10.1145/37888.37947 | optimised (weighted) input probabilities for random tests |
+| Wunderlich1988 | Wunderlich, ITC 1988, pp. 236-244, doi 10.1109/TEST.1988.207808 | multiple weight distributions for random-pattern-resistant faults |
+| Kochte2009 | Kochte, Zoellin, Wunderlich, ETS 2009, pp. 53-58, doi 10.1109/ETS.2009.26 | concurrent self-test with low test latency |
+| Li2008CASP | Li, Makar, Mitra, DATE 2008, pp. 885-890, doi 10.1109/DATE.2008.4484786 | in-field self-test with stored test patterns |
+| Mitra2000 | Mitra, McCluskey, ITC 2000, pp. 985-994, doi 10.1109/TEST.2000.894311 | choosing among concurrent error detection schemes (duplication among them) |
+| Psarakis2010 | Psarakis, Gizopoulos, Sanchez, Sonza Reorda, IEEE D&T 27(3):4-19, 2010, doi 10.1109/MDT.2010.5 | functional (software-based) self-test from application-level stimuli |
+| John2023 | John et al., ICRC 2023, pp. 1-5, doi 10.1109/ICRC60800.2023.10386729 | fault injection in weightless neural networks; resilience of their accuracy |
+| Bacellar2026 | Bacellar et al., arXiv:2603.22770 (v2, 2 Jul 2026), preprint | resilience of logic and LUT networks to parameter bit flips (accuracy under random flips) |
+| IEC60601 | IEC 60601-1:2005+AMD1:2012+AMD2:2020 | "single fault condition" of medical electrical equipment |
+| ISO26262 | ISO 26262-1:2018 | "diagnostic test interval" |
+
+Not found or not used:
+
+* Wunderlich, "Self test using unequiprobable random patterns", FTCS-17 (1987): found as a PDF on the author's
+  institute site, but Crossref has no record of it, so the DAC 1987 and ITC 1988 papers above are cited instead.
+* Stroud et al., VTS 1996: Crossref gives no page numbers, so the entry has none.
+* A 2024 paper that injects faults into LogicNets-, PolyLUT- or DWN-type networks: none found with these terms. The
+  nearest are the weightless-network study (John2023) and the 2026 preprint (Bacellar2026); both measure accuracy under
+  random faults, not the effect of each single fault on each decision, and neither tests the hardware.
+* WiSARD fault tolerance: besides John2023, a 2019 UFRJ master's dissertation on bit flips in WiSARD was found
+  (www.pesc.coppe.ufrj.br, publication 2909); a dissertation is not cited.
+* **SKY130 ROM density.** No published bit density of a SKY130 ROM macro was found. OpenRAM reports SRAM (not ROM)
+  densities for SKY130, and the open compute-in-ROM compiler found (Ankhdjet, arXiv:2608.26206) gives no density in
+  the excerpts read. The sentence "a ROM macro would be smaller" is therefore removed from the paper (the stored
+  windows of the 255-window design take 44,176 µm², about 0.44 µm² per stored bit, as synthesised logic).
+* **Standards.** The definitions were read in secondary sources only: IEC 60601-1 defines a single fault condition as
+  a "condition in which a single means for reducing a RISK is defective or a single abnormal condition is present"
+  (quoted from the arXiv paper 2103.06815 and the Intertek note on clause 4.7); ISO 26262 defines the diagnostic test
+  interval as the time between executions of the online diagnostic tests of a safety mechanism (Semiengineering
+  glossary). The paper uses one sentence and cites the standards; **the author should check both definitions in the
+  standards themselves (NITW library) before submission.**

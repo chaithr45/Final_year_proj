@@ -1,0 +1,11 @@
+{
+ "variant": "gatedec",
+ "windows": 126,
+ "what": "the 126 windows chosen at gate level for the decision-relevant faults",
+ "cycles_per_window": 1,
+ "positive_decisions": 8,
+ "expected_alarms": 0,
+ "longest_positive_run": 2,
+ "rom_word_bits": 397,
+ "alarm_segments": []
+}
