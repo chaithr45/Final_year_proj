@@ -1,0 +1,264 @@
+{
+ "what": "single stuck-at faults on the cell pins of the synthesised SKY130 classifier netlist (module lutnet_classifier_plain of results/asic/seizelut_asic_top_sky130.v), decision P30",
+ "netlist": {
+  "gates": 1788,
+  "flip_flops": 455,
+  "cells": 2243
+ },
+ "faults_uncollapsed": 14928,
+ "faults_collapsed": 8427,
+ "tests": {
+  "rom": {
+   "cycles_to_done": 266,
+   "detected": 7093,
+   "of_testable_pct": 86.2,
+   "of_collapsed_pct": 84.17
+  },
+  "lbist_4k": {
+   "cycles_to_done": 4128,
+   "detected": 6606,
+   "of_testable_pct": 80.28,
+   "of_collapsed_pct": 78.39
+  },
+  "lbist_16k": {
+   "cycles_to_done": 16397,
+   "detected": 6250,
+   "of_testable_pct": 75.95,
+   "of_collapsed_pct": 74.17
+  },
+  "lbist_32k": {
+   "cycles_to_done": 32778,
+   "detected": 6074,
+   "of_testable_pct": 73.81,
+   "of_collapsed_pct": 72.08
+  }
+ },
+ "lbist_own_netlist_check": {
+  "lbist_4k": {
+   "gates": 1787,
+   "flip_flops": 455,
+   "faults_uncollapsed": 14954,
+   "faults_collapsed": 8531,
+   "detected": 6652
+  },
+  "lbist_16k": {
+   "gates": 1784,
+   "flip_flops": 455,
+   "faults_uncollapsed": 14820,
+   "faults_collapsed": 8362,
+   "detected": 6225
+  },
+  "lbist_32k": {
+   "gates": 1784,
+   "flip_flops": 455,
+   "faults_uncollapsed": 14820,
+   "faults_collapsed": 8362,
+   "detected": 6054
+  }
+ },
+ "redundant_full_scan": 198,
+ "testable_full_scan": 8229,
+ "atpg": {
+  "method": "full scan, SAT-based ATPG (CaDiCaL via python-sat) after random patterns, fault dropping, reverse-order compaction twice, then greedy set cover on the detection matrix; no dynamic compaction",
+  "random_patterns_tried": 4096,
+  "random_patterns_kept": 583,
+  "faults_left_after_random": 316,
+  "patterns_before_compaction": 770,
+  "patterns_after_reverse_order": 502,
+  "patterns": 387,
+  "faults_detected": 8229,
+  "scan_flops": 455,
+  "scan_cycles_one_chain": 176927,
+  "scan_flop_area_um2": {
+   "dfxtp_1": 20.0192,
+   "sdfxtp_1": 26.2752,
+   "added_by_scan_flops": 2846.5
+  }
+ },
+ "training_data": {
+  "recordings": 2072,
+  "windows": 31370985,
+  "decisions_positive": 141230,
+  "alarms": 8085,
+  "mode": "field mode: one decision per 4 clock cycles, features held, one reset cycle per recording",
+  "faults_by_effect": {
+   "any_output": 7409,
+   "score": 7268,
+   "decision": 7089,
+   "alarm": 6716,
+   "out_valid": 15,
+   "alarm_only": 112
+  },
+  "faults_without_effect": 1018,
+  "coverage": {
+   "rom": {
+    "any_output": {
+     "faults": 7409,
+     "detected": 7093,
+     "pct": 95.73
+    },
+    "score": {
+     "faults": 7268,
+     "detected": 7063,
+     "pct": 97.18
+    },
+    "decision": {
+     "faults": 7089,
+     "detected": 6942,
+     "pct": 97.93
+    },
+    "alarm": {
+     "faults": 6716,
+     "detected": 6512,
+     "pct": 96.96
+    },
+    "out_valid": {
+     "faults": 15,
+     "detected": 14,
+     "pct": 93.33
+    },
+    "alarm_only": {
+     "faults": 112,
+     "detected": 4,
+     "pct": 3.57
+    }
+   },
+   "lbist_4k": {
+    "any_output": {
+     "faults": 7409,
+     "detected": 6595,
+     "pct": 89.01
+    },
+    "score": {
+     "faults": 7268,
+     "detected": 6564,
+     "pct": 90.31
+    },
+    "decision": {
+     "faults": 7089,
+     "detected": 6471,
+     "pct": 91.28
+    },
+    "alarm": {
+     "faults": 6716,
+     "detected": 6102,
+     "pct": 90.86
+    },
+    "out_valid": {
+     "faults": 15,
+     "detected": 14,
+     "pct": 93.33
+    },
+    "alarm_only": {
+     "faults": 112,
+     "detected": 4,
+     "pct": 3.57
+    }
+   },
+   "lbist_16k": {
+    "any_output": {
+     "faults": 7409,
+     "detected": 6238,
+     "pct": 84.19
+    },
+    "score": {
+     "faults": 7268,
+     "detected": 6207,
+     "pct": 85.4
+    },
+    "decision": {
+     "faults": 7089,
+     "detected": 6114,
+     "pct": 86.25
+    },
+    "alarm": {
+     "faults": 6716,
+     "detected": 5762,
+     "pct": 85.8
+    },
+    "out_valid": {
+     "faults": 15,
+     "detected": 14,
+     "pct": 93.33
+    },
+    "alarm_only": {
+     "faults": 112,
+     "detected": 4,
+     "pct": 3.57
+    }
+   },
+   "lbist_32k": {
+    "any_output": {
+     "faults": 7409,
+     "detected": 6062,
+     "pct": 81.82
+    },
+    "score": {
+     "faults": 7268,
+     "detected": 6031,
+     "pct": 82.98
+    },
+    "decision": {
+     "faults": 7089,
+     "detected": 5938,
+     "pct": 83.76
+    },
+    "alarm": {
+     "faults": 6716,
+     "detected": 5590,
+     "pct": 83.23
+    },
+    "out_valid": {
+     "faults": 15,
+     "detected": 14,
+     "pct": 93.33
+    },
+    "alarm_only": {
+     "faults": 112,
+     "detected": 4,
+     "pct": 3.57
+    }
+   },
+   "duplication": {
+    "any_output": {
+     "faults": 7409,
+     "detected": 7297,
+     "pct": 98.49
+    },
+    "score": {
+     "faults": 7268,
+     "detected": 7268,
+     "pct": 100.0
+    },
+    "decision": {
+     "faults": 7089,
+     "detected": 7089,
+     "pct": 100.0
+    },
+    "alarm": {
+     "faults": 6716,
+     "detected": 6604,
+     "pct": 98.33
+    },
+    "out_valid": {
+     "faults": 15,
+     "detected": 15,
+     "pct": 100.0
+    },
+    "alarm_only": {
+     "faults": 112,
+     "detected": 0,
+     "pct": 0.0
+    }
+   }
+  },
+  "rom_missed_decision_faults": {
+   "total": 147,
+   "stage_A": 144,
+   "stage_B": 3,
+   "stage_A_changed_decisions_median": 104.0,
+   "stage_A_changed_decisions_max": 6714,
+   "stage_A_changed_alarms_max": 390
+  }
+ }
+}
