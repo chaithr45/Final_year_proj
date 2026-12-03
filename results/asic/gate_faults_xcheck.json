@@ -1,0 +1,19 @@
+{
+ "what": "netlist-text fault injection, Icarus Verilog with the PDK cell models, design's own self-test",
+ "designs": {
+  "rom": {
+   "sampled_faults": 120,
+   "agree": 120,
+   "detected_by_icarus": 60,
+   "detected_by_gatesim": 60,
+   "disagreements": []
+  },
+  "lbist_4k": {
+   "sampled_faults": 24,
+   "agree": 24,
+   "detected_by_icarus": 12,
+   "detected_by_gatesim": 12,
+   "disagreements": []
+  }
+ }
+}
