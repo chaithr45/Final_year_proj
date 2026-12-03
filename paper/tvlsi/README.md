@@ -40,11 +40,9 @@ cd paper/tvlsi && latexmk -pdf main.tex
 
 ## Open items for the author
 
-- E-mail address in the affiliation footnote (as registered in ScholarOne).
-- Biography: degree, expected year, interests.
-- AI-disclosure sentence in the acknowledgments: confirm the wording. IEEE asks that the system be named and the use
-  described.
-- Related work: before claiming that the chips of Table I have no self-test, check each full paper (their abstracts do
-  not describe one).
+- Acknowledgments: the system name in the disclosure sentence is approved; the clause that the author checked every
+  result and reference is confirmed only after the author has read the full draft.
+- Related work: the author is obtaining the full papers of Table I through the NITW library. Until each one is
+  checked, the text says that their abstracts do not report a self-test, never that a chip has no self-test.
 - Post-layout numbers replace the post-synthesis ones when the laptop place-and-route run returns (`hw/asic/pnr/`).
 - Free page count (the author is confirming it on the journal's charges page).

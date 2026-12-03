@@ -61,7 +61,8 @@ How to read it, and what the paper must say:
   in the SKY130 design). The paper compares like with like or states the difference in the same row.
 * The accuracy figures come from different datasets (intracranial EEG, scalp EEG, rats, eye blinks) and different
   metrics, so they are not comparable to SeizeIT2 wearable results; the paper should not rank by them.
-* "Self-test in the abstract: no" means only that the abstract does not mention one. Before the paper claims that
-  none of these chips has a self-test, each full paper has to be checked.
+* "Self-test in the abstract: no" means only that the abstract does not mention one. The author is obtaining the full
+  papers through the NITW library. Until each one is checked, the paper says that a chip "does not report a
+  self-test" (and, while only the abstract has been read, that its abstract does not), never that it has none.
 * Zhu, Shin and Shoaran review closed-loop neural prostheses with on-chip classifiers and propose an energy-area
   figure of merit [Zhu2021]; use it if the paper needs one combined metric.
