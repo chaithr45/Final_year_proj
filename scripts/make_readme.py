@@ -30,6 +30,9 @@ SRC = {
     "rom_gate_p4": "results/asic/rom_gate_p4.json",
     "m6": "results/runs/20261108-194022_n4_distill_final_s0/final_metrics.json",
     "export": "export/n4_distill_s0/manifest.json",
+    "vv": "results/asic/lbist_vv.json",
+    "heldout": "results/asic/gate_heldout.json",
+    "fviv": "results/fpga_protection_vivado.json",
 }
 
 
@@ -168,12 +171,37 @@ def rows():
         c, h = a["lbist_configs"][cfg], hr[f"lbist_{cfg}"]
         stored = f" + {c['stored']} stored windows" if c["stored"] else ""
         every = h["per_hour_test_after_every_decision_j"] if h["fits_between_decisions"] else None
-        out.append((f"SKY130, logic BIST ({c['generated']:,} LFSR vectors{stored})",
+        out.append((f"SKY130, logic BIST as first built, level maps ({c['generated']:,} LFSR vectors{stored})",
                     f"{a['lbist_area_post_synthesis'][cfg]['total_um2']:,.0f} µm²; at truth-table level detects "
                     f"{c['decision_relevant']['pct']:.0f} % of the decision-relevant faults, at gate level "
                     f"{cv[gk]['decision']['pct']:.1f} %; " + energy(every, h["per_hour_1_test_j"],
                                                                      h["fault_latency_after_every_decision_s"]),
                     st, link("asic", "summary_sky130") + ", " + link("gate", "gate_faults")))
+    for key, c in sorted(load("vv")["configs"].items(), key=lambda kv: kv[1]["info"]["generated_vectors"]):
+        e, gl, inf = c["energy"]["tt_37C"], c["gate_level_faults"], c["info"]
+        stored = f" + {inf['stored_windows']} stored windows" if inf["stored_windows"] else ""
+        every = e["per_hour_test_after_every_decision_j"] if e["fits_between_decisions"] else None
+        out.append((f"SKY130, logic BIST rebuilt, value drawn inside the threshold interval ({inf['generated_vectors']:,} "
+                    f"LFSR vectors{stored})",
+                    f"{c['synthesis']['area_um2']['total']:,.0f} µm²; {cov(gl['coverage'])}; "
+                    + energy(every, e["per_hour_1_test_j"], e["fault_latency_after_every_decision_s"]),
+                    st, link("vv", "lbist_vv")))
+    ho = load("heldout")
+    htd, hcl, hcv = ho["test_data"], ho["classes"], ho["coverage_of_test_relevant"]
+    ms = hcv["rom_gatedec_126"]["missed_test_decision_faults"]
+    out.append(("Gate-level faults on the 29 held-out patients (fault simulation only; no model scored)",
+                f"{htd['windows']:,} windows ({htd['hours']:,.0f} h, {htd['recordings']} recordings): "
+                f"{hcl['any_output']['on_test']:,} faults change an output and {hcl['decision']['on_test']:,} a decision; "
+                f"{ho['acts_on_test_never_on_training']} never act on the training data (score only). Of the "
+                f"{hcl['decision']['on_test']:,} that change a decision, the 126 gate-level windows detect "
+                f"{hcv['rom_gatedec_126']['decision']['detected']:,}, the paced 225 windows "
+                f"{hcv['rom_gate_p4_225']['decision']['detected']:,}, the rebuilt logic BIST 4k/16k/32k "
+                + "/".join(f"{hcv[k]['decision']['pct']:.2f}" for k in ("lbist_vv_4k", "lbist_vv_16k", "lbist_vv_32k"))
+                + " %, the logic BIST as first built "
+                + "/".join(f"{hcv[k]['decision']['pct']:.2f}" for k in ("lbist_4k", "lbist_16k", "lbist_32k"))
+                + f" %; the missed fault changes the score on {ms[0]['test_windows_changed']['score']} test windows and "
+                f"{ms[0]['test_windows_changed']['decision']} decision (no training decision)",
+                "simulated (gate level)", link("heldout", "gate_heldout")))
     at = g["atpg"]
     out.append(("SKY130, full-scan ATPG (manufacturing test, for reference)",
                 f"{at['patterns']} patterns, {at['scan_cycles_one_chain']:,} cycles with one scan chain, scan flip-flops "
@@ -184,13 +212,24 @@ def rows():
     ge = gd["energy"]["tt_37C"]
     assert dh["per_hour_j"] < ge["per_hour_test_after_every_decision_j"]
     assert du["synthesis"]["area_um2"]["total"] < gd["synthesis"]["area_um2"]["total"]
-    out.append(("Which protection in standard cells (decision P36; 37 °C, typical corner)",
-                f"duplication beats the self-test after every decision on area "
+    fv = load("fviv")["designs"]
+    out.append(("FPGA protections out of context (Vivado 2026.1, XCK26, 2.5 ns clock)",
+                f"classifier {fv['classifier']['lut']} LUTs, {fv['classifier']['ff']} flip-flops; duplicate and comparator "
+                f"{fv['duplicate']['lut']} LUTs, {fv['duplicate']['ff']} flip-flops, no BRAM; classifier with the 255 "
+                f"stored windows {fv['selftest255']['lut']} LUTs, {fv['selftest255']['ff']} flip-flops, "
+                f"{fv['selftest255']['bram_tile']:g} BRAM tiles",
+                "measured (Vivado reports, author's machine)", link("fviv", "fpga_protection_vivado")))
+    out.append(("Which protection (decisions P36, P40; 37 °C, typical corner)",
+                f"standard cells: duplication beats the self-test after every decision on area "
                 f"({du['synthesis']['area_um2']['total']:,.0f} against {gd['synthesis']['area_um2']['total']:,.0f} µm²), "
                 f"energy ({eng(dh['per_hour_j'], 'J')} against {eng(ge['per_hour_test_after_every_decision_j'], 'J')} per "
-                f"hour), latency (no decision reported unflagged) and coverage. On the FPGA the choice is open until the "
-                f"Vivado out-of-context runs of `hw/kv260/ooc/` exist",
-                "estimated", link("dup", "dup_baseline") + ", " + link("rom_gatedec")))
+                f"hour), latency (no decision reported unflagged) and coverage. FPGA: duplication adds "
+                f"{fv['duplicate']['lut'] - fv['classifier']['lut']} LUTs, the stored self-test "
+                f"{fv['selftest255']['lut'] - fv['classifier']['lut']} LUTs and {fv['selftest255']['bram_tile']:g} BRAM "
+                f"tiles; duplication has zero fault latency. Stored windows remain useful as a power-on or manufacturing "
+                f"test without a scan chain",
+                "estimated (SKY130); measured (Vivado reports)", link("dup", "dup_baseline") + ", " + link("rom_gatedec")
+                + ", " + link("fviv", "fpga_protection_vivado")))
     return out
 
 

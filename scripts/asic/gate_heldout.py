@@ -97,6 +97,130 @@ def detection_sets(reps):
     return out
 
 
+def locate(fault) -> dict:
+    """Where a stage-A fault sits and on which inputs it acts (no data: exhaustive over the netlist). Static facts:
+    cell type, the input-register bits in its fan-in (feature, bit positions), the LUT-output register bits in its
+    fan-out (neurons). Effect: for every value of each fan-in feature and every setting of the neuron's other
+    comparator bits (each set by placing its feature at the threshold or one above), the netlist is evaluated with and
+    without the fault; listed are the feature values on which a LUT output changes."""
+    inst, pin, val = fault
+    J = json.loads((GF.WORK / "rom.json").read_text())
+    cl = G.Netlist(J, GF.CLS, GF.CLS)
+    mod = J["modules"][GF.CLS]
+    th = json.loads((REPO / "export/n4_distill_s0/thresholds.json").read_text())
+    mp = json.loads((REPO / "export/n4_distill_s0/mapping.json").read_text())
+    widths = [int(x["width_bits"]) for x in th["features"]]
+    off = np.concatenate([[0], np.cumsum(widths)])
+    short = lambda c: c["inst"].split(".")[-1]
+    inst2flop = {short(cl.cells[x["cell"]]): x for x in cl.flops}
+    rawq = {c["connections"]["Q"][0]: k for k, c in mod["cells"].items() if "Q" in c["connections"]}
+    frq = [inst2flop[rawq[b]]["q"] if b in rawq else None for b in mod["netnames"]["f_r"]["bits"]]
+    h0d = [inst2flop[rawq[b]]["d"] for b in mod["netnames"]["h0"]["bits"]]
+    cell = next(c for c in cl.cells if short(c) == inst)
+    gates_of = [g for g in cl.gates if short(cl.cells[g["cell"]]) == inst]
+    # fan-in: input-register bits; fan-out: LUT-output register bits
+    byout = {g["out"]: g for g in cl.gates}
+    qpos = {q: i for i, q in enumerate(frq) if q is not None}
+    fin, stack, seen = set(), [cell["pins"][pin]] if pin in cell["pins"] else [], set()
+    while stack:
+        x = stack.pop()
+        if x in seen:
+            continue
+        seen.add(x)
+        if x in qpos:
+            fin.add(qpos[x])
+        elif x in byout:
+            stack.extend(byout[x]["ins"])
+    readers = defaultdict(list)
+    for g in cl.gates:
+        for x in g["ins"]:
+            readers[x].append(g["out"])
+    dpos = {d: j for j, d in enumerate(h0d)}
+    fout, stack, seen = set(), [g["out"] for g in gates_of], set()
+    while stack:
+        x = stack.pop()
+        if x in seen:
+            continue
+        seen.add(x)
+        if x in dpos:
+            fout.add(dpos[x])
+        stack.extend(readers.get(x, []))
+    feats = sorted({int(np.searchsorted(off, b, side="right") - 1) for b in fin})
+    assert len(feats) == 1 and len(fout) == 1, (feats, fout)
+    fi, nj = feats[0], sorted(fout)[0]
+    bits_in = [th["input_bits"][i] for i in mp["layers"][0]["inputs"][nj]]
+    others = [b for b in bits_in if b["feature"] != th["features"][fi]["name"]]
+    fidx = {x["name"]: i for i, x in enumerate(th["features"])}
+    xs = np.arange(-(1 << (widths[fi] - 1)), 1 << (widths[fi] - 1))
+    combos = np.array([[(c >> k) & 1 for k in range(len(others))] for c in range(1 << len(others))], np.int64)
+    N = len(xs) * len(combos)
+    Fx = np.zeros((N, len(widths)), np.int64)
+    Fx[:, fi] = np.repeat(xs, len(combos))
+    for k, b in enumerate(others):
+        Fx[:, fidx[b["feature"]]] = b["threshold"] + np.tile(combos[:, k], len(xs))
+    planes = []
+    for c, wd in enumerate(widths):
+        u = Fx[:, c] & ((1 << wd) - 1)
+        planes += [((u >> k) & 1).astype(bool) for k in range(wd)]
+
+    def run(faulty):
+        v = {0: np.zeros(N, bool), 1: np.ones(N, bool)}
+        for x in cl.flops:
+            v[x["q"]] = np.zeros(N, bool)
+        for _, bb in cl.ports.values():
+            for b in bb:
+                v.setdefault(b, np.zeros(N, bool))
+        for i, q in enumerate(frq):
+            if q is not None:
+                v[q] = planes[i]
+        for g in cl.gates:
+            ins = [v[x] for x in g["ins"]]
+            if faulty and short(cl.cells[g["cell"]]) == inst:
+                if pin in g["inpins"]:
+                    ins[g["inpins"].index(pin)] = np.full(N, bool(val))
+            a = np.zeros(N, np.int64)
+            for k, x in enumerate(ins):
+                a |= x.astype(np.int64) << k
+            o = ((g["tt"] >> a) & 1).astype(bool)
+            v[g["out"]] = np.full(N, bool(val)) if faulty and short(cl.cells[g["cell"]]) == inst and pin == g["outpin"] else o
+        return np.array([v[d] for d in h0d])
+
+    diff = run(False) != run(True)
+    assert not diff[[j for j in range(len(h0d)) if j != nj]].any()
+    acts = diff[nj].reshape(len(xs), len(combos))
+    vals = xs[acts.any(1)]
+    comp = [b for b in bits_in if b["feature"] == th["features"][fi]["name"]]
+    return {"cell": inst, "cell_type": cell["type"], "pin": pin, "stuck_at": int(val), "stage": "A",
+            "input_register_bits": sorted(int(b) for b in fin), "feature": th["features"][fi]["name"],
+            "feature_index": fi, "feature_bits": sorted(int(b - off[fi]) for b in fin), "feature_width": widths[fi],
+            "lut_neuron": nj, "neuron_comparators_on_this_feature": comp,
+            "acts_on_feature_values": vals.tolist(),
+            "addresses_of_the_other_comparators_where_it_acts": {int(x): int(acts[i].sum()) for i, x in
+                                                                 enumerate(xs) if acts[i].any()},
+            "addresses_of_the_other_comparators": len(combos)}
+
+
+def missed(T, Tr, reps, det, test, train) -> list:
+    """Test-decision-relevant faults a design misses, with their counts on the test and the training data."""
+    fl_ = json.loads((GF.WORK / "faultlist.json").read_text())
+    faults = [tuple(x) for x in fl_["faults"]]
+    out = []
+    for i in np.where(test["decision"] & ~det)[0]:
+        r = reps[i]
+        e = {"fault": list(faults[r]), "changes_a_training_decision": bool(train["decision"][i]),
+             "changes_a_training_output": bool(train["any_output"][i])}
+        if r in T["stA"].tolist():
+            ct = T["cntA"][T["stA"].tolist().index(r)]
+            cr = Tr["cntA"][Tr["stA"].tolist().index(r)]
+            e["test_windows_changed"] = {"score": int(ct[0]), "decision": int(ct[1]), "alarm": int(ct[2])}
+            e["training_windows_changed"] = {"score": int(cr[0]), "decision": int(cr[1]), "alarm": int(cr[2])}
+            e["location"] = locate(faults[r])
+        else:
+            e["stage"] = "B"
+        out.append(e)
+    return out
+
+
 def summary(reps) -> dict:
     T = np.load(CACHE)
     Tr = np.load(GF.WORK / "realdata.npz")
@@ -121,6 +245,10 @@ def summary(reps) -> dict:
     res["acts_on_test_never_on_training"] = int(new.sum())
     res["acts_on_test_never_on_training_classes"] = {c: int((new & test[c]).sum())
                                                      for c in ("score", "decision", "alarm", "out_valid")}
+    # faults that change a test decision but no training decision: what they change on the training data
+    nd = test["decision"] & ~train["decision"]
+    res["decision_on_test_not_on_training_on_training"] = {c: int((nd & train[c]).sum())
+                                                           for c in ("score", "alarm", "out_valid", "any_output")}
     for name, det in detection_sets(reps).items():
         r = {}
         for c in ("any_output", "decision", "alarm_only"):
@@ -130,6 +258,8 @@ def summary(reps) -> dict:
                     "pct": round(100 * (det & m).sum() / max(m.sum(), 1), 2),
                     "not_on_training": int(new.sum()), "not_on_training_detected": int((det & new).sum())}
         res["coverage_of_test_relevant"][name] = r
+        if name in ("rom_gatedec_126", "rom_gate_p4_225"):
+            r["missed_test_decision_faults"] = missed(T, Tr, reps, det, test, train)
     # full-scan ATPG (scripts/asic/gate_faults.py) detects every testable fault, and no redundant fault acts on the test
     # data (asserted above), so it detects every test-relevant fault
     atpg = json.loads((REPO / "results/asic/gate_faults.json").read_text())["atpg"]
@@ -154,7 +284,8 @@ def main() -> int:
     from seizelut.data.split import official_test_subjects
     from seizelut.eval.runlog import log_test_access, require_test_access
     require_test_access(official_test_subjects(), a.final_test)
-    what = ("summary of the cached held-out simulation" if a.summary_only else
+    what = ("summary of the cached held-out simulation, with the location and test-data counts of the faults the "
+            "self-test windows miss (author's request of 4 Dec 2026)" if a.summary_only else
             "gate-level fault simulation on the test recordings")
     log_test_access(M6_RUN, f"held-out relevance of the gate-level faults of the hardware classifier "
                             f"(scripts/asic/gate_heldout.py, {what}; decision P37, author's request of 3 Dec 2026); "
@@ -171,7 +302,7 @@ def main() -> int:
     print(json.dumps({k: res[k] for k in ("test_data", "classes", "acts_on_test_never_on_training")}, indent=1))
     for name, r in res["coverage_of_test_relevant"].items():
         print(name, {c: (v["detected"], v["faults"], v["pct"], v.get("not_on_training_detected"),
-                         v.get("not_on_training")) for c, v in r.items()})
+                         v.get("not_on_training")) for c, v in r.items() if isinstance(v, dict)})
     print(f"wrote {OUT.relative_to(REPO)} [{time.time() - t0:.0f} s]")
     return 0
 

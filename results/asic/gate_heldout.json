@@ -80,7 +80,59 @@
     "pct": 7.14,
     "not_on_training": 0,
     "not_on_training_detected": 0
-   }
+   },
+   "missed_test_decision_faults": [
+    {
+     "fault": [
+      "_3167_",
+      "B",
+      1
+     ],
+     "changes_a_training_decision": false,
+     "changes_a_training_output": true,
+     "test_windows_changed": {
+      "score": 108,
+      "decision": 1,
+      "alarm": 0
+     },
+     "training_windows_changed": {
+      "score": 373,
+      "decision": 0,
+      "alarm": 0
+     },
+     "location": {
+      "cell": "_3167_",
+      "cell_type": "sky130_fd_sc_hd__nand3_1",
+      "pin": "B",
+      "stuck_at": 1,
+      "stage": "A",
+      "input_register_bits": [
+       67
+      ],
+      "feature": "eeg_hf_mean_ctx",
+      "feature_index": 6,
+      "feature_bits": [
+       5
+      ],
+      "feature_width": 11,
+      "lut_neuron": 16,
+      "neuron_comparators_on_this_feature": [
+       {
+        "bit": 28,
+        "feature": "eeg_hf_mean_ctx",
+        "threshold": -2
+       }
+      ],
+      "acts_on_feature_values": [
+       -33
+      ],
+      "addresses_of_the_other_comparators_where_it_acts": {
+       "-33": 9
+      },
+      "addresses_of_the_other_comparators": 32
+     }
+    }
+   ]
   },
   "rom_gate_p4_225": {
    "any_output": {
@@ -103,7 +155,8 @@
     "pct": 100.0,
     "not_on_training": 0,
     "not_on_training_detected": 0
-   }
+   },
+   "missed_test_decision_faults": []
   },
   "lbist_4k": {
    "any_output": {
@@ -290,5 +343,11 @@
   "decision": 0,
   "alarm": 0,
   "out_valid": 0
+ },
+ "decision_on_test_not_on_training_on_training": {
+  "score": 11,
+  "alarm": 0,
+  "out_valid": 0,
+  "any_output": 11
  }
 }
