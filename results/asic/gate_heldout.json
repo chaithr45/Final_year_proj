@@ -1,0 +1,294 @@
+{
+ "what": "gate-level stuck-at faults of the SKY130 classifier simulated on the 29 test patients' recordings (field timing, simulator and fault list of scripts/asic/gate_faults.py); no model scored, no accuracy computed (P37)",
+ "test_data": {
+  "subjects": 29,
+  "recordings": 778,
+  "windows": 10480661,
+  "hours": 2911.3,
+  "decisions_positive": 42268,
+  "alarms": 1221
+ },
+ "faults_collapsed": 8427,
+ "classes": {
+  "any_output": {
+   "on_test": 7387,
+   "on_training": 7409,
+   "on_test_not_on_training": 2,
+   "on_training_not_on_test": 24
+  },
+  "decision": {
+   "on_test": 6990,
+   "on_training": 7089,
+   "on_test_not_on_training": 11,
+   "on_training_not_on_test": 110
+  },
+  "alarm": {
+   "on_test": 6223,
+   "on_training": 6716,
+   "on_test_not_on_training": 57,
+   "on_training_not_on_test": 550
+  },
+  "alarm_only": {
+   "on_test": 112,
+   "on_training": 112,
+   "on_test_not_on_training": 0,
+   "on_training_not_on_test": 0
+  }
+ },
+ "coverage_of_test_relevant": {
+  "rom_255": {
+   "any_output": {
+    "faults": 7387,
+    "detected": 7090,
+    "pct": 95.98,
+    "not_on_training": 2,
+    "not_on_training_detected": 0
+   },
+   "decision": {
+    "faults": 6990,
+    "detected": 6863,
+    "pct": 98.18,
+    "not_on_training": 11,
+    "not_on_training_detected": 10
+   },
+   "alarm_only": {
+    "faults": 112,
+    "detected": 4,
+    "pct": 3.57,
+    "not_on_training": 0,
+    "not_on_training_detected": 0
+   }
+  },
+  "rom_gatedec_126": {
+   "any_output": {
+    "faults": 7387,
+    "detected": 7234,
+    "pct": 97.93,
+    "not_on_training": 2,
+    "not_on_training_detected": 0
+   },
+   "decision": {
+    "faults": 6990,
+    "detected": 6989,
+    "pct": 99.99,
+    "not_on_training": 11,
+    "not_on_training_detected": 10
+   },
+   "alarm_only": {
+    "faults": 112,
+    "detected": 8,
+    "pct": 7.14,
+    "not_on_training": 0,
+    "not_on_training_detected": 0
+   }
+  },
+  "rom_gate_p4_225": {
+   "any_output": {
+    "faults": 7387,
+    "detected": 7385,
+    "pct": 99.97,
+    "not_on_training": 2,
+    "not_on_training_detected": 0
+   },
+   "decision": {
+    "faults": 6990,
+    "detected": 6990,
+    "pct": 100.0,
+    "not_on_training": 11,
+    "not_on_training_detected": 11
+   },
+   "alarm_only": {
+    "faults": 112,
+    "detected": 112,
+    "pct": 100.0,
+    "not_on_training": 0,
+    "not_on_training_detected": 0
+   }
+  },
+  "lbist_4k": {
+   "any_output": {
+    "faults": 7387,
+    "detected": 6592,
+    "pct": 89.24,
+    "not_on_training": 2,
+    "not_on_training_detected": 0
+   },
+   "decision": {
+    "faults": 6990,
+    "detected": 6406,
+    "pct": 91.65,
+    "not_on_training": 11,
+    "not_on_training_detected": 6
+   },
+   "alarm_only": {
+    "faults": 112,
+    "detected": 4,
+    "pct": 3.57,
+    "not_on_training": 0,
+    "not_on_training_detected": 0
+   }
+  },
+  "lbist_16k": {
+   "any_output": {
+    "faults": 7387,
+    "detected": 6236,
+    "pct": 84.42,
+    "not_on_training": 2,
+    "not_on_training_detected": 1
+   },
+   "decision": {
+    "faults": 6990,
+    "detected": 6056,
+    "pct": 86.64,
+    "not_on_training": 11,
+    "not_on_training_detected": 6
+   },
+   "alarm_only": {
+    "faults": 112,
+    "detected": 4,
+    "pct": 3.57,
+    "not_on_training": 0,
+    "not_on_training_detected": 0
+   }
+  },
+  "lbist_32k": {
+   "any_output": {
+    "faults": 7387,
+    "detected": 6060,
+    "pct": 82.04,
+    "not_on_training": 2,
+    "not_on_training_detected": 1
+   },
+   "decision": {
+    "faults": 6990,
+    "detected": 5880,
+    "pct": 84.12,
+    "not_on_training": 11,
+    "not_on_training_detected": 6
+   },
+   "alarm_only": {
+    "faults": 112,
+    "detected": 4,
+    "pct": 3.57,
+    "not_on_training": 0,
+    "not_on_training_detected": 0
+   }
+  },
+  "lbist_vv_16k": {
+   "any_output": {
+    "faults": 7387,
+    "detected": 7276,
+    "pct": 98.5,
+    "not_on_training": 2,
+    "not_on_training_detected": 2
+   },
+   "decision": {
+    "faults": 6990,
+    "detected": 6990,
+    "pct": 100.0,
+    "not_on_training": 11,
+    "not_on_training_detected": 11
+   },
+   "alarm_only": {
+    "faults": 112,
+    "detected": 4,
+    "pct": 3.57,
+    "not_on_training": 0,
+    "not_on_training_detected": 0
+   }
+  },
+  "lbist_vv_32k": {
+   "any_output": {
+    "faults": 7387,
+    "detected": 7260,
+    "pct": 98.28,
+    "not_on_training": 2,
+    "not_on_training_detected": 2
+   },
+   "decision": {
+    "faults": 6990,
+    "detected": 6974,
+    "pct": 99.77,
+    "not_on_training": 11,
+    "not_on_training_detected": 11
+   },
+   "alarm_only": {
+    "faults": 112,
+    "detected": 4,
+    "pct": 3.57,
+    "not_on_training": 0,
+    "not_on_training_detected": 0
+   }
+  },
+  "lbist_vv_4k": {
+   "any_output": {
+    "faults": 7387,
+    "detected": 7264,
+    "pct": 98.33,
+    "not_on_training": 2,
+    "not_on_training_detected": 0
+   },
+   "decision": {
+    "faults": 6990,
+    "detected": 6990,
+    "pct": 100.0,
+    "not_on_training": 11,
+    "not_on_training_detected": 11
+   },
+   "alarm_only": {
+    "faults": 112,
+    "detected": 4,
+    "pct": 3.57,
+    "not_on_training": 0,
+    "not_on_training_detected": 0
+   }
+  },
+  "atpg_full_scan": {
+   "any_output": {
+    "faults": 7387,
+    "detected": 7387,
+    "pct": 100.0,
+    "note": "detects all 8,229 testable faults; no redundant fault acts on the test data"
+   },
+   "decision": {
+    "faults": 6990,
+    "detected": 6990,
+    "pct": 100.0,
+    "note": "detects all 8,229 testable faults; no redundant fault acts on the test data"
+   },
+   "alarm_only": {
+    "faults": 112,
+    "detected": 112,
+    "pct": 100.0,
+    "note": "detects all 8,229 testable faults; no redundant fault acts on the test data"
+   }
+  },
+  "duplication": {
+   "any_output": {
+    "faults": 7387,
+    "detected": 7387,
+    "pct": 100.0,
+    "note": "by construction: the comparator flags a fault in the cycle after it first changes an output"
+   },
+   "decision": {
+    "faults": 6990,
+    "detected": 6990,
+    "pct": 100.0,
+    "note": "by construction: the comparator flags a fault in the cycle after it first changes an output"
+   },
+   "alarm_only": {
+    "faults": 112,
+    "detected": 112,
+    "pct": 100.0,
+    "note": "by construction: the comparator flags a fault in the cycle after it first changes an output"
+   }
+  }
+ },
+ "acts_on_test_never_on_training": 2,
+ "acts_on_test_never_on_training_classes": {
+  "score": 2,
+  "decision": 0,
+  "alarm": 0,
+  "out_valid": 0
+ }
+}

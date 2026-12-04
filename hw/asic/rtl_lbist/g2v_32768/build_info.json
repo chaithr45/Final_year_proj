@@ -1,0 +1,10 @@
+{
+ "name": "g2v_32768",
+ "generated_vectors": 32768,
+ "stored_windows": 0,
+ "topup_windows": [],
+ "golden_signature": "7d06",
+ "test_cycles_min": 32773,
+ "generator": "G2V",
+ "topup_source": null
+}

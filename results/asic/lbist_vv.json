@@ -1,0 +1,531 @@
+{
+ "what": "logic BIST with the value-varying generator G2V (P38): RTL check, post-synthesis SKY130 area, gate-level self-test fault simulation (training-data fault classes), power at six corners without wires, energy at 37 C (tt)",
+ "configs": {
+  "g2v_4096_topup": {
+   "info": {
+    "name": "g2v_4096_topup",
+    "generated_vectors": 4096,
+    "stored_windows": 41,
+    "topup_windows": [
+     38,
+     14,
+     23,
+     42,
+     87,
+     24,
+     119,
+     2,
+     13,
+     37,
+     41,
+     46,
+     49,
+     65,
+     103,
+     107,
+     0,
+     5,
+     10,
+     11,
+     15,
+     28,
+     30,
+     32,
+     47,
+     48,
+     52,
+     56,
+     59,
+     60,
+     68,
+     72,
+     79,
+     80,
+     84,
+     108,
+     109,
+     111,
+     112,
+     114,
+     125
+    ],
+    "golden_signature": "f883",
+    "test_cycles_min": 4142,
+    "generator": "G2V",
+    "topup_source": "hw/asic/vectors/rom_gatedec.npz"
+   },
+   "rtl": {
+    "pass": 1,
+    "signature": "f883",
+    "golden": "f883",
+    "cycles": 4143
+   },
+   "synthesis": {
+    "netlist": "results/asic/lbist_g2v_4096_topup_sky130.v",
+    "cells": 8254,
+    "area_um2": {
+     "total": 61229.9744,
+     "classifier": 19954.1376,
+     "self_test_logic": 41275.836800000005
+    }
+   },
+   "gate_level_faults": {
+    "detected": 7576,
+    "of_collapsed_pct": 89.9,
+    "of_testable_pct": 92.06,
+    "coverage": {
+     "any_output": {
+      "faults": 7409,
+      "detected": 7286,
+      "pct": 98.34
+     },
+     "decision": {
+      "faults": 7089,
+      "detected": 7089,
+      "pct": 100.0
+     },
+     "alarm_only": {
+      "faults": 112,
+      "detected": 4,
+      "pct": 3.57
+     },
+     "out_valid": {
+      "faults": 15,
+      "detected": 14,
+      "pct": 93.33
+     },
+     "score": {
+      "faults": 7268,
+      "detected": 7254,
+      "pct": 99.81
+     },
+     "alarm": {
+      "faults": 6716,
+      "detected": 6607,
+      "pct": 98.38
+     }
+    },
+    "missed_decision_relevant": 0,
+    "alarm_flop_stuck_at_0_detected": false,
+    "cycles_to_done": 4147
+   },
+   "rounds": [
+    {
+     "topup": [],
+     "detected": 7500,
+     "decision_detected": 7016,
+     "area_um2": 45984.1024,
+     "topup_search": {
+      "missed_stage_A": 72,
+      "missed_stage_B": 1,
+      "stage_B_not_found": 0,
+      "not_coverable_by_candidates": 0
+     }
+    },
+    {
+     "topup": [
+      38,
+      14,
+      23,
+      42,
+      87,
+      24,
+      119,
+      2,
+      13,
+      37,
+      41,
+      46,
+      49,
+      65,
+      103,
+      107,
+      0,
+      5,
+      10,
+      11,
+      15,
+      28,
+      30,
+      32,
+      47,
+      48,
+      52,
+      56,
+      59,
+      60,
+      68,
+      72,
+      79,
+      80,
+      84,
+      108,
+      109,
+      111,
+      112,
+      114,
+      125
+     ],
+     "detected": 7576,
+     "decision_detected": 7089,
+     "area_um2": 61229.9744
+    }
+   ],
+   "detect_file": "lbist_vv_4k_detect.npy",
+   "energy": {
+    "check": true,
+    "self_test_pass": {
+     "pass": 1,
+     "cycles": 4143,
+     "signature": "f883"
+    },
+    "corners": {
+     "tt_025C_1v80": {
+      "leakage_w": 2.364554e-08,
+      "dynamic_energy_per_decision_j": 1.4959588134765623e-10,
+      "per_decision_1_per_s_gated_j": 2.3795135881347657e-08,
+      "idle_clock_energy_per_cycle_j": 3.570795684814453e-11,
+      "min_clock_period_ns": 25.080125000000407,
+      "self_test_energy_j": 3.21635000635708e-07,
+      "self_test_duration_s": 0.126464843232,
+      "self_test_leakage_part_j": 3.0557168917806588e-09,
+      "leakage_by_block_w": {
+       "u_cls": 8.038677279e-09,
+       "top": 1.560686770021621e-08
+      }
+     },
+     "tt_100C_1v80": {
+      "leakage_w": 7.393161e-06,
+      "dynamic_energy_per_decision_j": 1.51541259765625e-10,
+      "per_decision_1_per_s_gated_j": 7.393312541259765e-06,
+      "idle_clock_energy_per_cycle_j": 3.607229614257814e-11,
+      "min_clock_period_ns": 24.484325000001263,
+      "self_test_energy_j": 1.308658197764736e-06,
+      "self_test_duration_s": 0.126464843232,
+      "self_test_leakage_part_j": 9.77440829492496e-07,
+      "leakage_by_block_w": {
+       "u_cls": 2.509830665e-06,
+       "top": 4.883325593714387e-06
+      }
+     },
+     "ss_n40C_1v60": {
+      "leakage_w": 4.679372e-09,
+      "dynamic_energy_per_decision_j": 1.1808025244140623e-10,
+      "per_decision_1_per_s_gated_j": 4.797452252441406e-09,
+      "idle_clock_energy_per_cycle_j": 2.827311392211914e-11,
+      "min_clock_period_ns": 57.835924999999406,
+      "self_test_energy_j": 2.4423434323789734e-07,
+      "self_test_duration_s": 0.126464843232,
+      "self_test_leakage_part_j": 5.904232519761576e-10,
+      "leakage_by_block_w": {
+       "u_cls": 1.372042258e-09,
+       "top": 3.3073712646926388e-09
+      }
+     },
+     "ss_100C_1v60": {
+      "leakage_w": 3.394415e-05,
+      "dynamic_energy_per_decision_j": 1.2034423828124968e-10,
+      "per_decision_1_per_s_gated_j": 3.394427034423829e-05,
+      "idle_clock_energy_per_cycle_j": 2.8757629394531297e-11,
+      "min_clock_period_ns": 46.29292500000156,
+      "self_test_energy_j": 4.73034664078075e-06,
+      "self_test_duration_s": 0.126464843232,
+      "self_test_leakage_part_j": 4.476448233617593e-06,
+      "leakage_by_block_w": {
+       "u_cls": 1.217207591e-05,
+       "top": 2.1771955390952994e-05
+      }
+     },
+     "ff_n40C_1v95": {
+      "leakage_w": 4.707139e-08,
+      "dynamic_energy_per_decision_j": 1.7313496215820313e-10,
+      "per_decision_1_per_s_gated_j": 4.72445249621582e-08,
+      "idle_clock_energy_per_cycle_j": 4.129764099121094e-11,
+      "min_clock_period_ns": 17.082024999999703,
+      "self_test_energy_j": 3.752930219002998e-07,
+      "self_test_duration_s": 0.126464843232,
+      "self_test_leakage_part_j": 6.190790472689397e-09,
+      "leakage_by_block_w": {
+       "u_cls": 1.405294903e-08,
+       "top": 3.3017889805252034e-08
+      }
+     },
+     "ff_100C_1v95": {
+      "leakage_w": 6.449709e-05,
+      "dynamic_energy_per_decision_j": 1.7893432617187552e-10,
+      "per_decision_1_per_s_gated_j": 6.449726893432617e-05,
+      "idle_clock_energy_per_cycle_j": 4.225128173828102e-11,
+      "min_clock_period_ns": 16.60742499999833,
+      "self_test_energy_j": 8.918118635346386e-06,
+      "self_test_duration_s": 0.126464843232,
+      "self_test_leakage_part_j": 8.513018861615049e-06,
+      "leakage_by_block_w": {
+       "u_cls": 2.302621397e-05,
+       "top": 4.147075980601821e-05
+      }
+     },
+     "tt_37C_interpolated": {
+      "leakage_w": 5.928736994031432e-08,
+      "dynamic_energy_per_decision_j": 1.4990714189453123e-10,
+      "per_decision_1_per_s_gated_j": 5.943727708220885e-08,
+      "interpolated_between": [
+       "tt_025C_1v80",
+       "tt_100C_1v80"
+      ],
+      "rough": false,
+      "self_test_dynamic_j": 3.2060137726845737e-07,
+      "self_test_energy_j": 3.2829107896587985e-07,
+      "self_test_duration_s": 0.126464843232,
+      "leakage_by_block_w": {
+       "u_cls": 2.0151072530435612e-08,
+       "top": 3.913629762555114e-08
+      }
+     },
+     "ss_37C_interpolated": {
+      "leakage_w": 6.215915804857726e-07,
+      "dynamic_energy_per_decision_j": 1.1932544465332012e-10,
+      "per_decision_1_per_s_gated_j": 6.21710905930426e-07,
+      "interpolated_between": [
+       "ss_n40C_1v60",
+       "ss_100C_1v60"
+      ],
+      "rough": true,
+      "self_test_dynamic_j": 2.49283887933401e-07,
+      "self_test_energy_j": 3.296433489583765e-07,
+      "self_test_duration_s": 0.126464843232,
+      "leakage_by_block_w": {
+       "u_cls": 2.035944467882068e-07,
+       "top": 4.1649607848193397e-07
+      }
+     },
+     "ff_37C_interpolated": {
+      "leakage_w": 2.5002747016415085e-06,
+      "dynamic_energy_per_decision_j": 1.7632461236572293e-10,
+      "per_decision_1_per_s_gated_j": 2.500451026253874e-06,
+      "interpolated_between": [
+       "ff_n40C_1v95",
+       "ff_100C_1v95"
+      ],
+      "rough": true,
+      "self_test_dynamic_j": 3.8890087969466014e-07,
+      "self_test_energy_j": 7.183829036320883e-07,
+      "self_test_duration_s": 0.126464843232,
+      "leakage_by_block_w": {
+       "u_cls": 8.236026907099549e-07,
+       "top": 1.671842214112121e-06
+      }
+     }
+    },
+    "tt_37C": {
+     "leakage_w": 5.928736994031432e-08,
+     "dynamic_energy_per_decision_j": 1.4990714189453123e-10,
+     "self_test_dynamic_j": 3.2060137726845737e-07,
+     "self_test_duration_s": 0.126464843232,
+     "fits_between_decisions": true,
+     "per_hour_test_after_every_decision_j": 0.0013681391556623985,
+     "per_hour_1_test_j": 0.00021429479887322033,
+     "fault_latency_after_every_decision_s": 1.126464843232,
+     "fault_latency_once_per_hour_s": 3600.126464843232
+    }
+   }
+  },
+  "g2v_32768": {
+   "info": {
+    "name": "g2v_32768",
+    "generated_vectors": 32768,
+    "stored_windows": 0,
+    "topup_windows": [],
+    "golden_signature": "7d06",
+    "test_cycles_min": 32773,
+    "generator": "G2V",
+    "topup_source": null
+   },
+   "rtl": {
+    "pass": 1,
+    "signature": "7d06",
+    "golden": "7d06",
+    "cycles": 32774
+   },
+   "synthesis": {
+    "netlist": "results/asic/lbist_g2v_32768_sky130.v",
+    "cells": 6050,
+    "area_um2": {
+     "total": 46373.2256,
+     "classifier": 19882.8192,
+     "self_test_logic": 26490.406399999996
+    }
+   },
+   "gate_level_faults": {
+    "detected": 7619,
+    "of_collapsed_pct": 90.41,
+    "of_testable_pct": 92.59,
+    "coverage": {
+     "any_output": {
+      "faults": 7409,
+      "detected": 7282,
+      "pct": 98.29
+     },
+     "decision": {
+      "faults": 7089,
+      "detected": 7073,
+      "pct": 99.77
+     },
+     "alarm_only": {
+      "faults": 112,
+      "detected": 4,
+      "pct": 3.57
+     },
+     "out_valid": {
+      "faults": 15,
+      "detected": 14,
+      "pct": 93.33
+     },
+     "score": {
+      "faults": 7268,
+      "detected": 7251,
+      "pct": 99.77
+     },
+     "alarm": {
+      "faults": 6716,
+      "detected": 6593,
+      "pct": 98.17
+     }
+    },
+    "missed_decision_relevant": 16,
+    "alarm_flop_stuck_at_0_detected": false,
+    "cycles_to_done": 32778
+   },
+   "rounds": [
+    {
+     "topup": [],
+     "detected": 7619,
+     "decision_detected": 7073,
+     "area_um2": 46373.2256
+    }
+   ],
+   "detect_file": "lbist_vv_32k_detect.npy"
+  },
+  "g2v_16384_topup": {
+   "info": {
+    "name": "g2v_16384_topup",
+    "generated_vectors": 16384,
+    "stored_windows": 16,
+    "topup_windows": [
+     14,
+     38,
+     65,
+     87,
+     23,
+     28,
+     32,
+     42,
+     49,
+     52,
+     103,
+     107,
+     108,
+     109,
+     112,
+     125
+    ],
+    "golden_signature": "90fa",
+    "test_cycles_min": 16405,
+    "generator": "G2V",
+    "topup_source": "hw/asic/vectors/rom_gatedec.npz"
+   },
+   "rtl": {
+    "pass": 1,
+    "signature": "90fa",
+    "golden": "90fa",
+    "cycles": 16406
+   },
+   "synthesis": {
+    "netlist": "results/asic/lbist_g2v_16384_topup_sky130.v",
+    "cells": 7239,
+    "area_um2": {
+     "total": 55488.2176,
+     "classifier": 19954.1376,
+     "self_test_logic": 35534.08
+    }
+   },
+   "gate_level_faults": {
+    "detected": 7629,
+    "of_collapsed_pct": 90.53,
+    "of_testable_pct": 92.71,
+    "coverage": {
+     "any_output": {
+      "faults": 7409,
+      "detected": 7297,
+      "pct": 98.49
+     },
+     "decision": {
+      "faults": 7089,
+      "detected": 7089,
+      "pct": 100.0
+     },
+     "alarm_only": {
+      "faults": 112,
+      "detected": 4,
+      "pct": 3.57
+     },
+     "out_valid": {
+      "faults": 15,
+      "detected": 14,
+      "pct": 93.33
+     },
+     "score": {
+      "faults": 7268,
+      "detected": 7265,
+      "pct": 99.96
+     },
+     "alarm": {
+      "faults": 6716,
+      "detected": 6607,
+      "pct": 98.38
+     }
+    },
+    "missed_decision_relevant": 0,
+    "alarm_flop_stuck_at_0_detected": false,
+    "cycles_to_done": 16410
+   },
+   "rounds": [
+    {
+     "topup": [],
+     "detected": 7603,
+     "decision_detected": 7063,
+     "area_um2": 46483.3312,
+     "topup_search": {
+      "missed_stage_A": 25,
+      "missed_stage_B": 1,
+      "stage_B_not_found": 0,
+      "not_coverable_by_candidates": 0
+     }
+    },
+    {
+     "topup": [
+      14,
+      38,
+      65,
+      87,
+      23,
+      28,
+      32,
+      42,
+      49,
+      52,
+      103,
+      107,
+      108,
+      109,
+      112,
+      125
+     ],
+     "detected": 7629,
+     "decision_detected": 7089,
+     "area_um2": 55488.2176
+    }
+   ],
+   "detect_file": "lbist_vv_16k_detect.npy"
+  }
+ }
+}

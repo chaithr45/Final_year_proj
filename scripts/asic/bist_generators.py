@@ -15,6 +15,9 @@ Generators (all bit-exact models of the RTL in src/hw/asic_lfsr.py):
       threshold intervals (index modulo the number of intervals); the feature takes a fixed value inside that interval
       (the threshold + 1, or the lowest threshold - 1 for the bottom interval), so every comparator pattern is a valid
       thermometer code.
+  G2V value-varying (decision P38): G2's LFSR, phase shifter and interval choice, but the value is drawn inside the
+      chosen interval: lo + (r & mask) or hi - (r & mask), with r and the side bit wired from LFSR state bits and mask
+      the largest 2^j - 1 that fits the interval (vv_table, vv_rbits). Same thermometer codes as G2, varied values.
 Response compaction: a 16-bit MISR (x^16 + x^14 + x^13 + x^11 + 1) takes {alarm, decision, score[6]} every vector; one
 stored golden signature replaces per-vector expected values. Detection is computed exactly, aliasing included: a fault
 is detected when its final signature differs from the golden one.
@@ -123,8 +126,58 @@ def level_values(M) -> list[list[int]]:
     return vals
 
 
+def intervals(M) -> list[list[tuple[int, int]]]:
+    """Per feature, the threshold intervals as (lowest, highest) value, in the order of G2's index: interval 0 is
+    below every threshold, interval k is (t[k-1], t[k]], the last one above every threshold."""
+    out = []
+    for thr, w in zip(M["thr"], M["widths"]):
+        t = sorted(thr)
+        out.append(list(zip([-(1 << (w - 1))] + [x + 1 for x in t], t + [(1 << (w - 1)) - 1])))
+    return out
+
+
+def vv_table(M) -> list[tuple[list[tuple[int, int, int]], int]]:
+    """Value-varying generator G2V (decision P38): per feature and interval the lowest value lo, the highest value hi
+    and the mask 2^floor(log2(hi - lo + 1)) - 1; and the number of random bits the feature needs (the widest mask).
+    The value is lo + (r & mask) or hi - (r & mask), so either end of the interval is reached and the two ranges
+    together cover all of it."""
+    tab = []
+    for iv in intervals(M):
+        rows = [(lo, hi, (1 << ((hi - lo + 1).bit_length() - 1)) - 1) for lo, hi in iv]
+        tab.append((rows, max(m.bit_length() for _, _, m in rows)))
+    return tab
+
+
+VV_STRIDE = 23                          # G2V: feature c reads LFSR state bits 23c, 23c + 1, ... (mod 64)
+
+
+def vv_rbits(M) -> list[list[int]]:
+    """Per feature, the LFSR state bits wired to the value-varying generator: r_0 .. r_(nb-1), then the side bit s
+    (s = 1: count down from the top of the interval). Wiring only; no gates (decision P38)."""
+    return [[(VV_STRIDE * c + b) % LFSR_BITS for b in range(nb + 1)] for c, (_, nb) in enumerate(vv_table(M))]
+
+
 def generate(M, kind: str, n: int) -> np.ndarray:
     states = lfsr_states(n)
+    if kind == "G2V":
+        # G2's LFSR, phase shifter and interval choice; the value drawn inside the chosen interval from LFSR state
+        # bits: s ? hi - (r & mask) : lo + (r & mask) (decision P38)
+        tab = vv_table(M)
+        nf = len(tab)
+        idx_bits = ps_outputs(states, phase_shifter(3 * nf))
+        sb = ((states[:, None] >> np.arange(LFSR_BITS, dtype=np.uint64)[None, :]) & np.uint64(1)).astype(np.int64)
+        F = np.zeros((n, nf), dtype=np.int64)
+        for c, ((rows, nb), rb) in enumerate(zip(tab, vv_rbits(M))):
+            idx = (idx_bits[:, 3 * c] | (idx_bits[:, 3 * c + 1] << 1) | (idx_bits[:, 3 * c + 2] << 2)).astype(np.int64)
+            idx %= len(rows)
+            r = np.zeros(n, dtype=np.int64)
+            for b in range(nb):
+                r |= sb[:, rb[b]] << b
+            side = sb[:, rb[nb]]
+            lo, hi, mk = (np.array([x[i] for x in rows]) for i in range(3))
+            m = r & mk[idx]
+            F[:, c] = np.where(side == 1, hi[idx] - m, lo[idx] + m)
+        return F
     if kind == "G1":
         nb = sum(M["widths"])
         bits = ps_outputs(states, phase_shifter(nb))

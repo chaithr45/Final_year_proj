@@ -1,0 +1,27 @@
+{
+ "name": "g2v_16384_topup",
+ "generated_vectors": 16384,
+ "stored_windows": 16,
+ "topup_windows": [
+  14,
+  38,
+  65,
+  87,
+  23,
+  28,
+  32,
+  42,
+  49,
+  52,
+  103,
+  107,
+  108,
+  109,
+  112,
+  125
+ ],
+ "golden_signature": "90fa",
+ "test_cycles_min": 16405,
+ "generator": "G2V",
+ "topup_source": "hw/asic/vectors/rom_gatedec.npz"
+}

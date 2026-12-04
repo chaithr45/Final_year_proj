@@ -1,5 +1,5 @@
 {
- "what": "gate-level decision-relevant stage-A faults of the SKY130 classifier whose score some of the first n vectors changes (no MISR); P35",
+ "what": "gate-level decision-relevant stage-A faults of the SKY130 classifier whose score some of the first n vectors changes (no MISR); P35, P38",
  "targets": 6122,
  "vectors": 32768,
  "generators": {
@@ -50,6 +50,86 @@
    },
    "distinct_values_per_feature_max": 2048,
    "distinct_values_per_feature_median": 1024.0
+  },
+  "G2V": {
+   "curve_detected": {
+    "64": 3066,
+    "128": 4035,
+    "256": 4817,
+    "512": 5516,
+    "1024": 5806,
+    "2048": 5982,
+    "4096": 6050,
+    "8192": 6079,
+    "16384": 6097,
+    "32768": 6107
+   },
+   "distinct_values_per_feature_max": 2048,
+   "distinct_values_per_feature_median": 1024.0
+  },
+  "G2V_ps": {
+   "curve_detected": {
+    "64": 3202,
+    "128": 4327,
+    "256": 5080,
+    "512": 5654,
+    "1024": 5873,
+    "2048": 5988,
+    "4096": 6043,
+    "8192": 6071,
+    "16384": 6099,
+    "32768": 6109
+   },
+   "distinct_values_per_feature_max": 2048,
+   "distinct_values_per_feature_median": 1024.0
+  },
+  "G2V_up": {
+   "curve_detected": {
+    "64": 2929,
+    "128": 3896,
+    "256": 4624,
+    "512": 5244,
+    "1024": 5478,
+    "2048": 5608,
+    "4096": 5650,
+    "8192": 5659,
+    "16384": 5664,
+    "32768": 5668
+   },
+   "distinct_values_per_feature_max": 1582,
+   "distinct_values_per_feature_median": 787.0
+  },
+  "G2V_up_ps": {
+   "curve_detected": {
+    "64": 2941,
+    "128": 4011,
+    "256": 4793,
+    "512": 5294,
+    "1024": 5523,
+    "2048": 5611,
+    "4096": 5646,
+    "8192": 5658,
+    "16384": 5667,
+    "32768": 5668
+   },
+   "distinct_values_per_feature_max": 1582,
+   "distinct_values_per_feature_median": 787.0
+  },
+  "G2V_blk": {
+   "curve_detected": {
+    "64": 2807,
+    "128": 3726,
+    "256": 4284,
+    "512": 4658,
+    "1024": 4796,
+    "2048": 4854,
+    "4096": 4874,
+    "8192": 4880,
+    "16384": 4885,
+    "32768": 4885
+   },
+   "distinct_values_per_feature_max": 1566,
+   "distinct_values_per_feature_median": 780.0
   }
  }
 }
