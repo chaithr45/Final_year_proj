@@ -38,18 +38,18 @@ Technology Warangal, Warangal 506004, India.}}% e-mail (as in ScholarOne): kept 
 
 \begin{abstract}
 A wearable seizure detector must flag a hardware fault before it causes missed seizures or false alarms. For a
-classifier built from lookup tables (LUTs), a differentiable weightless network of \NLut{} six-input LUTs fed by
+lookup-table (LUT) classifier, a differentiable weightless network of \NLut{} six-input LUTs fed by
 \NComp{} thermometer comparators, we compute the exact relevance of every single fault on all \TrainWindowsM{} million
-windows (\TrainHours{}\,h) of training recordings: of the \FaultsAll{} truth-table faults of its FPGA implementation,
-\FaultsDec{} change a decision; of the \GColl{} collapsed stuck-at faults of its SKY130 netlist, \GDec{} do. A greedy
-set cover turns these relevance sets into functional test windows. \SelVectors{} windows detect every decision-relevant
+training windows (\TrainHours{}\,h): of the \FaultsAll{} truth-table faults of its FPGA implementation,
+\FaultsDec{} change a decision; of the \GColl{} collapsed stuck-at faults of its SKY130 netlist, \GDec{} do. Greedy
+set cover turns the relevance sets into functional test windows. \SelVectors{} windows detect every decision-relevant
 truth-table fault, as fault injection on a Kria KV260 confirmed. \GdecWindows{} windows detect all \GDec{} gate-level
 ones in \GdecCycles{} cycles, and on \HoHours{}\,h of held-out recordings \HoGdecDec{} of the \HoDec{} that change a
-decision; full-scan ATPG needs \AtpgCycles{} scan cycles and also targets the \GNoEffectTestable{} testable faults that
+decision; full-scan ATPG needs \AtpgCycles{} scan cycles and also targets \GNoEffectTestable{} testable faults that
 never act on the data. Truth-table models overstate gate-level coverage: a logic built-in self-test complete at
-truth-table level detects \LmidGateDecPct\,\% at gate level, and drawing values inside the threshold intervals restores
+truth-table level detects \LmidGateDecPct\,\% at gate level, and drawing values inside threshold intervals restores
 it at more area than duplication. In post-synthesis estimates at 37\,\textdegree C, duplication with comparison
-(\DupArea\,\textmu m$^2$, \DupHour{} per hour) protects the classifier at lower area and energy than a self-test after
+(\DupArea\,\textmu m$^2$, \DupHour{} per hour) needs less area and energy than a self-test after
 every decision (\GdecArea\,\textmu m$^2$, \GdecHourEvery{} per hour), and on the FPGA ties on LUTs without block RAM.
 Stored windows remain a scan-free power-on test. The method applies to any LUT network with thermometer-coded inputs.
 \end{abstract}
