@@ -25,7 +25,7 @@ official page refused automated access.
 | 10 | `Chua2022` | PASS | Crossref (DOI 10.1109/jssc.2022.3172231) | capitalisation fixed: SOUL |
 | 11 | `Shin2022` | PASS | Crossref (DOI 10.1109/jssc.2022.3204508) | capitalisation fixed: NeuralTree, µJ, SoC |
 | 12 | `IEC60601` | PASS | IEC webstore, publication 67497: "IEC 60601-1:2005+AMD1:2012+AMD2:2020 CSV, Medical electrical equipment - Part 1: General requirements for basic safety and essential performance", edition 3.2, published 2020-08-20 |  |
-| 13 | `ISO26262` | NOT VERIFIED | iso.org (standard 68383) refused automated access (HTTP 403) | capitalisation fixed: Functional; number, year and title to be checked in a browser |
+| 13 | `ISO26262` | PASS | https://www.iso.org/standard/68383.html, read by the author in a browser on 5 Dec 2026: ISO 26262-1:2018, "Road vehicles — Functional safety — Part 1: Vocabulary", edition 2, published 2018-12 | number, title and year match (the reference prints the dashes as en dashes); iso.org refuses automated access (HTTP 403), so this check was made by hand; capitalisation fixed: Functional |
 | 14 | `Li2017` | PASS | Crossref (DOI 10.1145/3126908.3126964) | capitalisation fixed: DNN |
 | 15 | `Reagen2018` | PASS | Crossref (DOI 10.1109/dac.2018.8465834) | the official title spells the framework "Ares" (not ARES); protected as written |
 | 16 | `Ahmadilivani2024` | PASS | Crossref (DOI 10.1145/3638242) |  |
@@ -79,12 +79,10 @@ official page refused automated access.
 | 64 | `LibreLane` | PASS after fix | github.com/librelane/librelane: package description "An infrastructure for implementing chip design flows" | title changed from a paraphrase to that description |
 | 65 | `Verilator` | PASS | veripool.org/verilator names Wilson Snyder |  |
 
-Totals: 1 NOT VERIFIED, 0 PARTIAL, 58 PASS, 6 PASS after fix (updated 5 December 2026: [23] and [39] confirmed from the
-publisher PDFs; [19] month).
+Totals: 59 PASS, 6 PASS after fix, 0 PARTIAL, 0 NOT VERIFIED, of 65 (updated 5 December 2026: [23] and [39] confirmed
+from the publisher PDFs; [19] month; [13] checked by the author on iso.org).
 
-Open item for the author (iso.org refuses automated access):
-
-- [13] ISO 26262-1:2018: confirm the title "Road vehicles - Functional safety - Part 1: Vocabulary" and the year on iso.org.
+No open items.
 
 The seven chips of Table I ([3], [4], [6], [7], [8], [10], [11]) were also read in full, from PDFs the author supplied
 (not committed): the process, area and energy cells of the table and the statement on self-test come from the full texts.

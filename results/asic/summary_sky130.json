@@ -879,12 +879,6 @@
   "after every decision": "rom",
   "once per hour": "lbist_g2_32768"
  },
- "headline": {
-  "design": "rom",
-  "schedule": "self-test after every decision",
-  "second": "lbist_g2_16384_topup",
-  "second_area_saving": 0.5644666831107509
- },
  "cross_check_cell_models": {
   "leakage_ratio": 1.0016003623188405,
   "dynamic_ratio": 0.9963748123507336
@@ -903,5 +897,31 @@
    "alarm": 0
   },
   "gate_self_test_pass": 1
+ },
+ "headline": {
+  "decisions": [
+   "P36",
+   "P40"
+  ],
+  "t_body_c": 37.0,
+  "corner": "tt",
+  "duplication": {
+   "area_um2": 39952.0672,
+   "per_decision_j": 4.078919751932192e-08,
+   "per_hour_j": 0.0001468411110695589,
+   "decision_detected_training": 7089,
+   "decision_detected_heldout": 6990
+  },
+  "rom_gatedec_126": {
+   "area_um2": 53597.6544,
+   "windows": 126,
+   "cycles": 137,
+   "per_decision_with_test_j": 6.314260111816198e-08,
+   "per_hour_test_after_every_decision_j": 0.00022731336402538312,
+   "decision_detected_training": 7089,
+   "decision_detected_heldout": 6989
+  },
+  "decision_relevant_training": 7089,
+  "decision_relevant_heldout": 6990
  }
 }

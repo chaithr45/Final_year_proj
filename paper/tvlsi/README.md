@@ -29,7 +29,8 @@ python scripts/paper/make_tvlsi.py
 
 from the committed result files (`results/tables/`, `results/asic/`, `hw/kv260/measured/`, `export/n4_distill_s0/`).
 Continuous integration runs `python scripts/paper/make_tvlsi.py --check`, which fails when a generated `.tex` file no
-longer matches the results. Literature values (Table I) are typed from the cited abstracts (`docs/RELATED_WORK.md`);
+longer matches the results. Literature values (Table I) are typed from the full papers (`docs/RELATED_WORK.md`,
+decision P44);
 every DOI in `refs.bib` was checked against Crossref.
 
 ## Build
@@ -42,7 +43,5 @@ cd paper/tvlsi && latexmk -pdf main.tex
 
 - Acknowledgments: the system name in the disclosure sentence is approved; the clause that the author checked every
   result and reference is confirmed only after the author has read the full draft.
-- Related work: the author is obtaining the full papers of Table I through the NITW library. Until each one is
-  checked, the text says that their abstracts do not report a self-test, never that a chip has no self-test.
 - Post-layout numbers replace the post-synthesis ones when the laptop place-and-route run returns (`hw/asic/pnr/`).
 - Free page count (the author is confirming it on the journal's charges page).

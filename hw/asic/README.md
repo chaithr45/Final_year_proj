@@ -5,6 +5,13 @@ is not the only hardware evidence (decisions P14, P20, P22, P23). **Every number
 synthesis results have no wires; the place-and-route results (laptop, `pnr/`) add wires and the clock tree.
 Results: [`results/asic/summary_sky130.md`](../../results/asic/summary_sky130.md), generated from the result files.
 
+Headline at gate level (decisions P36 and P40, the numbers of the paper; section 6 of the summary): duplication and
+comparison detects all 7,089 decision-relevant stuck-at faults concurrently, 39,952 µm², 40.8 nJ per decision and
+147 µJ per hour at 37 °C (one decision per second, clock gated); the stored self-test of 126 windows selected at gate
+level detects all 7,089 in 137 cycles and 6,989 of the 6,990 on the held-out patients, 53,598 µm², 227 µJ per hour with
+a test after every decision. The designs listed below (decisions P22 to P26) are the earlier ROM and logic-BIST
+designs; their coverage numbers are at truth-table level.
+
 ## Designs
 
 - `rtl/lutnet_classifier_plain.v`: the frozen classifier, copied unchanged from `hw/kv260/rtl/` (146 thermometer

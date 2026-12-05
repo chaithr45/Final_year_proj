@@ -1,8 +1,9 @@
 # Related work: self-test and fault tolerance of neural-network hardware, and seizure-detection chips
 
 Every reference below was checked on 2 Dec 2026 against its DOI record in Crossref (title, authors, venue, year,
-volume and pages). Numbers in the comparison table are quoted from each paper's own abstract (read through OpenAlex),
-not from secondary sources; where an abstract does not state a value the cell says so. BibTeX: `docs/related_work.bib`.
+volume and pages). Numbers in the comparison table come from the full papers for the seven chips of the paper's
+Table I (read 5 Dec 2026, decision P44) and from each paper's own abstract for the other two (Chen et al., Huang et al.;
+read through OpenAlex), not from secondary sources; where a source does not state a value the cell says so. BibTeX: `docs/related_work.bib`.
 The LUT-network line (LogicNets, PolyLUT, NeuraLUT, TreeLUT, DWN) is in the paper's related-work section.
 
 ## 1. Reliability, self-test and fault tolerance of neural-network hardware
@@ -31,25 +32,27 @@ requirements [Uezono2022].
 **Where SeizeLUT differs (for the paper).** The works above target multiply-accumulate datapaths (systolic arrays,
 GPUs, dataflow accelerators) and estimate coverage or resilience by fault injection on samples of the fault space.
 SeizeLUT's decision path is a small network of lookup tables and comparators, so its complete single-fault list can
-be enumerated and simulated exactly: 3,592 single faults, of which 2,890 can change a decision, all 2,890 detected by
-the 255 stored vectors (and, in the logic-BIST variant, by on-chip generated vectors; `results/asic/`). That is a claim
+be enumerated and simulated exactly: on the FPGA, 3,592 single faults of the truth tables, of which 2,890 can change
+a decision, all 2,890 detected by the 255 stored vectors; in SKY130, 14,928 stuck-at faults of the netlist, of which
+7,089 change a decision, all 7,089 detected by 126 stored windows (137 cycles; 6,989 of the 6,990 on the held-out
+patients) and concurrently by duplication (`results/asic/`). That is a claim
 about exhaustive coverage of a defined fault model, not about resilience of large accelerators, and the paper should
 word it that way.
 
-## 2. Seizure-detection chips: comparison table (values from the authors' abstracts)
+## 2. Seizure-detection chips: comparison table (full papers for the seven chips of Table I, abstracts for the other two)
 
-| Work | Process | Area | Energy per classification | Other figures stated in the abstract | Self-test in the abstract |
+| Work | Process | Area | Energy per classification | Other figures stated in the abstract | Self-test reported |
 |---|---|---|---|---|---|
-| Verma et al. 2010 [Verma2010] | not stated | not stated | 9 µJ per feature vector (one channel; classifier off chip) | 1 V supply, feature vectors at 0.5 Hz | no |
-| Yoo et al. 2013 [Yoo2013] | 0.18 µm CMOS | 25 mm² | 2.03 µJ/classification | 8 channels, 64 KB SRAM | no |
-| Chen et al. 2014 [Chen2014] | 0.18 µm CMOS | 13.47 mm² | not stated | 2.8 mW, detection accuracy > 92% within 0.8 s (rats) | no |
-| Bin Altaf et al. 2015 [BinAltaf2015] | 0.18 µm CMOS | 25 mm² | 2.73 µJ/classification (16 channels) | sensitivity 95.7%, specificity 98%, latency 1 s | no |
-| Shoaran et al. 2018 [Shoaran2018] | 65 nm | 540 × 1850 µm² | 41.2 nJ/class | gradient-boosted trees, iEEG | no |
-| O'Leary et al. 2018 [OLeary2018] | 130 nm CMOS | not stated | 169 µJ/classification | sensitivity 97.7%, 0.185 false detections/h | no |
-| Huang et al. 2020 [Huang2020] | not stated | not stated | not stated | 1.9 mW, accuracy 96.6%, 0.28 false alarms/h, 0.71 s | no |
-| Chua et al. 2022, SOUL [Chua2022] | 28 nm | 0.1 mm² | 1.5 nJ/classification | sensitivity 97.5% / 97.9% at > 95% specificity | no |
-| Shin et al. 2022, NeuralTree [Shin2022] | 65 nm CMOS | 0.014 mm²/channel | 0.227 µJ/class | 256 channels, sensitivity 95.6% / 94% | no |
-| **SeizeLUT (this work)** | SKY130 (130 nm), estimate | see `results/asic/summary_sky130.md` | see `results/asic/summary_sky130.md` | multimodal wearable recordings (SeizeIT2), training-fold settings | **yes, 100% of 2,890 decision-relevant faults** |
+| Verma et al. 2010 [Verma2010] | 0.18 µm CMOS | 2.5 × 2.5 mm² (die) | 9 µJ per feature vector (one channel; classifier off chip) | 1 V supply, feature vectors at 0.5 Hz | no (full paper) |
+| Yoo et al. 2013 [Yoo2013] | 0.18 µm CMOS | 25 mm² | 2.03 µJ/classification | 8 channels, 64 KB SRAM | no (full paper) |
+| Chen et al. 2014 [Chen2014] | 0.18 µm CMOS | 13.47 mm² | not stated | 2.8 mW, detection accuracy > 92% within 0.8 s (rats) | not in the abstract |
+| Bin Altaf et al. 2015 [BinAltaf2015] | 0.18 µm CMOS | 25 mm² | 2.73 µJ/classification (16 channels) | sensitivity 95.7%, specificity 98%, latency 1 s | no (full paper) |
+| Shoaran et al. 2018 [Shoaran2018] | 65 nm | 540 × 1850 µm² | 41.2 nJ/class | gradient-boosted trees, iEEG | no (full paper) |
+| O'Leary et al. 2018 [OLeary2018] | 130 nm CMOS | 2.55 × 1.3 mm² | 169 µJ/classification | sensitivity 97.7%, 0.185 false detections/h | no (full paper) |
+| Huang et al. 2020 [Huang2020] | not stated | not stated | not stated | 1.9 mW, accuracy 96.6%, 0.28 false alarms/h, 0.71 s | not in the abstract |
+| Chua et al. 2022, SOUL [Chua2022] | 28 nm | 0.1 mm² | 1.5 nJ/classification | sensitivity 97.5% / 97.9% at > 95% specificity | no (full paper; a scan chain feeds test data only to measure accuracy) |
+| Shin et al. 2022, NeuralTree [Shin2022] | 65 nm CMOS | 0.014 mm²/channel | 0.227 µJ/class | 256 channels, sensitivity 95.6% / 94% | no (full paper) |
+| **SeizeLUT (this work)** | SKY130 (130 nm), estimate | see `results/asic/summary_sky130.md`, section 6 | see `results/asic/summary_sky130.md`, section 6 | multimodal wearable recordings (SeizeIT2), training-fold settings | **yes: 126 stored windows detect all 7,089 gate-level decision-relevant faults (6,989 of 6,990 held out); duplication detects them concurrently** |
 
 How to read it, and what the paper must say:
 
@@ -61,9 +64,11 @@ How to read it, and what the paper must say:
   in the SKY130 design). The paper compares like with like or states the difference in the same row.
 * The accuracy figures come from different datasets (intracranial EEG, scalp EEG, rats, eye blinks) and different
   metrics, so they are not comparable to SeizeIT2 wearable results; the paper should not rank by them.
-* "Self-test in the abstract: no" means only that the abstract does not mention one. The author is obtaining the full
-  papers through the NITW library. Until each one is checked, the paper says that a chip "does not report a
-  self-test" (and, while only the abstract has been read, that its abstract does not), never that it has none.
+* "Self-test reported": for the seven chips of Table I the full papers were read (decision P44); none reports a
+  self-test of the classifier or a check for faults in its hardware, and SOUL's built-in scan chain only feeds test
+  data and reads out the classifier output to measure accuracy. For Chen et al. and Huang et al. only the abstracts
+  were read, so the cell says only that the abstract does not mention one. The paper says that a chip "does not
+  report a self-test", never that it has none.
 * Zhu, Shin and Shoaran review closed-loop neural prostheses with on-chip classifiers and propose an energy-area
   figure of merit [Zhu2021]; use it if the paper needs one combined metric.
 

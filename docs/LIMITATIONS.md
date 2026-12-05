@@ -34,13 +34,17 @@ What the results do not show, stated plainly. Each item names the file that hold
    running at full rate changed it by about 5 mW, below the sensor's spread (idle standard deviation 23 mW)
    (`hw/kv260/measured/kv260_board_kit_v6/kv260_results_full.json`, step 6). The 17 mW dynamic power of the
    classifier is a Vivado vectorless estimate, not a measurement.
-10. **Fault model scope.** Single faults in the part the network adds (comparator outputs, truth-table bits, LUT
-    outputs): not the adder tree, the AXI logic, the feature engine or the comparator constants; multiple faults are
-    not analysed. Decision relevance is measured on training data (`results/tables/fault_*.json`). Only the FPGA
-    design's stored-window self-test (1,024 windows) was measured on the board. The SKY130 coverage figures, for the
-    ROM design (255 windows) and for logic BIST, come from RTL fault simulation (`results/asic/fault_sim_rtl.json`);
-    gate-level simulation checks only the fault-free designs; faults in the self-test logic itself (LFSR, phase
-    shifter, MISR, stored windows, controller) are not simulated.
+10. **Fault model scope.** Permanent single faults only. On the FPGA, faults in the part the network adds
+    (comparator outputs, truth-table bits, LUT outputs): not the adder tree, the AXI logic, the feature engine or the
+    comparator constants. In SKY130, single stuck-at faults on every cell pin of the classifier netlist except clocks
+    (14,928; 8,427 after collapsing). Transient, delay, bridging and multiple faults are not analysed, nor are faults
+    in the front end, in the self-test logic itself (LFSR, phase shifter, MISR, stored windows, controller) or in the
+    duplicate's comparator. Decision relevance is measured on training data (`results/tables/fault_*.json`,
+    `results/asic/gate_faults.json`) and checked on the 29 held-out patients by fault simulation only, no model
+    scored: of the 6,990 gate-level faults that change a test decision, the 126 gate-level windows detect 6,989
+    (`results/asic/gate_heldout.json`). Only the FPGA design's stored-window self-test (1,024 windows) was measured on
+    the board; every SKY130 coverage number comes from fault simulation (gate level, checked against Icarus Verilog on
+    sampled faults; truth-table level by RTL fault simulation, `results/asic/fault_sim_rtl.json`).
 11. **Bit-exactness vectors come from test recordings.** The 431,960-window hardware check used 10 test recordings
     (no labels); only one recording's vectors are committed, so the full check cannot be rerun from the repository.
     Continuous integration now checks bit-exactness on training recordings only (`LOG.md` L38).

@@ -149,7 +149,8 @@ def rows():
     dh = du["energy"]["hourly_37C_tt"]
     out.append(("SKY130, duplication and comparison (two classifiers, comparator on output-valid, score, decision, alarm)",
                 f"{du['synthesis']['area_um2']['total']:,.0f} µm²; {cov(cv['duplication'])}, concurrently; leakage "
-                f"{eng(dh['leakage_w'], 'W')} at 37 °C; {eng(dh['per_hour_j'], 'J')} per hour (no test)",
+                f"{eng(dh['leakage_w'], 'W')} at 37 °C; energy per decision at one decision per second, clock gated: "
+                f"{eng(dh['per_decision_1_per_s_gated_j'], 'J')} at 37 °C, {eng(dh['per_hour_j'], 'J')} per hour (no test)",
                 st, link("dup", "dup_baseline") + ", " + link("gate", "gate_faults")))
     for key, label in (("rom_gatedec", "stored self-test, windows selected at gate level"),
                        ("rom_gate_p4", "stored self-test, gate-level and alarm windows, one window per 4 cycles")):

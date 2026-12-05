@@ -2,8 +2,9 @@
 
 This kit turns the three SKY130 designs into placed and routed layouts with LibreLane, checks them, and measures them.
 It runs inside the IIC-OSIC-TOOLS container, release **2026.11** (LibreLane 3.1.0.dev6, OpenROAD 26Q4, Yosys 0.71,
-the sky130A PDK). Decisions P20 and P27 in `docs/DECISIONS.md`: the ROM design (the paper's headline) and the
-16,384-vector logic-BIST design (the second contribution) are both laid out, with the classifier alone as reference.
+the sky130A PDK). Decisions P20 and P27 in `docs/DECISIONS.md`: the ROM design and the 16,384-vector logic-BIST design
+(then the headline and the second contribution; decisions P36 and P40 have since made duplication the paper's
+conclusion) are both laid out, with the classifier alone as reference.
 
 | Design | Top module | What it is |
 |---|---|---|
