@@ -379,7 +379,7 @@ DSP slice, with \Wns\,ns of setup slack at \FpgaMHz\,MHz.
 \parbox{0.96\columnwidth}{\footnotesize $^\ast$Clock of the design; timing met with \Wns\,ns of setup slack.
 $^\dagger$Feature engine, classifier with fault injection, self-test with its block-RAM vectors, AXI4-Lite interface.
 $^\ddagger$Same flow and clock as the first row; the classifier alone in this run reproduces the first row. BRAM in
-36-kb tiles (\FvStRamb{} RAMB36 and \FvStRambHalf{} RAMB18); DSP count not read from these runs.}
+36-kb tiles (\FvStRamb{} RAMB36 and \FvStRambHalf{} RAMB18).}
 \end{table}
 
 On the board the self-test streams \FpgaVectors{} stored windows, the \SelVectors{} selected ones first, in
@@ -542,7 +542,8 @@ SKY130 coverage number comes from fault simulation.
 
 \textit{Estimates, not silicon.} All SKY130 numbers are post-synthesis estimates without wires or clock tree, so
 dynamic energy is underestimated; the body-temperature values are interpolated between corners; and the stored windows
-are synthesised as logic.
+are synthesised as logic. All standard-cell designs are compared at the same stage, after synthesis; place and route is
+future work.
 
 \textit{Detection accuracy.} The model in hardware reaches an event-F1 of \HwFone{} on the 29 test patients. A self-test
 or a duplicate ensures that the hardware computes the validated classifier, not that the classifier is accurate enough

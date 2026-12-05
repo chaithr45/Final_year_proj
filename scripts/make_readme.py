@@ -217,7 +217,9 @@ def rows():
                 f"classifier {fv['classifier']['lut']} LUTs, {fv['classifier']['ff']} flip-flops; duplicate and comparator "
                 f"{fv['duplicate']['lut']} LUTs, {fv['duplicate']['ff']} flip-flops, no BRAM; classifier with the 255 "
                 f"stored windows {fv['selftest255']['lut']} LUTs, {fv['selftest255']['ff']} flip-flops, "
-                f"{fv['selftest255']['bram_tile']:g} BRAM tiles",
+                f"{fv['selftest255']['bram_tile']:g} BRAM tiles; "
+                + ("no DSP slices in any of the three" if all(v["dsp"] == 0 for v in fv.values()) else
+                   ", ".join(f"{k} {v['dsp']} DSP" for k, v in fv.items())),
                 "measured (Vivado reports, author's machine)", link("fviv", "fpga_protection_vivado")))
     out.append(("Which protection (decisions P36, P40; 37 °C, typical corner)",
                 f"standard cells: duplication beats the self-test after every decision on area "

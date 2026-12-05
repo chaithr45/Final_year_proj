@@ -23,7 +23,7 @@
     "| Block RAM Tile    |  4.5 |     0 |          0 |       144 |  3.13 |"
    ]
   },
-  "dsp": "not in the transcribed lines; not reported"
+  "dsp": "the 'DSPs' line of each utilization report ooc_<design>_utilization.rpt, as reported by the author (5 Dec 2026): 0 for all three designs"
  },
  "selftest_windows": 255,
  "designs": {
@@ -33,6 +33,7 @@
    "bram_tile": 0,
    "ramb36": 0,
    "ramb18": 0,
+   "dsp": 0,
    "period_ns": 2.5,
    "wns_ns": 0.362,
    "fmax_mhz": 467.7
@@ -43,6 +44,7 @@
    "bram_tile": 0,
    "ramb36": 0,
    "ramb18": 0,
+   "dsp": 0,
    "period_ns": 2.5,
    "wns_ns": 0.325,
    "fmax_mhz": 459.8
@@ -53,6 +55,7 @@
    "bram_tile": 4.5,
    "ramb36": 4,
    "ramb18": 1,
+   "dsp": 0,
    "period_ns": 2.5,
    "wns_ns": 0.211,
    "fmax_mhz": 436.9
