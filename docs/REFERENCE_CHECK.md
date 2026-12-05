@@ -31,11 +31,11 @@ official page refused automated access.
 | 16 | `Ahmadilivani2024` | PASS | Crossref (DOI 10.1145/3638242) |  |
 | 17 | `Zhang2018` | PASS | Crossref (DOI 10.1109/vts.2018.8368656) |  |
 | 18 | `Zhang2019` | PASS | Crossref (DOI 10.1109/mdat.2019.2915656) |  |
-| 19 | `Hanif2020` | PASS after fix | Crossref except the year (DOI 10.1098/rsta.2019.0164) | year 2019 -> 2020: vol. 378, no. 2164 is the 2020 issue (online Dec. 2019); capitalisation fixed: SalvageDNN |
+| 19 | `Hanif2020` | PASS after fix | Crossref except the year (DOI 10.1098/rsta.2019.0164) | year 2019 -> 2020 and month Dec. -> Feb.: vol. 378, no. 2164 is the issue printed on 7 Feb. 2020 (Crossref journal-issue date; online 23 Dec. 2019); capitalisation fixed: SalvageDNN |
 | 20 | `Kundu2021` | PASS | Crossref (DOI 10.1109/tvlsi.2020.3048829) |  |
 | 21 | `Kundu2022` | PASS | Crossref (DOI 10.1109/vts52500.2021.9794227) | the DOI suffix contains 2021, but its record is the 2022 IEEE 40th VLSI Test Symposium, as cited |
 | 22 | `He2021` | PASS | Crossref (DOI 10.1109/itc50571.2021.00017) |  |
-| 23 | `Uezono2022` | PARTIAL | Crossref; Crossref has no pages (DOI 10.1109/itc50671.2022.00054) | pages 465-473 added from Semantic Scholar; IEEE Xplore refused automated access, so the pages are not confirmed on the official page |
+| 23 | `Uezono2022` | PASS | Crossref (DOI 10.1109/itc50671.2022.00054); pages from the IEEE Xplore PDF supplied by the author | Crossref has no pages; pp. 465-473 (added from Semantic Scholar) match the printed page numbers of the PDF, 465 on its first page and 473 on its ninth and last |
 | 24 | `Libano2019` | PASS | Crossref (DOI 10.1109/tns.2018.2884460) | capitalisation fixed: FPGAs |
 | 25 | `Gambardella2019` | PASS | Crossref (DOI 10.1109/dft.2019.8875314) |  |
 | 26 | `TorresHuitzil2017` | PASS | Crossref (DOI 10.1109/access.2017.2742698) |  |
@@ -51,7 +51,7 @@ official page refused automated access.
 | 36 | `AMD2025SEM` | PASS after fix | AMD documentation portal (docs.amd.com, PG187): "UltraScale Architecture Soft Error Mitigation Controller LogiCORE IP Product Guide (PG187)", version 3.1, released 2026-07-22 | year 2025 -> Jul. 2026 and version v3.1 added (current official edition); stray comma removed from the title |
 | 37 | `John2023` | PASS | Crossref (DOI 10.1109/ICRC60800.2023.10386729) |  |
 | 38 | `Bacellar2026` | PASS | arXiv abstract page and API for 2603.22770: "From Arithmetic to Logic: The Resilience of Logic and Lookup-Based Neural Networks Under Parameter Bit-Flips", seven authors in the cited order (Bacellar, Chemudupati, Nag, Seigler, Lima, França, John), v1 24 Mar 2026 (v2 2 Jul 2026), primary category cs.LG, no journal reference |  |
-| 39 | `Stroud1996` | PARTIAL | Crossref record of the DOI: title, authors and venue (14th VLSI Test Symposium) match; the record has no date and no pages, so the year comes from the proceedings name (DOI 10.1109/VTEST.1996.510883) | pages 387-392 added from Semantic Scholar; IEEE Xplore refused automated access, so the pages are not confirmed on the official page. Crossref stores the third author's whole name as the family name; the author is Ping Chen |
+| 39 | `Stroud1996` | PASS | Crossref record of the DOI: title, authors and venue (14th VLSI Test Symposium) match (DOI 10.1109/VTEST.1996.510883); year and pages from the IEEE Xplore PDF supplied by the author | the record has no date and no pages; pp. 387-392 (added from Semantic Scholar) match the printed page numbers of the PDF, 387 on its first page and 392 on its sixth and last, and its first page prints "14th VLSI Test Symposium - 1996" and "(c) 1996 IEEE". Crossref stores the third author's whole name as the family name; the author is Ping Chen |
 | 40 | `Abramovici2001` | PASS | Crossref (DOI 10.1109/92.920830) |  |
 | 41 | `Abramovici2004` | PASS | Crossref (DOI 10.1109/TVLSI.2004.837989) |  |
 | 42 | `Agrawal1993` | PASS | Crossref (DOI 10.1109/54.199807) |  |
@@ -79,12 +79,14 @@ official page refused automated access.
 | 64 | `LibreLane` | PASS after fix | github.com/librelane/librelane: package description "An infrastructure for implementing chip design flows" | title changed from a paraphrase to that description |
 | 65 | `Verilator` | PASS | veripool.org/verilator names Wilson Snyder |  |
 
-Totals: 1 NOT VERIFIED, 2 PARTIAL, 56 PASS, 6 PASS after fix.
+Totals: 1 NOT VERIFIED, 0 PARTIAL, 58 PASS, 6 PASS after fix (updated 5 December 2026: [23] and [39] confirmed from the
+publisher PDFs; [19] month).
 
-Open items for the author (IEEE Xplore and iso.org refuse automated access):
+Open item for the author (iso.org refuses automated access):
 
 - [13] ISO 26262-1:2018: confirm the title "Road vehicles - Functional safety - Part 1: Vocabulary" and the year on iso.org.
-- [23] Uezono et al., ITC 2022: confirm pp. 465-473 on IEEE Xplore (document 9983932).
-- [39] Stroud et al., VTS 1996: confirm pp. 387-392 on IEEE Xplore (document 510883).
+
+The seven chips of Table I ([3], [4], [6], [7], [8], [10], [11]) were also read in full, from PDFs the author supplied
+(not committed): the process, area and energy cells of the table and the statement on self-test come from the full texts.
 
 `refs.bib` also holds one entry the paper does not cite (`Zhu2021`); it does not appear in the reference list.

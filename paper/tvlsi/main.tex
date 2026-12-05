@@ -25,7 +25,7 @@
 \title{SeizeLUT: Exhaustive Fault Analysis of a Lookup-Table Seizure Classifier, from FPGA Truth Tables to Standard
 Cells}
 
-\author{Aravapalli Sai Chaithr Choudary%
+\author{Aravapalli Sai Chaithr Choudary,~\IEEEmembership{Student Member,~IEEE}%
 \thanks{The author is with the Department of Electronics and Communication Engineering, National Institute of
 Technology Warangal, Warangal 506004, India.}}% e-mail (as in ScholarOne): kept out of the public repository; added at submission
 
@@ -135,10 +135,9 @@ detection by duplication is the usual reference \cite{Mitra2000}. Our test windo
 recorded field data by exact fault simulation.
 
 \textit{Seizure-detection hardware.} Table~\ref{tab:chips} lists published seizure-detection chips. They report area
-and energy per classification for patient-specific classifiers on EEG or intracranial signals; their abstracts do not
-report a self-test of the classifier.
-% TODO(author): full papers requested through the NITW library. Until each one is checked, write "does not report a
-% self-test", never "has no self-test"; drop "their abstracts" only for the papers that have been read in full.
+and energy per classification for patient-specific classifiers on EEG or intracranial signals. None of the seven papers
+reports a self-test of the classifier or a check for faults in its hardware; in \cite{Chua2022} a scan chain feeds test
+data to the classifier and reads out its output, to measure accuracy.
 
 \begin{table}[!t]
 \caption{Published Seizure-Detection Chips and This Work\label{tab:chips}}
@@ -148,11 +147,11 @@ report a self-test of the classifier.
 \hline
 Work & Process & Area & Energy/class. \\
 \hline
-Verma \textit{et al.} \cite{Verma2010} & -- & -- & 9\,\textmu J$^a$ \\
+Verma \textit{et al.} \cite{Verma2010} & 0.18\,\textmu m & 2.5$\times$2.5\,mm$^2$ & 9\,\textmu J$^a$ \\
 Yoo \textit{et al.} \cite{Yoo2013} & 0.18\,\textmu m & 25\,mm$^2$ & 2.03\,\textmu J \\
 Bin Altaf \textit{et al.} \cite{BinAltaf2015} & 0.18\,\textmu m & 25\,mm$^2$ & 2.73\,\textmu J \\
 Shoaran \textit{et al.} \cite{Shoaran2018} & 65\,nm & 0.54$\times$1.85\,mm$^2$ & 41.2\,nJ \\
-O'Leary \textit{et al.} \cite{OLeary2018} & 130\,nm & -- & 169\,\textmu J \\
+O'Leary \textit{et al.} \cite{OLeary2018} & 130\,nm & 2.55$\times$1.3\,mm$^2$ & 169\,\textmu J \\
 Chua \textit{et al.} \cite{Chua2022} & 28\,nm & 0.1\,mm$^2$ & 1.5\,nJ \\
 Shin \textit{et al.} \cite{Shin2022} & 65\,nm & 0.014\,mm$^2$/ch. & 0.227\,\textmu J \\
 \hline
@@ -160,7 +159,7 @@ This work, classifier & 130\,nm$^b$ & \AreaClsMm\,mm$^2$$^c$ & \ClsPerDec$^d$ \\
 \quad + duplication & 130\,nm$^b$ & \DupAreaMm\,mm$^2$$^c$ & \DupPerDec$^d$ \\
 \quad + \GdecWindows{} stored windows & 130\,nm$^b$ & \GdecAreaMm\,mm$^2$$^c$ & \GdecPerDec$^d$ \\
 \hline
-\multicolumn{4}{@{}p{0.96\columnwidth}@{}}{\footnotesize Values from the abstracts of fabricated, measured chips;
+\multicolumn{4}{@{}p{0.96\columnwidth}@{}}{\footnotesize Values from the full papers of fabricated, measured chips;
 definitions of energy differ (some include the analog front end and feature extraction). $^a$Per feature vector,
 classifier off chip. $^b$SKY130, post-synthesis estimate, not silicon. $^c$Standard-cell area. $^d$Per decision at
 37\,\textdegree C (tt), one decision per second: dynamic energy plus 1\,s of leakage; with the stored windows, a
@@ -573,7 +572,6 @@ reference and is responsible for the content.
 \bibliographystyle{IEEEtran}
 \bibliography{refs}
 
-\newpage  % keeps the biography in one column
 \begin{IEEEbiographynophoto}{Aravapalli Sai Chaithr Choudary}
 is pursuing the B.Tech. degree in electronics and communication engineering at the National Institute of Technology
 Warangal, India, expected in 2027. Research interests include analog and mixed signal integrated circuits, low power
